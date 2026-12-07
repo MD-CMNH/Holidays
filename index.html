@@ -36,6 +36,8 @@ h1{font-size:32px;line-height:1.15;margin:10px 0 0;font-weight:600;letter-spacin
 .yearpick button{border:0;background:transparent;width:42px;height:42px;cursor:pointer;font-size:20px;font-weight:700;color:#000}
 .yearpick button:hover{background:#000;color:var(--accent)}
 .yearpick strong{font-family:"Mitr",sans-serif;font-size:20px;min-width:92px;text-align:center;border-left:var(--bw) solid #000;border-right:var(--bw) solid #000;line-height:42px}
+.cosw{margin-top:10px;box-shadow:var(--sh-s)}
+.cosw button{padding:4px 14px;font-size:14px}
 .mode{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--surface);border:2px solid var(--border);padding:1px 10px;border-radius:20px}
 .mode i{width:10px;height:10px;border-radius:50%;background:var(--c-unpaid);border:2px solid #000;display:inline-block}
 .mode.online i{background:var(--c-vacation)}.mode.error i{background:var(--c-warn)}
@@ -73,6 +75,7 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .lrow:last-child{border-bottom:0}
 .lrow:hover{background:var(--hover)}
 .ename{font-weight:700;line-height:1.3}
+.c-name .ename,.c-name .emeta{display:block}
 .emeta{font-size:12px;color:var(--muted)}
 .num{font-variant-numeric:tabular-nums;font-weight:600}
 .frac small{color:var(--muted);font-weight:500}
@@ -185,6 +188,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
         <div class="org" id="orgName"></div>
         <h1>ระบบงานบุคคล (HR)</h1>
         <div class="mode" id="mode"><i></i><span>เก็บข้อมูลในเครื่องนี้</span></div>
+        <div><div class="seg cosw" id="coSw" role="group" aria-label="เลือกบริษัท"></div></div>
       </div>
       <div class="yearpick" aria-label="เลือกปี">
         <button type="button" data-act="yr" data-d="-1" aria-label="ปีก่อน">‹</button>
@@ -206,6 +210,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbzMBsckTXSmeR4r3DWGr0s6Wx
 const LS='leaveLedger_v1', LS_CONN='leaveLedger_conn', LS_CACHE='leaveLedger_cache';
 const DEFAULT_SETTINGS={
   org:'เชียงใหม่เนอร์สซิ่งโฮมแคร์ และ แทรงควิลา เอลเดอร์ลี่แคร์',
+  companies:[{code:'CMNH',name:'บริษัทซีเอ็มเอ็นเอช 2012 จำกัด',branches:['สาขา 1','สาขา 2','สาขา 3','สาขา 4']},{code:'TQL',name:'บริษัทแทรงควิลา จำกัด',branches:['สาขา 5 แทรงควิลา']}],
   branches:['สาขา 1','สาขา 2','สาขา 3','สาขา 4','สาขา 5 แทรงควิลา'],
   quota:{sick:30,personal:3,maternity:120},
   vacationRules:[{min:0,days:0},{min:1,days:6},{min:3,days:8},{min:5,days:10}],
@@ -247,7 +252,7 @@ function logout(){conn.apiKey='';conn.remember=false;saveConn();ssSet('');TABLES
 function lockUI(){setMode('error');$('#mode span').textContent='ยังไม่ได้เข้าสู่ระบบ'}
 let gate='';
 let ret=null; // employee profile to return to after a form
-let st={view:'dash',rec:'leave',year:new Date().getFullYear(),branch:'',q:'',lookDate:todayISO(),lookMonth:todayISO().slice(0,7),showResigned:false,attDate:todayISO(),attMonth:todayISO().slice(0,7)};
+let st={co:(lsGet('hr_co')||''),view:'dash',rec:'leave',year:new Date().getFullYear(),branch:'',q:'',lookDate:todayISO(),lookMonth:todayISO().slice(0,7),showResigned:false,attDate:todayISO(),attMonth:todayISO().slice(0,7)};
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -285,6 +290,16 @@ const okUrl=u=>/^https?:\/\/[^\s"'<>]+$/i.test(u||'')||/^data:(image\/(jpeg|png|
 function fileLink(u,l='เปิดไฟล์'){if(!okUrl(u))return '';const dl=u.startsWith('data:')?` download="ไฟล์แนบ.${u.startsWith('data:application/pdf')?'pdf':'jpg'}"`:'';return `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener"${dl}>📎 ${l}</a>`}
 function av(e,cls=''){e=e||{};const ch=[...String(e.nick||e.name||'?').trim()][0]||'?';return `<span class="av ${cls}" aria-hidden="true">${okImg(e.photo)?`<img src="${esc(e.photo)}" alt="">`:esc(ch)}</span>`}
 const activeEmps=()=>db.employees.filter(e=>e.status!=='resigned');
+const cos=()=>db.settings.companies||[];
+const coOf=code=>cos().find(c=>c.code===code);
+const coOfBranch=b=>(cos().find(c=>(c.branches||[]).includes(b))||{}).code||'';
+const empCo=e=>(e&&(e.company||coOfBranch(e.branch)))||'';
+const coName=code=>coOf(code)?.name||'';
+const inCo=e=>!st.co||empCo(e)===st.co;
+const scope=e=>!!e&&inCo(e)&&(!st.branch||e.branch===st.branch);
+const inScope=id=>scope(emp(id));
+const coTag=e=>{const c=empCo(e);return c?tag(c,c==='TQL'?'var(--c-maternity)':'var(--c-swap)'):''};
+const coFile=()=>st.co?st.co+'-':'';
 
 /* ---------- HR status ---------- */
 function probEnd(e){return e.probationEnd||(e.startDate?addMonths(e.startDate,n(db.settings.probationMonths)||3):'')}
@@ -328,7 +343,11 @@ const lastPunch=id=>db.attendance.filter(r=>r.empId===id&&r.at).sort((a,b)=>Stri
 
 /* ---------- data layer ---------- */
 function setMode(m){const el=$('#mode');el.className='mode '+m;el.querySelector('span').textContent=m==='online'?'เชื่อมต่อ Google Sheets':m==='error'?'เชื่อมต่อชีตไม่ได้ (แสดงข้อมูลที่จำไว้ล่าสุด)':'เก็บข้อมูลในเครื่องนี้ (ยังไม่เชื่อมชีต)'}
-function mergeSettings(s){const o=clone(DEFAULT_SETTINGS);Object.assign(o,s||{});o.quota=Object.assign(clone(DEFAULT_SETTINGS.quota),(s||{}).quota||{});return o}
+function mergeSettings(s){const o=clone(DEFAULT_SETTINGS);Object.assign(o,s||{});o.quota=Object.assign(clone(DEFAULT_SETTINGS.quota),(s||{}).quota||{});
+  if(s&&!(Array.isArray(s.companies)&&s.companies.length)&&Array.isArray(s.branches)){ // old settings: split branches into the two companies
+    const tql=b=>/แทรงควิลา|tql|tranquil/i.test(b);const D=DEFAULT_SETTINGS.companies;
+    o.companies=[Object.assign(clone(D[0]),{branches:s.branches.filter(b=>!tql(b))}),Object.assign(clone(D[1]),{branches:s.branches.filter(tql).length?s.branches.filter(tql):D[1].branches})]}
+  o.branches=o.companies.flatMap(c=>c.branches||[]);return o}
 async function load(){
   gate='';
   if(conn.apiUrl&&!conn.apiKey){gate='ใส่รหัสเพื่อเข้าใช้งาน';lockUI();render();return}
@@ -413,17 +432,19 @@ const frac=(u,q)=>`<span class="num frac ${u>q?'over':''}">${fmt(u)}<small>/${q}
 
 /* ---------- render ---------- */
 function render(){
-  $('#orgName').textContent=db.settings.org||'';
+  $('#orgName').textContent=st.co?coName(st.co):(db.settings.org||'');
+  $('#coSw').innerHTML=gate?'':[['','ทุกบริษัท']].concat(cos().map(c=>[c.code,c.code])).map(([k,l])=>`<button type="button" data-act="co" data-k="${esc(k)}" aria-pressed="${st.co===k}" title="${esc(k?coName(k):'ทุกบริษัท')}">${esc(l)}</button>`).join('');
   $('#yearLabel').textContent='ปี '+be(st.year);
   $('#tabs').innerHTML=gate?'':TABS.map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')+`<button type="button" data-act="logout" style="margin-left:auto">ออกจากระบบ</button>`;
   if(gate){$('#view').innerHTML=vGate();return}
   const v={dash:vDash,clock:vClock,overview:vOverview,records:vRecords,lookup:vLookup,employees:vEmployees,audit:vAudit,settings:vSettings}[st.view]||vDash;
   $('#view').innerHTML=v();tick();
 }
-function branchOpts(sel,all='ทุกสาขา'){return `<option value="">${all}</option>`+db.settings.branches.map(b=>`<option ${b===sel?'selected':''}>${esc(b)}</option>`).join('')}
+function branchOpts(sel,all='ทุกสาขา',allCos=false){const C=cos().filter(c=>allCos||!st.co||c.code===st.co);
+  return `<option value="">${all}</option>`+C.map(c=>`<optgroup label="${esc(c.code+' · '+c.name)}">${(c.branches||[]).map(b=>`<option ${b===sel?'selected':''}>${esc(b)}</option>`).join('')}</optgroup>`).join('')}
 function filteredEmps(){
   const q=st.q.trim().toLowerCase();
-  return db.employees.filter(e=>(st.showResigned||e.status!=='resigned')&&(!st.branch||e.branch===st.branch)&&(!q||[e.name,e.nick,e.code,e.position].join(' ').toLowerCase().includes(q)))
+  return db.employees.filter(e=>(st.showResigned||e.status!=='resigned')&&scope(e)&&(!q||[e.name,e.nick,e.code,e.position].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(a.branch||'').localeCompare(b.branch||'','th')||a.name.localeCompare(b.name,'th'));
 }
 function emptyStart(){
@@ -436,7 +457,7 @@ const searchBar=(ph='ค้นหาชื่อ ชื่อเล่น รห
 /* --- dashboard --- */
 function vDash(){
   if(!db.employees.length)return emptyStart();
-  const A=activeEmps().filter(e=>!st.branch||e.branch===st.branch),t=todayISO();
+  const A=activeEmps().filter(scope),t=todayISO();
   const ids=new Set(A.map(e=>e.id));
   const onLeave=db.leaves.filter(l=>ids.has(l.empId)&&l.start<=t&&(l.end||l.start)>=t);
   const inToday=new Set(db.attendance.filter(r=>ids.has(r.empId)&&r.kind==='in'&&localDate(r.at)===t).map(r=>r.empId));
@@ -473,22 +494,22 @@ function vDash(){
 /* --- leave overview (old main page) --- */
 function vOverview(){
   if(!db.employees.length)return emptyStart();
-  const Q=db.settings.quota;const L=db.leaves.filter(l=>inYear(l.start));
+  const Q=db.settings.quota;const L=db.leaves.filter(l=>inYear(l.start)&&inScope(l.empId));
   const tot=k=>L.filter(l=>l.type===k).reduce((a,l)=>a+n(l.days),0);
   const emps=filteredEmps();
   return `<h2>สรุปการลาและเวร ปี ${be(st.year)}</h2>
   <p class="sub">นับตามวันเริ่มลา สิทธิ์ลาพักร้อนคิดจากอายุงาน ณ ${st.year===new Date().getFullYear()?'วันนี้':'สิ้นปี'} แตะชื่อเพื่อดูแฟ้มประวัติ</p>
   <div class="totals">
     ${['sick','personal','vacation','maternity'].map(k=>`<div><b class="num">${fmt(tot(k))}</b><span><i class="swatch" style="background:${LCOLOR[k]}"></i>${LEAVE[k]} (วัน)</span></div>`).join('')}
-    <div><b class="num">${db.sales.filter(x=>inYear(x.date)).length}</b><span><i class="swatch" style="background:var(--c-sale)"></i>ขายเวร (ครั้ง)</span></div>
-    <div><b class="num">${db.swaps.filter(x=>inYear(x.aDate)||inYear(x.bDate)).length}</b><span><i class="swatch" style="background:var(--c-swap)"></i>แลกเวร (ครั้ง)</span></div>
-    <div><b class="num">${db.warnings.filter(x=>inYear(x.date)).length}</b><span><i class="swatch" style="background:var(--c-warn)"></i>ใบเตือน</span></div>
+    <div><b class="num">${db.sales.filter(x=>inYear(x.date)&&(inScope(x.sellerId)||inScope(x.buyerId))).length}</b><span><i class="swatch" style="background:var(--c-sale)"></i>ขายเวร (ครั้ง)</span></div>
+    <div><b class="num">${db.swaps.filter(x=>(inYear(x.aDate)||inYear(x.bDate))&&(inScope(x.aId)||inScope(x.bId))).length}</b><span><i class="swatch" style="background:var(--c-swap)"></i>แลกเวร (ครั้ง)</span></div>
+    <div><b class="num">${db.warnings.filter(x=>inYear(x.date)&&inScope(x.empId)).length}</b><span><i class="swatch" style="background:var(--c-warn)"></i>ใบเตือน</span></div>
   </div>
   <div class="bar">${searchBar()}<button class="btn" data-act="csvSummary">ส่งออก Excel (CSV)</button></div>
   <div class="ledger">
     <div class="lhead"><span>พนักงาน</span><span>ลาป่วย</span><span>ลากิจ</span><span>ลาพักร้อน</span><span>ลาคลอด</span><span>ขาย / รับ / แลก</span><span>เตือน</span></div>
     ${emps.map(e=>{const s=summary(e);return `<button type="button" class="lrow" data-act="detail" data-id="${e.id}">
-      <span class="c-name"><span class="ename">${esc(e.name)}${e.nick?' ('+esc(e.nick)+')':''}</span><span class="emeta">${esc(e.branch||'-')} · ${esc(e.position||'-')} · อายุงาน ${tenureTxt(e)}</span></span>
+      <span class="c-name"><span class="ename">${esc(e.name)}${e.nick?' ('+esc(e.nick)+')':''}</span><span class="emeta">${esc(empCo(e))} · ${esc(e.branch||'-')} · ${esc(e.position||'-')} · อายุงาน ${tenureTxt(e)}</span></span>
       <span><span class="lbl-m">ลาป่วย</span>${frac(s.sick,Q.sick)}</span>
       <span><span class="lbl-m">ลากิจ</span>${frac(s.personal,Q.personal)}</span>
       <span class="c-vac"><span class="lbl-m">ลาพักร้อน</span>${tiles(s.vacation,s.vacEnt)}</span>
@@ -537,7 +558,7 @@ function itemDoc(x){const left=x.expire?dayDiff(todayISO(),x.expire):null;const 
 const ITEM={leave:itemLeave,sale:itemSale,swap:itemSwap,warning:itemWarn,health:itemHealth,eval:itemEval,training:itemTraining,doc:itemDoc};
 function recRows(k){
   const q=st.q.trim().toLowerCase();
-  const match=ids=>!q&&!st.branch||ids.some(id=>{const e=emp(id);return e&&(!st.branch||e.branch===st.branch)&&(!q||[e.name,e.nick,e.code].join(' ').toLowerCase().includes(q))});
+  const match=ids=>!q&&!st.branch&&!st.co||ids.some(id=>{const e=emp(id);return scope(e)&&(!q||[e.name,e.nick,e.code].join(' ').toLowerCase().includes(q))});
   const by=f=>(a,b)=>String(b[f]||'').localeCompare(String(a[f]||''));
   if(k==='leave')return db.leaves.filter(l=>inYear(l.start)&&match([l.empId])).sort(by('start'));
   if(k==='sale')return db.sales.filter(x=>inYear(x.date)&&match([x.sellerId,x.buyerId])).sort(by('date'));
@@ -560,9 +581,9 @@ function vRecords(){
 }
 function eventsOn(d){
   const out=[];
-  db.leaves.forEach(l=>{if(l.start<=d&&(l.end||l.start)>=d)out.push(itemLeave(l))});
-  db.sales.forEach(x=>{if(x.date===d)out.push(itemSale(x))});
-  db.swaps.forEach(x=>{if(x.aDate===d||x.bDate===d)out.push(itemSwap(x))});
+  db.leaves.forEach(l=>{if(l.start<=d&&(l.end||l.start)>=d&&inScope(l.empId))out.push(itemLeave(l))});
+  db.sales.forEach(x=>{if(x.date===d&&(inScope(x.sellerId)||inScope(x.buyerId)))out.push(itemSale(x))});
+  db.swaps.forEach(x=>{if((x.aDate===d||x.bDate===d)&&(inScope(x.aId)||inScope(x.bId)))out.push(itemSwap(x))});
   return out;
 }
 function vLookup(){
@@ -587,7 +608,7 @@ function vEmployees(){
   <div class="list">${emps.map(e=>{const p=probStatus(e),h=healthStatus(e),da=docAlerts(e);return `<div class="item"><span class="stripe" style="background:${e.status==='resigned'?'var(--line)':'var(--accent)'}"></span>
     <div class="who">${av(e)}<div style="min-width:0">
     <div class="t">${esc(e.name)}${e.nick?' ('+esc(e.nick)+')':''}${e.status==='resigned'?' <span class="tag" style="--tc:var(--c-unpaid)">ลาออกแล้ว</span>':''}</div>
-    <div class="d">${e.code?'รหัส '+esc(e.code)+' · ':''}${esc(e.branch||'-')} · ${esc(e.position||'-')} · เริ่มงาน ${fd(e.startDate)} (อายุงาน ${tenureTxt(e)})</div>
+    <div class="d">${coTag(e)}${e.code?'รหัส '+esc(e.code)+' · ':''}${esc(e.branch||'-')} · ${esc(e.position||'-')} · เริ่มงาน ${fd(e.startDate)} (อายุงาน ${tenureTxt(e)})</div>
     ${e.status==='resigned'?'':`<div class="d">${p.k!=='old'?tag(p.txt,p.c):''}${h.k!=='ok'?tag(h.txt,h.c):''}${da.length?tag('เอกสารใกล้หมดอายุ '+da.length+' รายการ','var(--c-personal)'):''}</div>`}</div></div>
     <div class="acts"><button class="btn small" data-act="detail" data-id="${e.id}">แฟ้มประวัติ</button>${editBtn('employee',e.id)}</div></div>`}).join('')||'<div class="empty">ยังไม่มีพนักงาน</div>'}</div>`;
 }
@@ -598,7 +619,7 @@ setInterval(tick,1000);
 function vClock(){
   if(!db.employees.length)return emptyStart();
   const t=todayISO();const emps=filteredEmps().filter(e=>e.status!=='resigned');
-  const dayPairs=pairsBy(p=>p.date===st.attDate).filter(p=>{const e=emp(p.empId);return e&&(!st.branch||e.branch===st.branch)}).sort((a,b)=>String((a.in||a.out).at).localeCompare(String((b.in||b.out).at)));
+  const dayPairs=pairsBy(p=>p.date===st.attDate).filter(p=>{const e=emp(p.empId);return scope(e)}).sort((a,b)=>String((a.in||a.out).at).localeCompare(String((b.in||b.out).at)));
   return `<div class="panel clockp"><div class="clock" id="clk"></div><div class="sub" style="margin:0">${pd(t).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
   <div class="bar">${searchBar('ค้นหาชื่อเพื่อลงเวลา')}</div>
   <h3 class="pick-h">แตะชื่อตัวเองเพื่อลงเวลาเข้า-ออกงาน</h3>
@@ -617,7 +638,7 @@ function openPunch(id){
   const d=$('#dlg');d.className='';ret=null;
   d.innerHTML=`<div class="mhead"><h2>ลงเวลา</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div>
   <div class="mbody" style="text-align:center">${av(e,'lg')}<h3 style="margin:10px 0 0;font-size:22px">${esc(e.name)}${e.nick?' ('+esc(e.nick)+')':''}</h3>
-  <div class="sub">${esc(e.branch||'')} · ${esc(e.position||'')}</div>
+  <div class="sub">${esc(coName(empCo(e)))} · ${esc(e.branch||'')} · ${esc(e.position||'')}</div>
   <div class="clock" id="clk"></div>
   <div class="sub">${lp?'ลงเวลาล่าสุด: '+(lp.kind==='in'?'เข้างาน':'ออกงาน')+' '+(localDate(lp.at)===t?'วันนี้ ':fd(localDate(lp.at))+' ')+hm(lp.at):'ยังไม่เคยลงเวลา'}</div>
   <div class="punch"><button type="button" class="btn ${next==='in'?'go':''}" data-act="punch" data-kind="in" data-id="${id}">เข้างาน</button><button type="button" class="btn ${next==='out'?'out':''}" data-act="punch" data-kind="out" data-id="${id}">ออกงาน</button></div>
@@ -655,7 +676,7 @@ function vSettings(){
   const s=db.settings;
   return `<form class="panel" data-form="settings"><h2>ตั้งค่าองค์กร สิทธิ์การลา และงานบุคคล</h2><p class="sub">ปรับให้ตรงกับระเบียบบริษัท ค่าเริ่มต้นอิงขั้นต่ำตามกฎหมายแรงงาน</p>
   <div class="grid2">
-    <label class="f full">ชื่อองค์กร<input class="inp" name="org" value="${esc(s.org)}"></label>
+    <label class="f full">ชื่อกลุ่ม (แสดงเมื่อเลือกดูทุกบริษัท)<input class="inp" name="org" value="${esc(s.org)}"></label>
     <label class="f">ลาป่วยได้ (วัน/ปี)<input class="inp" type="number" step="0.5" name="sick" value="${s.quota.sick}"></label>
     <label class="f">ลากิจได้ (วัน/ปี)<input class="inp" type="number" step="0.5" name="personal" value="${s.quota.personal}"></label>
     <label class="f">ลาคลอดได้ (วัน)<input class="inp" type="number" name="maternity" value="${s.quota.maternity}"></label>
@@ -663,7 +684,9 @@ function vSettings(){
     <label class="f">ตรวจสุขภาพทุก ๆ (เดือน)<input class="inp" type="number" min="1" name="healthEveryMonths" value="${esc(s.healthEveryMonths)}"></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:end"><input type="checkbox" name="attGps" value="1" ${s.attGps?'checked':''}> เก็บตำแหน่ง GPS ตอนลงเวลา</label>
     <label class="f full">สิทธิ์ลาพักร้อนตามอายุงาน<textarea class="inp" name="vac" rows="4">${s.vacationRules.map(r=>r.min+'='+r.days).join('\n')}</textarea><span class="hint">บรรทัดละเกณฑ์ รูปแบบ อายุงานขั้นต่ำ(ปี)=จำนวนวัน เช่น 1=6 หมายถึงทำงานครบ 1 ปีได้ 6 วัน</span></label>
-    <label class="f">สาขา (บรรทัดละสาขา)<textarea class="inp" name="branches" rows="5">${lines(s.branches)}</textarea></label>
+    ${cos().map((c,i)=>`<div class="box full"><h4>${esc(c.code)}</h4><div class="grid2"><input type="hidden" name="coCode${i}" value="${esc(c.code)}">
+      <label class="f">ชื่อบริษัท<input class="inp" name="coName${i}" value="${esc(c.name)}"></label>
+      <label class="f">สาขาของบริษัทนี้ (บรรทัดละสาขา)<textarea class="inp" name="coBr${i}" rows="4">${lines(c.branches)}</textarea></label></div></div>`).join('')}
     <label class="f">ชื่อเวร (บรรทัดละเวร)<textarea class="inp" name="shifts" rows="5">${lines(s.shifts)}</textarea></label>
     <label class="f">ระดับใบเตือน (บรรทัดละระดับ)<textarea class="inp" name="warnLevels" rows="4">${lines(s.warnLevels)}</textarea></label>
     <label class="f">ประเภทเอกสารพนักงาน<textarea class="inp" name="docTypes" rows="4">${lines(s.docTypes)}</textarea></label>
@@ -705,7 +728,7 @@ function openForm(k,id,pre){
       <button type="button" class="btn small" data-act="rmPhoto">ลบรูป</button></div></div>`+
     fld('ชื่อ-นามสกุล *',inp('name',r,'required'),'full')+
     fld('ชื่อเล่น',inp('nick',r))+fld('รหัสพนักงาน',inp('code',r))+
-    fld('สาขา',`<select class="inp" name="branch">${branchOpts(r.branch,'ไม่ระบุ')}</select>`)+fld('ตำแหน่ง',inp('position',r,'placeholder="เช่น ผู้ช่วยพยาบาล"'))+
+    fld('บริษัท *',`<select class="inp" name="company" required>${kvOpts(Object.fromEntries(cos().map(c=>[c.code,c.code+' · '+c.name])),empCo(r)||(id?'':st.co),'เลือกบริษัท')}</select>`,'full')+fld('สาขา',`<select class="inp" name="branch">${branchOpts(r.branch,'ไม่ระบุ',true)}</select><span class="hint">เลือกสาขาแล้วบริษัทจะตั้งตามสาขาให้</span>`)+fld('ตำแหน่ง',inp('position',r,'placeholder="เช่น ผู้ช่วยพยาบาล"'))+
     fld('วันเริ่มงาน',dateIn('startDate',r))+
     fld('วันครบทดลองงาน',dateIn('probationEnd',r)+`<span class="hint">เว้นว่าง = วันเริ่มงาน + ${esc(db.settings.probationMonths)} เดือน</span>`)+
     fld('เลขบัตรประชาชน',inp('idNo',r,'inputmode="numeric" maxlength="17"'))+fld('วันเกิด',dateIn('birthDate',r))+
@@ -763,7 +786,7 @@ function openForm(k,id,pre){
     fld('ผู้ประเมิน',`<input class="inp" name="evaluator" value="${esc(r.evaluator??(conn.user||''))}">`)+fld('หมายเหตุ / ความเห็น',inp('note',r))+
     fileFld(r,'แบบประเมิน / กระดาษคำตอบ');}
   if(k==='training'){title=id?'แก้ไขประวัติการอบรม':'บันทึกการฝึกอบรม';
-    const who=id?empSel(r):`<div class="f full">ผู้เข้าอบรม * (เลือกได้หลายคน)<div class="pickgrid">${activeEmps().sort((a,b)=>(a.branch||'').localeCompare(b.branch||'','th')||a.name.localeCompare(b.name,'th')).map(e=>`<label><input type="checkbox" name="empIds" value="${e.id}" ${e.id===r.empId?'checked':''}> ${esc(e.nick||e.name)} <span class="emeta">${esc(e.branch||'')}</span></label>`).join('')}</div></div>`;
+    const who=id?empSel(r):`<div class="f full">ผู้เข้าอบรม * (เลือกได้หลายคน)<div class="pickgrid">${activeEmps().filter(inCo).sort((a,b)=>(a.branch||'').localeCompare(b.branch||'','th')||a.name.localeCompare(b.name,'th')).map(e=>`<label><input type="checkbox" name="empIds" value="${e.id}" ${e.id===r.empId?'checked':''}> ${esc(e.nick||e.name)} <span class="emeta">${esc(e.branch||'')}</span></label>`).join('')}</div></div>`;
     body=who+fld('หลักสูตร / หัวข้อ *',inp('course',r,'required'),'full')+
     fld('ประเภท',`<select class="inp" name="kind">${opts(db.settings.trainingKinds,r.kind)}</select>`)+fld('ผู้จัด / วิทยากร',inp('provider',r))+
     fld('วันที่เริ่ม *',`<input class="inp" type="date" name="date" required value="${esc(r.date||t)}">`)+fld('วันที่สิ้นสุด',dateIn('endDate',r))+
@@ -802,7 +825,8 @@ async function submit(f){
   const k=f.dataset.form;
   if(k==='settings'){const o=readForm(f);const s=clone(db.settings);s.org=o.org;s.quota={sick:n(o.sick),personal:n(o.personal),maternity:n(o.maternity)};
     s.vacationRules=o.vac.split('\n').map(l=>l.split('=')).filter(p=>p.length===2&&p[0].trim()!=='').map(p=>({min:n(p[0]),days:n(p[1])}));
-    ['branches','shifts','warnLevels','docTypes','healthTypes','trainingKinds'].forEach(x=>s[x]=splitLines(o[x]));
+    ['shifts','warnLevels','docTypes','healthTypes','trainingKinds'].forEach(x=>s[x]=splitLines(o[x]));
+    s.companies=cos().map((c,i)=>({code:o['coCode'+i]||c.code,name:o['coName'+i]||c.name,branches:splitLines(o['coBr'+i])}));s.branches=s.companies.flatMap(c=>c.branches);
     s.probationMonths=n(o.probationMonths)||3;s.healthEveryMonths=n(o.healthEveryMonths)||12;s.attGps=!!o.attGps;
     if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp('แก้ไขการตั้งค่า')]))toast('บันทึกการตั้งค่าแล้ว');return}
   if(k==='key'){const o=readForm(f);conn.apiKey=o.apiKey;conn.user=o.user;conn.remember=!!o.remember;saveConn();await load();if($('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
@@ -813,7 +837,7 @@ async function submit(f){
   const now=new Date().toISOString();
   const o=Object.assign({},old||{},readForm(f),{id:id||uid(),updatedAt:now});if(!old)o.createdAt=now;
   let desc='';const extra=[];
-  if(k==='employee'){desc=`พนักงาน ${o.name}`}
+  if(k==='employee'){o.company=coOfBranch(o.branch)||o.company;desc=`พนักงาน ${o.name} (${o.company})`}
   if(k==='leave'){
     if(o.end&&o.end<o.start)return toast('วันสิ้นสุดต้องไม่ก่อนวันเริ่ม');if(n(o.days)<=0)return toast('จำนวนวันต้องมากกว่า 0');o.end=o.end||o.start;
     const ov=db.leaves.find(l=>l.id!==o.id&&l.empId===o.empId&&l.start<=o.end&&(l.end||l.start)>=o.start);
@@ -871,7 +895,7 @@ function openDetail(id){
   d.innerHTML=`<div class="mhead"><h2>แฟ้มประวัติพนักงาน</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div>
   <div class="mbody">
   <div class="prof">${av(e,'lg')}<div><h3>${esc(e.name)}${e.nick?' ('+esc(e.nick)+')':''}</h3>
-    <div class="sub" style="margin:2px 0 6px">${esc(e.position||'-')} · ${esc(e.branch||'-')}${e.code?' · รหัส '+esc(e.code):''}</div>
+    <div class="sub" style="margin:2px 0 6px">${esc(e.position||'-')} · ${esc(e.branch||'-')}${e.code?' · รหัส '+esc(e.code):''}<br><b>${esc(coName(empCo(e))||'ยังไม่ระบุบริษัท')}</b></div>
     <div>${e.status==='resigned'?tag('ลาออกแล้ว'+(e.endDate?' '+fd(e.endDate):''),'var(--c-unpaid)'):''}${tag(p.txt,p.c)}${tag(h.txt,h.c)}</div></div>
     <button type="button" class="btn small" data-act="form" data-k="employee" data-id="${id}" style="margin-left:auto;align-self:flex-start">แก้ไขข้อมูล</button></div>
   <dl class="kv">${kv('เริ่มงาน',fd(e.startDate)+' (อายุงาน '+tenureTxt(e)+')')}${kv('ครบทดลองงาน',probEnd(e)?fd(probEnd(e)):'')}${kv('วันเกิด',e.birthDate?fd(e.birthDate)+' (อายุ '+ageTxt(e)+')':'')}${kv('เลขบัตรประชาชน',esc(e.idNo))}${kv('เบอร์โทร',esc(e.phone))}${kv('อีเมล / LINE',esc(e.contact))}${kv('ที่อยู่',esc(e.address))}${kv('ติดต่อฉุกเฉิน',esc(e.emergency))}${kv('วุฒิการศึกษา',esc(e.education))}${kv('ใบประกอบวิชาชีพ',esc(e.license))}${kv('หมายเหตุ',esc(e.note))}</dl>
@@ -900,14 +924,14 @@ function csv(name,rows){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 const fileCol=u=>u&&!String(u).startsWith('data:')?u:(u?'(แนบในเครื่อง)':'');
-function csvSummary(){const Q=db.settings.quota;csv(`สรุปการลา-${be(st.year)}.csv`,[['รหัส','ชื่อ','ชื่อเล่น','สาขา','ตำแหน่ง','วันเริ่มงาน','อายุงาน','ลาป่วย',`สิทธิ์(${Q.sick})`,'ลากิจ',`สิทธิ์(${Q.personal})`,'ลาพักร้อน','สิทธิ์พักร้อน','คงเหลือพักร้อน','ลาคลอด','ลาไม่รับค่าจ้าง','ลาอื่นๆ','ขายเวร(ครั้ง)','รับซื้อเวร(ครั้ง)','แลกเวร(ครั้ง)','ใบเตือน']].concat(filteredEmps().map(e=>{const s=summary(e);return [e.code,e.name,e.nick,e.branch,e.position,e.startDate,tenureTxt(e),s.sick,Q.sick,s.personal,Q.personal,s.vacation,s.vacEnt,Math.max(s.vacEnt-s.vacation,0),s.maternity,s.unpaid,s.other,s.sold,s.bought,s.swaps,s.warns]})))}
-function csvEmp(){csv(`ทะเบียนพนักงาน-${todayISO()}.csv`,[['รหัส','ชื่อ-นามสกุล','ชื่อเล่น','สาขา','ตำแหน่ง','สถานะ','วันเริ่มงาน','อายุงาน','วันครบทดลองงาน','สถานะทดลองงาน','ตรวจสุขภาพ','เลขบัตรประชาชน','วันเกิด','เบอร์โทร','อีเมล/LINE','ที่อยู่','ติดต่อฉุกเฉิน','วุฒิการศึกษา','ใบประกอบวิชาชีพ','ชั่วโมงอบรมทั้งหมด','หมายเหตุ']].concat(filteredEmps().map(e=>[e.code,e.name,e.nick,e.branch,e.position,e.status==='resigned'?'ลาออก':'ทำงานอยู่',e.startDate,tenureTxt(e),probEnd(e),probStatus(e).txt.replace(/<[^>]*>/g,''),healthStatus(e).txt.replace(/<[^>]*>/g,''),e.idNo,e.birthDate,e.phone,e.contact,e.address,e.emergency,e.education,e.license,fmt(db.trainings.filter(x=>x.empId===e.id).reduce((a,x)=>a+n(x.hours),0)),e.note])))}
+function csvSummary(){const Q=db.settings.quota;csv(`${coFile()}สรุปการลา-${be(st.year)}.csv`,[['บริษัท','รหัส','ชื่อ','ชื่อเล่น','สาขา','ตำแหน่ง','วันเริ่มงาน','อายุงาน','ลาป่วย',`สิทธิ์(${Q.sick})`,'ลากิจ',`สิทธิ์(${Q.personal})`,'ลาพักร้อน','สิทธิ์พักร้อน','คงเหลือพักร้อน','ลาคลอด','ลาไม่รับค่าจ้าง','ลาอื่นๆ','ขายเวร(ครั้ง)','รับซื้อเวร(ครั้ง)','แลกเวร(ครั้ง)','ใบเตือน']].concat(filteredEmps().map(e=>{const s=summary(e);return [empCo(e),e.code,e.name,e.nick,e.branch,e.position,e.startDate,tenureTxt(e),s.sick,Q.sick,s.personal,Q.personal,s.vacation,s.vacEnt,Math.max(s.vacEnt-s.vacation,0),s.maternity,s.unpaid,s.other,s.sold,s.bought,s.swaps,s.warns]})))}
+function csvEmp(){csv(`${coFile()}ทะเบียนพนักงาน-${todayISO()}.csv`,[['บริษัท','รหัส','ชื่อ-นามสกุล','ชื่อเล่น','สาขา','ตำแหน่ง','สถานะ','วันเริ่มงาน','อายุงาน','วันครบทดลองงาน','สถานะทดลองงาน','ตรวจสุขภาพ','เลขบัตรประชาชน','วันเกิด','เบอร์โทร','อีเมล/LINE','ที่อยู่','ติดต่อฉุกเฉิน','วุฒิการศึกษา','ใบประกอบวิชาชีพ','ชั่วโมงอบรมทั้งหมด','หมายเหตุ']].concat(filteredEmps().map(e=>[empCo(e),e.code,e.name,e.nick,e.branch,e.position,e.status==='resigned'?'ลาออก':'ทำงานอยู่',e.startDate,tenureTxt(e),probEnd(e),probStatus(e).txt.replace(/<[^>]*>/g,''),healthStatus(e).txt.replace(/<[^>]*>/g,''),e.idNo,e.birthDate,e.phone,e.contact,e.address,e.emergency,e.education,e.license,fmt(db.trainings.filter(x=>x.empId===e.id).reduce((a,x)=>a+n(x.hours),0)),e.note])))}
 function csvAtt(){
-  const m=st.attMonth;const ps=pairsBy(p=>p.date.slice(0,7)===m).sort((a,b)=>(emp(a.empId)?.name||'').localeCompare(emp(b.empId)?.name||'','th')||a.date.localeCompare(b.date));
-  csv(`ลงเวลา-${m}.csv`,[['วันที่','รหัส','ชื่อ','สาขา','เวลาเข้า','เวลาออก','ชั่วโมง','หมายเหตุ']].concat(ps.map(p=>{const e=emp(p.empId)||{};return [p.date,e.code,e.name,e.branch,p.in?hm(p.in.at):'',p.out?hm(p.out.at)+(localDate(p.out.at)!==p.date?' (+1)':''):'',p.hrs?fmt(p.hrs):'',[p.in?.note,p.out?.note].filter(Boolean).join(' / ')]})));
+  const m=st.attMonth;const ps=pairsBy(p=>p.date.slice(0,7)===m&&inScope(p.empId)).sort((a,b)=>(emp(a.empId)?.name||'').localeCompare(emp(b.empId)?.name||'','th')||a.date.localeCompare(b.date));
+  csv(`${coFile()}ลงเวลา-${m}.csv`,[['วันที่','บริษัท','รหัส','ชื่อ','สาขา','เวลาเข้า','เวลาออก','ชั่วโมง','หมายเหตุ']].concat(ps.map(p=>{const e=emp(p.empId)||{};return [p.date,empCo(e),e.code,e.name,e.branch,p.in?hm(p.in.at):'',p.out?hm(p.out.at)+(localDate(p.out.at)!==p.date?' (+1)':''):'',p.hrs?fmt(p.hrs):'',[p.in?.note,p.out?.note].filter(Boolean).join(' / ')]})));
 }
 function recCsvRows(k){
-  const nm=id=>emp(id)?.name||'',br=id=>emp(id)?.branch||'';
+  const nm=id=>emp(id)?.name||'',br=id=>{const e=emp(id);return e?[empCo(e),e.branch].filter(Boolean).join(' / '):''};
   if(k==='leave')return [['วันเริ่ม','วันสิ้นสุด','จำนวนวัน','ครึ่งวัน','ประเภท','ชื่อ','สาขา','เหตุผล','เลขที่ใบลา','ผู้อนุมัติ','หมายเหตุ','ไฟล์แนบ','บันทึกเมื่อ']].concat(recRows('leave').map(l=>[l.start,l.end,l.days,l.half,LEAVE[l.type],nm(l.empId),br(l.empId),l.reason,l.docNo,l.approver,l.note,fileCol(l.fileUrl),l.createdAt]));
   if(k==='sale')return [['วันที่เวร','เวร','ผู้ขาย','ผู้รับซื้อ','ราคา','เลขที่เอกสาร','ผู้อนุมัติ','หมายเหตุ','บันทึกเมื่อ']].concat(recRows('sale').map(x=>[x.date,x.shift,nm(x.sellerId),nm(x.buyerId),x.price,x.docNo,x.approver,x.note,x.createdAt]));
   if(k==='swap')return [['คนที่ 1','วันที่เวรคนที่ 1','เวรคนที่ 1','คนที่ 2','วันที่เวรคนที่ 2','เวรคนที่ 2','เลขที่เอกสาร','ผู้อนุมัติ','หมายเหตุ','บันทึกเมื่อ']].concat(recRows('swap').map(x=>[nm(x.aId),x.aDate,x.aShift,nm(x.bId),x.bDate,x.bShift,x.docNo,x.approver,x.note,x.createdAt]));
@@ -944,6 +968,7 @@ document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='tab'){st.view=b.dataset.k;render();try{window.scrollTo(0,0)}catch(e){}}
   else if(a==='yr'){st.year+=+b.dataset.d;render()}
+  else if(a==='co'){st.co=b.dataset.k;st.branch='';lsSet('hr_co',st.co);render()}
   else if(a==='rec'){st.rec=b.dataset.k;render()}
   else if(a==='form')openForm(b.dataset.k,b.dataset.id,b.dataset.emp);
   else if(a==='detail')openDetail(b.dataset.id);
@@ -958,8 +983,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='csvSummary')csvSummary();
   else if(a==='csvEmp')csvEmp();
   else if(a==='csvAtt')csvAtt();
-  else if(a==='csvRec')csv(`${REC.find(r=>r[0]===st.rec)[1]}-${st.rec==='doc'?todayISO():be(st.year)}.csv`,recCsvRows(st.rec));
-  else if(a==='csvAll')REC.forEach(([k,l],i)=>setTimeout(()=>csv(`${l}-${k==='doc'?todayISO():be(st.year)}.csv`,recCsvRows(k)),i*400));
+  else if(a==='csvRec')csv(`${coFile()}${REC.find(r=>r[0]===st.rec)[1]}-${st.rec==='doc'?todayISO():be(st.year)}.csv`,recCsvRows(st.rec));
+  else if(a==='csvAll')REC.forEach(([k,l],i)=>setTimeout(()=>csv(`${coFile()}${l}-${k==='doc'?todayISO():be(st.year)}.csv`,recCsvRows(k)),i*400));
   else if(a==='backup'){const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=`สำรองข้อมูลHR-${todayISO()}.json`;x.click()}
   else if(a==='sample')sample();
   else if(a==='pushLocal'){const d=lsGet(LS);if(!d||!confirm('ส่งข้อมูลที่เก็บในเครื่องนี้ขึ้น Google Sheets ทั้งหมด?'))return;const ops=[];TABLES.forEach(t=>(d[t]||[]).forEach(r=>ops.push({action:'upsert',table:t,row:r})));ops.push(auditOp('ย้ายข้อมูลจากเครื่องขึ้น Google Sheets '+ops.length+' รายการ'));if(await commit(ops))toast('ย้ายข้อมูลขึ้นชีตแล้ว')}
