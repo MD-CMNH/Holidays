@@ -685,6 +685,9 @@ function vGate(){
   <div class="bar" style="margin:16px 0 0"><button class="btn primary">เข้าสู่ระบบ</button></div></form>`;
 }
 const lines=a=>esc((a||[]).join('\n'));
+let skState='';
+function skStateText(){if(!skState&&conn.apiUrl&&conn.apiKey){skState='checking';apiPost({action:'staffList',skey:''}).then(()=>'set',e=>/STAFFSETUP/.test(e.message)?'unset':/รหัสลับแอปพนักงาน/.test(e.message)?'set':'').then(v=>{skState=v;const se=document.getElementById('skState');if(se)se.innerHTML=skStateText()})}
+  return skState==='set'?'สถานะ: ✅ ตั้งรหัสแอปพนักงานแล้ว':skState==='unset'?'<span style="color:var(--c-warn,#d00)">สถานะ: ⚠️ ยังไม่ได้ตั้งรหัสแอปพนักงาน พนักงานยังเข้าแอปไม่ได้</span>':skState==='checking'?'สถานะ: กำลังตรวจสอบ…':''}
 function vSettings(){
   const s=db.settings;
   return `<form class="panel" data-form="settings"><h2>ตั้งค่าองค์กร สิทธิ์การลา และงานบุคคล</h2><p class="sub">ปรับให้ตรงกับระเบียบบริษัท ค่าเริ่มต้นอิงขั้นต่ำตามกฎหมายแรงงาน</p>
@@ -708,6 +711,8 @@ function vSettings(){
   </div><div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกการตั้งค่า</button></div></form>
 
   <form class="panel" data-form="staffkey"><h2>แอปพนักงาน</h2><p class="sub">ให้พนักงานลงเวลา บันทึกมาแทนเวร / แลกเวร และดูประวัติตัวเอง พนักงานไม่เห็นข้อมูลส่วนตัวของคนอื่น ลิงก์: <a href="staff.html" target="_blank" rel="noopener">${esc(new URL('staff.html',location.href).href)}</a></p>
+  <p id="skState" class="sub" style="font-weight:700">${skStateText()}</p>
+  <div class="hint" style="margin-bottom:12px">พนักงานใส่ <b>รหัสแอปพนักงาน</b> นี้ครั้งเดียวตอนเปิดแอปในเครื่อง (ทุกคนใช้รหัสเดียวกัน) จากนั้นแตะชื่อตัวเอง แล้วจึงใส่ <b>PIN ส่วนตัว</b> ที่ตั้งในหน้าแก้ไขพนักงาน</div>
   <div class="grid2"><label class="f">ตั้ง / เปลี่ยนรหัสแอปพนักงาน (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" required autocomplete="new-password"><span class="hint">ใช้คนละรหัสกับรหัส HR · ตั้ง PIN รายคนได้ในหน้าแก้ไขพนักงาน</span></label>
   <label class="f">พิมพ์อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกรหัสแอปพนักงาน</button></div></form>
@@ -763,7 +768,7 @@ function openForm(k,id,pre){
     fld('สิทธิ์ลาพักร้อนต่อปี (ถ้าต่างจากเกณฑ์)',`<input class="inp" type="number" step="0.5" name="vacOverride" value="${esc(r.vacOverride)}" placeholder="เว้นว่าง = คิดตามอายุงาน">`)+
     fld('สถานะ',`<select class="inp" name="status"><option value="active">ทำงานอยู่</option><option value="resigned" ${r.status==='resigned'?'selected':''}>ลาออกแล้ว</option></select>`)+
     fld('วันที่ลาออก',dateIn('endDate',r))+fld('หมายเหตุ',inp('note',r))+
-    fld('PIN สำหรับแอปพนักงาน (ตัวเลข 4-6 หลัก)',`<input class="inp" name="pin" inputmode="numeric" pattern="\\d{4,6}|-" maxlength="6" autocomplete="off" placeholder="${r.pinSet?'ตั้งแล้ว · เว้นว่างถ้าไม่เปลี่ยน':'ยังไม่ได้ตั้ง'}"><span class="hint">${r.pinSet?'พิมพ์ - (ขีด) เพื่อยกเลิก PIN · ':''}ใช้ยืนยันตัวตนตอนลงเวลา ระบบเก็บแบบเข้ารหัส HR ก็ดูย้อนไม่ได้</span>`,'full');}
+    fld('PIN สำหรับแอปพนักงาน (ตัวเลข 4-6 หลัก)',`<input class="inp" name="pin" inputmode="numeric" pattern="\\d{4,6}|-" maxlength="6" autocomplete="off" placeholder="${r.pinSet?'ตั้งแล้ว · เว้นว่างถ้าไม่เปลี่ยน':'ยังไม่ได้ตั้ง'}"><span class="hint">${r.pinSet?'พิมพ์ - (ขีด) เพื่อยกเลิก PIN · ':''}ใช้หลังแตะชื่อในแอปพนักงาน (ไม่ใช่รหัสเข้าแอป ซึ่งตั้งที่ ตั้งค่า > แอปพนักงาน) ระบบเก็บแบบเข้ารหัส HR ก็ดูย้อนไม่ได้</span>`,'full');}
   if(k==='leave'){title=id?'แก้ไขการลา':'บันทึกการลา';body=
     empSel(r)+
     fld('ประเภทการลา',`<select class="inp" name="type">${kvOpts(LEAVE,r.type)}</select>`)+
@@ -859,7 +864,7 @@ async function submit(f){
     if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
     if(o.newKey===conn.apiKey)return toast('ใช้คนละรหัสกับรหัส HR');
     try{await apiPost({key:conn.apiKey,action:'setstaffkey',newKey:o.newKey})}catch(e){return toast('ทำไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ต้องอัปเดต Apps Script เป็นเวอร์ชันใหม่ก่อน)':''))}
-    f.reset();await commit([auditOp('ตั้งรหัสแอปพนักงาน')]);toast('ตั้งรหัสแอปพนักงานแล้ว');return}
+    f.reset();skState='set';const se=document.getElementById('skState');if(se)se.innerHTML=skStateText();await commit([auditOp('ตั้งรหัสแอปพนักงาน')]);toast('ตั้งรหัสแอปพนักงานแล้ว');return}
   if(k==='setup'||k==='chkey'){const o=readForm(f);
     if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
     $('#busy').classList.add('on');

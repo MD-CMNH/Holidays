@@ -107,7 +107,7 @@ async function api(body){
   const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');return j;
 }
 async function load(){
-  if(!S.skey){S.view='gate';return render()}
+  if(!S.skey){S.view='gate';render();try{await api({action:'staffList'})}catch(e){if(/STAFFSETUP/.test(e.message)){S.gate='ฝ่าย HR ยังไม่ได้ตั้งรหัสแอปพนักงาน (ตั้งได้ในแอป HR หน้าตั้งค่า > แอปพนักงาน)';render()}}return}
   try{const j=await api({action:'staffList'});S.emps=j.employees||[];S.settings=j.settings||{};
     if(S.meId&&!emp(S.meId)){S.meId='';ls.set('staff_me','')}
     S.view='pick';render();
@@ -129,9 +129,10 @@ function render(){
   $('#view').innerHTML=v?v():'<div class="panel center">กำลังโหลด…</div>';tick();
   const f=$('#view [autofocus]');if(f)f.focus();
 }
-function vGate(){return `<form class="panel stack" data-form="gate"><h2>เข้าใช้แอปพนักงาน</h2>${S.gate?`<p class="sub" style="color:var(--ink)"><b>${esc(S.gate)}</b></p>`:'<p class="sub">ใส่รหัสแอปพนักงานที่ได้จากฝ่าย HR ใส่ครั้งเดียว เครื่องนี้จะจำไว้</p>'}
+function vGate(){return `<form class="panel stack" data-form="gate"><h2>เข้าใช้แอปพนักงาน</h2>${S.gate?`<p class="sub" style="color:var(--ink)"><b>${esc(S.gate)}</b></p>`:'<p class="sub">ใส่รหัสแอปพนักงานที่ได้จากฝ่าย HR (ทุกคนใช้รหัสเดียวกัน) ใส่ครั้งเดียว เครื่องนี้จะจำไว้</p>'}
   <label class="f">รหัสแอปพนักงาน<input class="inp" name="skey" type="password" required autofocus autocomplete="current-password"></label>
-  <button class="btn primary big">เข้าใช้งาน</button></form>`}
+  <button class="btn primary big">เข้าใช้งาน</button>
+  <p class="sub">ช่องนี้ไม่ใช่ PIN ส่วนตัว · PIN จะถามหลังจากแตะชื่อตัวเอง</p></form>`}
 function vPick(){
   const q=S.q.trim().toLowerCase();
   const list=S.emps.filter(e=>(!S.co||empCo(e)===S.co)&&(!q||[e.name,e.nick,e.branch].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'th'));
