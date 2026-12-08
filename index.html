@@ -623,6 +623,18 @@ function vEmployees(){
 /* --- time clock --- */
 function tick(){const c=$('#clk');if(!c)return;const d=new Date();c.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 setInterval(tick,1000);
+/* quietly pull new data (e.g. clock-ins from the staff app) while HR keeps this page open */
+let refreshing=false;
+async function refreshQuiet(){
+  if(refreshing||document.hidden||!conn.apiUrl||!conn.apiKey||!$('#mode').classList.contains('online'))return;
+  const a=document.activeElement;if($('#dlg').open||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
+  refreshing=true;
+  try{const r=await fetch(conn.apiUrl+(conn.apiUrl.includes('?')?'&':'?')+'key='+encodeURIComponent(conn.apiKey));const j=await r.json();
+    if(j.ok&&!$('#dlg').open){TABLES.forEach(t=>db[t]=j.data[t]||[]);const x=(j.data.settings||[]).find(x=>x.id==='main');db.settings=mergeSettings(x&&x.json?JSON.parse(x.json):null);const y=scrollY;render();scrollTo(0,y)}}
+  catch(e){}finally{refreshing=false}
+}
+setInterval(refreshQuiet,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshQuiet()});
 function vClock(){
   if(!db.employees.length)return emptyStart();
   const t=todayISO();const emps=filteredEmps().filter(e=>e.status!=='resigned');
