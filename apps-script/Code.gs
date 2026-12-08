@@ -30,6 +30,7 @@ function doGet(e) {
       const sh = ss.getSheetByName(t);
       data[t] = sh ? readSheet(sh) : [];
     });
+    (data.employees || []).forEach(function (r) { if (r.pinHash) r.pinSet = '1'; delete r.pinHash; });
     return { ok: true, data: data };
   });
 }
@@ -38,8 +39,10 @@ function doPost(e) {
   return respond(function () {
     const body = JSON.parse(e.postData.contents);
     if (body.action === 'setup') return setupKey(body.newKey);
+    if (String(body.action || '').indexOf('staff') === 0) return staff(body);
     checkKey(body.key);
     if (body.action === 'setkey') return { ok: true, changed: storeKey(body.newKey) };
+    if (body.action === 'setstaffkey') return { ok: true, changed: storeKey(body.newKey, 'STAFF_KEY') };
     if (body.action === 'bulk') return bulk(body.ops || []);
     if (body.action === 'upload') return upload(body);
     throw new Error('ไม่รู้จักคำสั่ง ' + body.action);
@@ -62,13 +65,17 @@ function hasKey() {
   return !!(p.getProperty('API_KEY_HASH') || p.getProperty('API_KEY'));
 }
 
-function storeKey(newKey) {
+function storeKey(newKey, name) {
+  name = name || 'API_KEY';
   newKey = String(newKey || '');
   if (newKey.length < 6) throw new Error('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');
   const p = PropertiesService.getScriptProperties();
   const salt = Utilities.getUuid();
-  p.setProperties({ API_KEY_SALT: salt, API_KEY_HASH: hashKey(newKey, salt) });
-  p.deleteProperty('API_KEY');
+  const props = {};
+  props[name + '_SALT'] = salt;
+  props[name + '_HASH'] = hashKey(newKey, salt);
+  p.setProperties(props);
+  p.deleteProperty(name);
   return true;
 }
 
@@ -149,6 +156,7 @@ function bulk(ops) {
         return;
       }
       const row = op.row || {};
+      if (op.table === 'employees') pinFields(row, s);
       Object.keys(row).forEach(function (k) {
         if (s.head.indexOf(k) < 0) { s.head.push(k); s.sh.getRange(1, s.head.length).setValue(k); }
       });
@@ -167,6 +175,107 @@ function bulk(ops) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- employee PIN (stored only as a hash) ---------- */
+function pinSalt() {
+  const p = PropertiesService.getScriptProperties();
+  let salt = p.getProperty('PIN_SALT');
+  if (!salt) { salt = Utilities.getUuid(); p.setProperty('PIN_SALT', salt); }
+  return salt;
+}
+
+function pinFields(row, s) {
+  delete row.pinSet;
+  const pin = row.pin === undefined ? '' : String(row.pin).trim();
+  delete row.pin;
+  if (pin === '-') { row.pinHash = ''; return; }
+  if (pin) {
+    if (!/^\d{4,6}$/.test(pin)) throw new Error('PIN ต้องเป็นตัวเลข 4-6 หลัก');
+    row.pinHash = hashKey(pin, pinSalt() + '|' + row.id);
+    return;
+  }
+  // no new PIN: keep the one already in the sheet
+  const i = s.ids.indexOf(String(row.id)), col = s.head.indexOf('pinHash');
+  if (i >= 0 && col >= 0) row.pinHash = String(s.sh.getRange(i + 2, col + 1).getValue() || '');
+}
+
+/* ---------- staff app ---------- */
+function staff(body) {
+  const p = PropertiesService.getScriptProperties();
+  const hash = p.getProperty('STAFF_KEY_HASH');
+  if (!hash) throw new Error('STAFFSETUP: ฝ่าย HR ยังไม่ได้ตั้งรหัสแอปพนักงาน (ตั้งได้ที่แอป HR หน้าตั้งค่า)');
+  if (hashKey(body.skey, p.getProperty('STAFF_KEY_SALT') || '') !== hash) throw new Error('รหัสลับแอปพนักงานไม่ถูกต้อง');
+  const ss = SpreadsheetApp.getActive();
+  const read = function (t) { const sh = ss.getSheetByName(t); return sh ? readSheet(sh) : []; };
+  const emps = read('employees');
+  if (body.action === 'staffList') {
+    const st = read('settings').filter(function (r) { return r.id === 'main'; })[0];
+    return {
+      ok: true,
+      settings: st && st.json ? JSON.parse(st.json) : null,
+      employees: emps.filter(function (e) { return e.status !== 'resigned'; }).map(function (e) {
+        return { id: e.id, name: e.name, nick: e.nick || '', branch: e.branch || '', company: e.company || '', position: e.position || '', photo: e.photo || '', hasPin: e.pinHash ? 1 : 0 };
+      })
+    };
+  }
+  const me = emps.filter(function (e) { return e.id === body.empId && e.status !== 'resigned'; })[0];
+  if (!me) throw new Error('ไม่พบพนักงาน');
+  checkPin(me, body.pin);
+  const tz = 'Asia/Bangkok', now = new Date(), nowIso = now.toISOString();
+  const who = me.nick || me.name;
+  if (body.action === 'staffMe') {
+    const year = Utilities.formatDate(now, tz, 'yyyy'), since = new Date(now.getTime() - 40 * 864e5).toISOString();
+    const mine = function (r, keys) { return keys.some(function (k) { return r[k] === me.id; }); };
+    return {
+      ok: true,
+      attendance: read('attendance').filter(function (r) { return r.empId === me.id && String(r.at) >= since; }),
+      leaves: read('leaves').filter(function (r) { return r.empId === me.id && String(r.start).slice(0, 4) === year; }),
+      sales: read('sales').filter(function (r) { return mine(r, ['sellerId', 'buyerId']) && String(r.date).slice(0, 4) === year; }),
+      swaps: read('swaps').filter(function (r) { return mine(r, ['aId', 'bId']) && (String(r.aDate).slice(0, 4) === year || String(r.bDate).slice(0, 4) === year); })
+    };
+  }
+  const base = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), src: 'staff', by: who, createdAt: nowIso, updatedAt: nowIso };
+  const audit = function (text) { return { action: 'upsert', table: 'audit', row: { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), at: nowIso, by: who + ' (แอปพนักงาน)', text: text } }; };
+  const other = function (id) {
+    const o = emps.filter(function (e) { return e.id === id && e.status !== 'resigned'; })[0];
+    if (!o || o.id === me.id) throw new Error('เลือกเพื่อนร่วมงานให้ถูกต้อง');
+    return o;
+  };
+  const day = function (v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) throw new Error('วันที่ไม่ถูกต้อง'); return String(v); };
+  const clean = function (v) { return String(v || '').slice(0, 200); };
+  if (body.action === 'staffPunch') {
+    if (body.kind !== 'in' && body.kind !== 'out') throw new Error('ประเภทไม่ถูกต้อง');
+    const row = Object.assign({}, base, { empId: me.id, kind: body.kind, at: nowIso, date: Utilities.formatDate(now, tz, 'yyyy-MM-dd') });
+    if (body.lat) { row.lat = String(Number(body.lat).toFixed(6)); row.lng = String(Number(body.lng).toFixed(6)); row.acc = String(Math.round(Number(body.acc) || 0)); }
+    bulk([{ action: 'upsert', table: 'attendance', row: row }]);
+    return { ok: true, at: nowIso };
+  }
+  if (body.action === 'staffCover') {
+    const o = other(body.otherId);
+    const row = Object.assign({}, base, { kind: 'cover', sellerId: o.id, buyerId: me.id, date: day(body.date), shift: clean(body.shift), price: '', note: clean(body.note) });
+    bulk([{ action: 'upsert', table: 'sales', row: row }, audit('เพิ่ม: ' + who + ' มาแทนเวร' + row.shift + ' ' + row.date + ' ของ ' + (o.nick || o.name))]);
+    return { ok: true };
+  }
+  if (body.action === 'staffSwap') {
+    const o = other(body.otherId);
+    const row = Object.assign({}, base, { aId: me.id, aDate: day(body.aDate), aShift: clean(body.aShift), bId: o.id, bDate: day(body.bDate), bShift: clean(body.bShift), note: clean(body.note) });
+    bulk([{ action: 'upsert', table: 'swaps', row: row }, audit('เพิ่ม: แลกเวร ' + who + ' (' + row.aShift + ' ' + row.aDate + ') ⇄ ' + (o.nick || o.name) + ' (' + row.bShift + ' ' + row.bDate + ')')]);
+    return { ok: true };
+  }
+  throw new Error('ไม่รู้จักคำสั่ง ' + body.action);
+}
+
+function checkPin(emp, pin) {
+  if (!emp.pinHash) return; // HR has not set a PIN for this person yet
+  const cache = CacheService.getScriptCache(), k = 'pinfail_' + emp.id;
+  const fails = Number(cache.get(k) || 0);
+  if (fails >= 5) throw new Error('ใส่ PIN ผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่ หรือแจ้ง HR');
+  if (hashKey(String(pin || ''), pinSalt() + '|' + emp.id) !== emp.pinHash) {
+    cache.put(k, String(fails + 1), 600);
+    throw new Error('PIN ไม่ถูกต้อง');
+  }
+  cache.remove(k);
 }
 
 /* ---------- file upload ---------- */

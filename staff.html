@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<title>แอปพนักงาน · ลงเวลา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCE8FF;--dot:#B9CDF5;--surface:#fff;--ink:#000;--muted:#3D3D3D;--border:#000;--shadow:#000;--accent:#FFD23F;--hover:#FFF4C2;
+  --green:#2FD69A;--blue:#6E95FF;--cyan:#3BD1E6;--red:#FF4D6D;--purple:#C792EA;--grey:#B8C2CC;--orange:#FFB830;
+  --bw:2.5px;--sh:4px 4px 0 var(--shadow);--sh-s:2px 2px 0 var(--shadow);--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#17171C;--dot:#2A2A33;--surface:#24242C;--ink:#F5F5F0;--muted:#C9C9C2;--border:#F5F5F0;--shadow:#F5F5F0;--hover:#33332B}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:radial-gradient(var(--dot) 1.5px,transparent 1.5px);background-size:22px 22px;color:var(--ink);font-family:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-family:"Mitr","IBM Plex Sans Thai",sans-serif;font-weight:600;margin:0}
+.wrap{max-width:620px;margin:0 auto;padding:14px 14px 90px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.org{font-size:13px;font-weight:700;background:var(--cyan);color:#000;border:var(--bw) solid #000;border-radius:20px;padding:1px 10px;box-shadow:var(--sh-s)}
+.panel{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:16px}
+.center{text-align:center}
+.clock{font-family:"Mitr",sans-serif;font-size:clamp(44px,15vw,72px);font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.btn{border:var(--bw) solid var(--border);background:var(--surface);border-radius:10px;padding:10px 16px;min-height:48px;cursor:pointer;font-weight:700;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s;color:var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.btn.primary{background:var(--accent);color:#000}
+.btn.green{background:var(--green);color:#000}.btn.blue{background:var(--blue);color:#000}
+.btn.big{width:100%;min-height:76px;font-size:21px;font-family:"Mitr",sans-serif;display:flex;align-items:center;justify-content:center;gap:12px}
+.btn.small{min-height:36px;padding:4px 12px;font-size:14px;box-shadow:var(--sh-s)}
+.btn:disabled{opacity:.6}
+.stack{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.inp{border:var(--bw) solid var(--border);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--sh-s)}
+label.f{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+label.f .inp{font-weight:400;font-size:16px}
+.seg{display:flex;border:var(--bw) solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-s)}
+.seg button{flex:1;border:0;background:none;padding:9px 10px;font-weight:700;cursor:pointer;border-right:var(--bw) solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:#000;color:var(--accent)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.person{display:flex;align-items:center;gap:10px;text-align:left;border:var(--bw) solid var(--border);background:var(--surface);border-radius:10px;padding:8px 10px;box-shadow:var(--sh-s);cursor:pointer;min-height:62px}
+.person b{display:block;line-height:1.25}.person span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.person:active{transform:translate(2px,2px);box-shadow:none}
+.av{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-family:"Mitr",sans-serif;font-weight:600;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.lg{width:96px;height:96px;font-size:36px;border-width:var(--bw);box-shadow:var(--sh-s)}
+.dots{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.dots i{width:18px;height:18px;border-radius:50%;border:var(--bw) solid var(--border);display:block}
+.dots i.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}
+.pad button{min-height:64px;font-size:26px;font-family:"Mitr",sans-serif}
+.list{border:var(--bw) solid var(--border);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--sh)}
+.row{padding:10px 14px;border-bottom:2px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:20px;border:2px solid #000;background:var(--tc,var(--accent));color:#000;font-weight:700;margin-right:6px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.tiles div{border:var(--bw) solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface);box-shadow:var(--sh-s)}
+.tiles b{display:block;font-family:"Mitr",sans-serif;font-size:24px}
+.tiles span{font-size:12px;font-weight:700}
+.note{background:var(--hover);border:2px dashed var(--border);border-radius:10px;padding:10px 12px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#000;border:var(--bw) solid #000;box-shadow:4px 4px 0 #000;padding:10px 16px;border-radius:10px;font-weight:700;z-index:50;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.ok{font-size:72px;line-height:1}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><span class="org" id="org">แอปพนักงาน</span><h1 style="font-size:24px;margin-top:6px">ลงเวลา · บันทึกเวร</h1></div><div id="coSw"></div></header>
+  <main id="view"><div class="panel center">กำลังโหลด…</div></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwM2_3rVNY2xS0Qdug65XUf6r6rJoorX4bFTpk2jA7rh11WAW4mGJ9fJ3gicUQwczHc/exec';
+const DEF_COMPANIES=[{code:'CMNH',name:'บริษัทซีเอ็มเอ็นเอช 2012 จำกัด',branches:['สาขา 1','สาขา 2','สาขา 3','สาขา 4']},{code:'TQL',name:'บริษัทแทรงควิลา จำกัด',branches:['สาขา 5 แทรงควิลา']}];
+const DEF_SHIFTS=['เช้า','บ่าย','ดึก','12 ชม. กลางวัน','12 ชม. กลางคืน'];
+const LEAVE={sick:'ลาป่วย',personal:'ลากิจ',vacation:'ลาพักร้อน',maternity:'ลาคลอด',unpaid:'ลาไม่รับค่าจ้าง',other:'ลาอื่นๆ'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+function pad2(v){return String(v).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+const today=()=>iso(new Date());
+const hm=s=>{const d=new Date(s);return isNaN(d)?'-':pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const fd=s=>{const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?esc(s):d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
+const n=v=>{const x=parseFloat(v);return isNaN(x)?0:x};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3800)}
+
+let S={skey:ls.get('staff_skey'),co:ls.get('staff_co'),meId:ls.get('staff_me'),emps:[],settings:{},view:'load',sel:null,pin:'',mine:null,q:'',shiftTab:'cover',gate:'',busy:false};
+const companies=()=>(S.settings.companies&&S.settings.companies.length)?S.settings.companies:DEF_COMPANIES;
+const shifts=()=>(S.settings.shifts&&S.settings.shifts.length)?S.settings.shifts:DEF_SHIFTS;
+function empCo(e){if(e.company)return e.company;const c=companies().find(c=>(c.branches||[]).includes(e.branch));if(c)return c.code;if(/แทรงควิลา/.test(e.branch||''))return 'TQL';return e.branch?'CMNH':''}
+const emp=id=>S.emps.find(e=>e.id===id);
+const nm=id=>{const e=emp(id);return e?(e.nick||e.name):'(ไม่พบชื่อ)'};
+const okImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'');
+function av(e,cls=''){const ch=[...String(e.nick||e.name||'?').trim()][0]||'?';return `<span class="av ${cls}" aria-hidden="true">${okImg(e.photo)?`<img src="${esc(e.photo)}" alt="">`:esc(ch)}</span>`}
+
+async function api(body){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({skey:S.skey},body))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');return j;
+}
+async function load(){
+  if(!S.skey){S.view='gate';return render()}
+  try{const j=await api({action:'staffList'});S.emps=j.employees||[];S.settings=j.settings||{};
+    if(S.meId&&!emp(S.meId)){S.meId='';ls.set('staff_me','')}
+    S.view='pick';render();
+  }catch(e){
+    if(/STAFFSETUP/.test(e.message)){S.gate='ฝ่าย HR ยังไม่ได้ตั้งรหัสแอปพนักงาน (ตั้งได้ในแอป HR หน้าตั้งค่า > แอปพนักงาน)';S.skey='';ls.set('staff_skey','')}
+    else if(/รหัสลับ/.test(e.message)){S.gate='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือสอบถาม HR';S.skey='';ls.set('staff_skey','')}
+    else if(/ไม่รู้จักคำสั่ง|API_KEY|SETUP/.test(e.message))S.gate='ระบบหลังบ้านยังไม่รองรับแอปพนักงาน แจ้ง HR ให้อัปเดต Apps Script';
+    else S.gate='เชื่อมต่อไม่ได้: '+e.message+' ลองรีเฟรชอีกครั้ง';
+    S.view='gate';render();
+  }
+}
+
+/* ---------- views ---------- */
+function render(){
+  const C=companies();
+  $('#org').textContent=S.co?(C.find(c=>c.code===S.co)||{}).name||S.co:'แอปพนักงาน';
+  $('#coSw').innerHTML=S.view==='pick'&&C.length>1?`<div class="seg">${[['','ทั้งหมด']].concat(C.map(c=>[c.code,c.code])).map(([k,l])=>`<button type="button" data-act="co" data-k="${esc(k)}" aria-pressed="${S.co===k}">${esc(l)}</button>`).join('')}</div>`:'';
+  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone}[S.view];
+  $('#view').innerHTML=v?v():'<div class="panel center">กำลังโหลด…</div>';tick();
+  const f=$('#view [autofocus]');if(f)f.focus();
+}
+function vGate(){return `<form class="panel stack" data-form="gate"><h2>เข้าใช้แอปพนักงาน</h2>${S.gate?`<p class="sub" style="color:var(--ink)"><b>${esc(S.gate)}</b></p>`:'<p class="sub">ใส่รหัสแอปพนักงานที่ได้จากฝ่าย HR ใส่ครั้งเดียว เครื่องนี้จะจำไว้</p>'}
+  <label class="f">รหัสแอปพนักงาน<input class="inp" name="skey" type="password" required autofocus autocomplete="current-password"></label>
+  <button class="btn primary big">เข้าใช้งาน</button></form>`}
+function vPick(){
+  const q=S.q.trim().toLowerCase();
+  const list=S.emps.filter(e=>(!S.co||empCo(e)===S.co)&&(!q||[e.name,e.nick,e.branch].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'th'));
+  const me=S.meId&&emp(S.meId);
+  return `<div class="panel center"><div class="clock" id="clk"></div><p class="sub">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+  ${me?`<button type="button" class="btn primary big" data-act="pick" data-id="${me.id}" style="margin-bottom:16px">${av(me)} ฉันคือ ${esc(me.nick||me.name)}</button>`:''}
+  <input class="inp" type="search" placeholder="ค้นหาชื่อตัวเอง" value="${esc(S.q)}" data-act="q" style="margin-bottom:12px">
+  <h3 style="font-size:16px;margin:0 0 10px">แตะชื่อตัวเอง</h3>
+  <div class="people">${list.map(e=>`<button type="button" class="person" data-act="pick" data-id="${e.id}">${av(e)}<span style="min-width:0"><b>${esc(e.nick||e.name)}</b><span>${esc(e.nick?e.name:e.position)}</span></span></button>`).join('')||'<div class="empty">ไม่พบชื่อ</div>'}</div>
+  <p class="sub center" style="margin-top:24px"><button type="button" class="btn small" data-act="forget">ออกจากเครื่องนี้ (ลืมรหัสแอป)</button></p>`;
+}
+function head(e,back=true){return `<div class="topbar"><button type="button" class="btn small" data-act="${back?'menu':'home'}">‹ ${back?'กลับ':'เปลี่ยนคน'}</button><div style="display:flex;align-items:center;gap:8px">${av(e)}<b>${esc(e.nick||e.name)}</b></div></div>`}
+function vPin(){const e=S.sel;return `${head(e,false)}<div class="panel center"><h2>ใส่ PIN</h2><p class="sub">${esc(e.name)}</p>
+  <div class="dots">${[0,1,2,3,4,5].slice(0,Math.max(4,S.pin.length)).map(i=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="btn" data-act="digit" data-d="${d}">${d}</button>`).join('')}<button type="button" class="btn" data-act="digit" data-d="del" aria-label="ลบ">⌫</button><button type="button" class="btn" data-act="digit" data-d="0">0</button><button type="button" class="btn primary" data-act="pinok" ${S.busy?'disabled':''}>ตกลง</button></div>
+  <p class="sub" style="margin-top:12px">ลืม PIN แจ้ง HR ให้ตั้งใหม่</p></div>`}
+function lastPunch(){const a=(S.mine&&S.mine.attendance||[]).slice().sort((x,y)=>String(y.at).localeCompare(String(x.at)));return a[0]}
+function vMenu(){const e=S.sel,lp=lastPunch();
+  return `${head(e,false)}<div class="panel center">${av(e,'lg')}<h2 style="margin-top:8px">${esc(e.name)}</h2><p class="sub">${esc(e.position||'')} · ${esc(e.branch||'')}</p>
+  <p class="sub">${lp?`ลงเวลาล่าสุด: <b>${lp.kind==='in'?'เข้างาน':'ออกงาน'}</b> ${iso(new Date(lp.at))===today()?'วันนี้':fd(lp.at)} ${hm(lp.at)}`:'ยังไม่มีการลงเวลาใน 40 วันที่ผ่านมา'}</p></div>
+  <div class="stack">
+    <button type="button" class="btn green big" data-act="go" data-v="punch">🕒 ลงเวลาเข้า-ออกงาน</button>
+    <button type="button" class="btn blue big" data-act="go" data-v="shift">🔁 มาแทนเวร / แลกเวร</button>
+    <button type="button" class="btn big" data-act="go" data-v="history">📋 ประวัติของฉัน</button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-size:14px"><input type="checkbox" data-act="remember" ${S.meId===e.id?'checked':''}> นี่เป็นโทรศัพท์ของฉัน (จำชื่อไว้)</label>`}
+function vPunch(){const e=S.sel,lp=lastPunch();
+  const next=lp&&lp.kind==='in'&&Date.now()-new Date(lp.at)<20*3600e3?'out':'in';
+  return `${head(e)}<div class="panel center"><div class="clock" id="clk"></div><p class="sub">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}</p>
+  <p class="sub">${lp?`ล่าสุด: ${lp.kind==='in'?'เข้างาน':'ออกงาน'} ${fd(lp.at)} ${hm(lp.at)}`:''}</p></div>
+  <div class="two"><button type="button" class="btn big ${next==='in'?'green':''}" data-act="punch" data-k="in" ${S.busy?'disabled':''}>เข้างาน</button><button type="button" class="btn big ${next==='out'?'blue':''}" data-act="punch" data-k="out" ${S.busy?'disabled':''}>ออกงาน</button></div>
+  <p class="sub center" style="margin-top:14px">เวลาที่บันทึกใช้เวลาจากเซิร์ฟเวอร์${S.settings.attGps?' และบันทึกตำแหน่ง GPS ด้วย':''}</p>`}
+function colleagueOpts(){const me=S.sel;return '<option value="">เลือกเพื่อนร่วมงาน</option>'+S.emps.filter(e=>e.id!==me.id).sort((a,b)=>(empCo(a)===empCo(me)?0:1)-(empCo(b)===empCo(me)?0:1)||(a.nick||a.name).localeCompare(b.nick||b.name,'th')).map(e=>`<option value="${e.id}">${esc(e.nick||e.name)} · ${esc(e.name)}</option>`).join('')}
+const shiftOpts=()=>shifts().map(s=>`<option>${esc(s)}</option>`).join('');
+function vShift(){const e=S.sel,t=today();
+  return `${head(e)}<div class="seg" style="margin-bottom:14px"><button type="button" data-act="stab" data-k="cover" aria-pressed="${S.shiftTab==='cover'}">มาแทนเวร</button><button type="button" data-act="stab" data-k="swap" aria-pressed="${S.shiftTab==='swap'}">แลกเวร</button></div>
+  ${S.shiftTab==='cover'?`<form class="panel stack" data-form="cover"><h2>ฉันมาแทนเวรเพื่อน</h2>
+    <label class="f">มาแทนเวรของ *<select class="inp" name="otherId" required>${colleagueOpts()}</select></label>
+    <div class="two"><label class="f">วันที่ *<input class="inp" type="date" name="date" value="${t}" required></label><label class="f">เวร *<select class="inp" name="shift">${shiftOpts()}</select></label></div>
+    <label class="f">หมายเหตุ<input class="inp" name="note" placeholder="เช่น เพื่อนไม่สบาย"></label>
+    <div class="note">บันทึกไว้เป็นหลักฐานเท่านั้น ไม่มีค่าใช้จ่ายจากบริษัท</div>
+    <button class="btn primary big" ${S.busy?'disabled':''}>บันทึกมาแทนเวร</button></form>`
+  :`<form class="panel stack" data-form="swap"><h2>แลกเวรกับเพื่อน</h2>
+    <label class="f">แลกกับ *<select class="inp" name="otherId" required>${colleagueOpts()}</select></label>
+    <div class="note" style="background:none"><b>เวรของฉันที่ให้เพื่อนขึ้นแทน</b><div class="two" style="margin-top:8px"><label class="f">วันที่ *<input class="inp" type="date" name="aDate" value="${t}" required></label><label class="f">เวร<select class="inp" name="aShift">${shiftOpts()}</select></label></div></div>
+    <div class="note" style="background:none"><b>เวรของเพื่อนที่ฉันขึ้นแทน</b><div class="two" style="margin-top:8px"><label class="f">วันที่ *<input class="inp" type="date" name="bDate" value="${t}" required></label><label class="f">เวร<select class="inp" name="bShift">${shiftOpts()}</select></label></div></div>
+    <label class="f">หมายเหตุ<input class="inp" name="note" placeholder="เช่น กลับบ้าน"></label>
+    <div class="note">บันทึกไว้เป็นหลักฐานเท่านั้น ไม่มีค่าใช้จ่ายจากบริษัท</div>
+    <button class="btn primary big" ${S.busy?'disabled':''}>บันทึกแลกเวร</button></form>`}`}
+function pairs(list){const L=list.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));const out=[];let open=null;
+  L.forEach(r=>{if(r.kind==='in'){if(open)out.push(open);open={in:r}}else if(open&&new Date(r.at)-new Date(open.in.at)<20*3600e3){open.out=r;out.push(open);open=null}else out.push({out:r})});
+  if(open)out.push(open);return out.reverse()}
+function vHistory(){const e=S.sel,m=S.mine||{};
+  const used={};(m.leaves||[]).forEach(l=>used[l.type]=(used[l.type]||0)+n(l.days));
+  const P=pairs(m.attendance||[]);
+  const shiftsList=[...(m.sales||[]).map(x=>({d:x.date,html:x.kind==='cover'||x.buyerId===e.id&&!n(x.price)?(x.buyerId===e.id?`ฉันมาแทนเวร${esc(x.shift)}ของ <b>${esc(nm(x.sellerId))}</b>`:`<b>${esc(nm(x.buyerId))}</b> มาแทนเวร${esc(x.shift)}ของฉัน`):(x.sellerId===e.id?`ฉันขายเวร${esc(x.shift)}ให้ <b>${esc(nm(x.buyerId))}</b>`:`ฉันรับซื้อเวร${esc(x.shift)}จาก <b>${esc(nm(x.sellerId))}</b>`),t:x.kind==='cover'?'แทนเวร':'ขายเวร'})),
+    ...(m.swaps||[]).map(x=>{const mineA=x.aId===e.id;return {d:mineA?x.aDate:x.bDate,html:`แลกเวรกับ <b>${esc(nm(mineA?x.bId:x.aId))}</b>: ให้เวร${esc(mineA?x.aShift:x.bShift)} ${fd(mineA?x.aDate:x.bDate)} · ขึ้นแทน${esc(mineA?x.bShift:x.aShift)} ${fd(mineA?x.bDate:x.aDate)}`,t:'แลกเวร'}})].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  return `${head(e)}<h2 style="margin-bottom:10px">การลาปีนี้</h2>
+  <div class="tiles" style="margin-bottom:18px">${['sick','personal','vacation'].map(k=>`<div><b>${used[k]||0}</b><span>${LEAVE[k]} (วัน)</span></div>`).join('')}${Object.keys(used).filter(k=>!['sick','personal','vacation'].includes(k)).map(k=>`<div><b>${used[k]}</b><span>${LEAVE[k]||esc(k)} (วัน)</span></div>`).join('')}</div>
+  <h2 style="margin-bottom:10px">ลงเวลา 40 วันล่าสุด</h2>
+  <div class="list" style="margin-bottom:18px">${P.map(p=>{const a=(p.in||p.out).at,h=p.in&&p.out?(new Date(p.out.at)-new Date(p.in.at))/3600e3:0;return `<div class="row"><span>${fd(a)}</span><span>เข้า <b>${p.in?hm(p.in.at):'–'}</b> · ออก <b>${p.out?hm(p.out.at):'–'}</b>${h?` <small style="display:inline">(${Math.round(h*10)/10} ชม.)</small>`:''}</span></div>`}).join('')||'<div class="empty">ยังไม่มีการลงเวลา</div>'}</div>
+  <h2 style="margin-bottom:10px">เวรปีนี้</h2>
+  <div class="list">${shiftsList.map(x=>`<div class="row"><span><span class="tag" style="--tc:${x.t==='แลกเวร'?'var(--cyan)':'var(--blue)'}">${x.t}</span>${x.html}<small>${fd(x.d)}</small></span></div>`).join('')||'<div class="empty">ยังไม่มีรายการ</div>'}</div>
+  <p class="sub center" style="margin-top:14px">ถ้าข้อมูลไม่ตรง แจ้งฝ่าย HR</p>`}
+function vDone(){return `<div class="panel center stack" style="padding:30px 16px"><div class="ok">✅</div><h2>${esc(S.doneTitle||'บันทึกแล้ว')}</h2><p class="sub" style="font-size:17px">${S.doneSub||''}</p>
+  <button type="button" class="btn primary big" data-act="home">เสร็จสิ้น</button></div>`}
+
+/* ---------- actions ---------- */
+function tick(){const c=$('#clk');if(c){const d=new Date();c.textContent=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())}}
+setInterval(tick,1000);
+let idle;function poke(){clearTimeout(idle);if(S.sel)idle=setTimeout(()=>{if(S.sel&&S.meId!==S.sel.id)home()},90000)}
+function home(){S.sel=null;S.pin='';S.mine=null;S.q='';S.view=S.skey?'pick':'gate';clearTimeout(S.doneT);render();window.scrollTo(0,0)}
+async function enter(){
+  S.busy=true;render();
+  try{S.mine=await api({action:'staffMe',empId:S.sel.id,pin:S.pin});S.view='menu'}
+  catch(e){toast(e.message);S.pin='';if(!S.sel.hasPin)S.view='pick'}
+  finally{S.busy=false;render()}
+}
+function pos(){return new Promise(res=>{if(!S.settings.attGps||!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})})}
+function done(title,sub){S.doneTitle=title;S.doneSub=sub;S.view='done';render();S.doneT=setTimeout(()=>{if(S.view==='done')home()},6000)}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;poke();
+  if(a==='co'){S.co=b.dataset.k;ls.set('staff_co',S.co);render()}
+  else if(a==='pick'){S.sel=emp(b.dataset.id);S.pin='';window.scrollTo(0,0);if(S.sel.hasPin){S.view='pin';render()}else enter()}
+  else if(a==='digit'){if(b.dataset.d==='del')S.pin=S.pin.slice(0,-1);else if(S.pin.length<6)S.pin+=b.dataset.d;render()}
+  else if(a==='pinok'){if(S.pin.length<4)return toast('PIN อย่างน้อย 4 หลัก');enter()}
+  else if(a==='home')home();
+  else if(a==='menu'){S.view='menu';render();window.scrollTo(0,0)}
+  else if(a==='go'){S.view=b.dataset.v;render();window.scrollTo(0,0)}
+  else if(a==='stab'){S.shiftTab=b.dataset.k;render()}
+  else if(a==='forget'){if(confirm('ลืมรหัสแอปพนักงานในเครื่องนี้?')){S.skey='';ls.set('staff_skey','');S.meId='';ls.set('staff_me','');S.gate='';home()}}
+  else if(a==='punch'){
+    const kind=b.dataset.k,lp=lastPunch();
+    if(lp&&lp.kind===kind&&Date.now()-new Date(lp.at)<10*60e3&&!confirm(`เพิ่ง${kind==='in'?'ลงเวลาเข้างาน':'ลงเวลาออกงาน'}ไปเมื่อ ${hm(lp.at)} ลงซ้ำหรือไม่`))return;
+    S.busy=true;render();
+    try{const p=await pos();const j=await api(Object.assign({action:'staffPunch',empId:S.sel.id,pin:S.pin,kind},p?{lat:p.latitude,lng:p.longitude,acc:p.accuracy}:{}));
+      done(`${kind==='in'?'เข้างาน':'ออกงาน'} ${hm(j.at)} น.`,`${esc(S.sel.nick||S.sel.name)} · ${new Date(j.at).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}`)}
+    catch(e){toast('บันทึกไม่สำเร็จ: '+e.message)}
+    finally{S.busy=false;if(S.view!=='done')render()}
+  }
+});
+document.addEventListener('change',ev=>{const t=ev.target;poke();
+  if(t.dataset.act==='remember'){S.meId=t.checked?S.sel.id:'';ls.set('staff_me',S.meId);toast(t.checked?'จำชื่อไว้แล้ว ครั้งหน้ากด "ฉันคือ…" ได้เลย':'ไม่จำชื่อแล้ว')}
+});
+document.addEventListener('input',ev=>{const t=ev.target;poke();
+  if(t.dataset.act==='q'){S.q=t.value;const p=t.selectionStart;render();const x=$('[data-act="q"]');if(x){x.focus();x.setSelectionRange(p,p)}}
+});
+document.addEventListener('keydown',ev=>{if(S.view!=='pin')return;poke();
+  if(/^\d$/.test(ev.key)&&S.pin.length<6){S.pin+=ev.key;render()}else if(ev.key==='Backspace'){S.pin=S.pin.slice(0,-1);render()}else if(ev.key==='Enter'&&S.pin.length>=4)enter()});
+document.addEventListener('submit',async ev=>{ev.preventDefault();poke();const f=ev.target,o={};new FormData(f).forEach((v,k)=>o[k]=String(v).trim());
+  if(f.dataset.form==='gate'){S.skey=o.skey;ls.set('staff_skey',S.skey);S.gate='';$('#view').innerHTML='<div class="panel center">กำลังตรวจสอบ…</div>';return load()}
+  if(!o.otherId)return toast('เลือกเพื่อนร่วมงาน');
+  S.busy=true;render();
+  try{
+    if(f.dataset.form==='cover'){await api(Object.assign({action:'staffCover',empId:S.sel.id,pin:S.pin},o));done('บันทึกมาแทนเวรแล้ว',`มาแทนเวร${esc(o.shift)}ของ ${esc(nm(o.otherId))} · ${fd(o.date)}`)}
+    if(f.dataset.form==='swap'){await api(Object.assign({action:'staffSwap',empId:S.sel.id,pin:S.pin},o));done('บันทึกแลกเวรแล้ว',`แลกกับ ${esc(nm(o.otherId))}`)}
+  }catch(e){toast('บันทึกไม่สำเร็จ: '+e.message);S.busy=false;render()}
+  finally{S.busy=false}
+});
+load();
+</script>
+</body>
+</html>

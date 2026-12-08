@@ -232,7 +232,7 @@ const HRES=['ปกติ','ผิดปกติ ต้องติดตาม
 const TABLES=['employees','leaves','sales','swaps','warnings','docs','health','evals','trainings','attendance','audit'];
 const HR_TABLES=['docs','health','evals','trainings','attendance'];
 const TABS=[['dash','ภาพรวม HR'],['employees','พนักงาน'],['clock','ลงเวลา'],['records','บันทึกรายการ'],['overview','สรุปการลา/เวร'],['lookup','ใครลาวันไหน'],['audit','ประวัติการแก้ไข'],['settings','ตั้งค่า']];
-const REC=[['leave','การลา','leaves'],['sale','ขายเวร','sales'],['swap','แลกเวร','swaps'],['warning','ใบเตือน','warnings'],['health','ตรวจสุขภาพ','health'],['eval','ประเมิน / ทดสอบ','evals'],['training','ฝึกอบรม','trainings'],['doc','เอกสาร','docs']];
+const REC=[['leave','การลา','leaves'],['sale','ขาย / แทนเวร','sales'],['swap','แลกเวร','swaps'],['warning','ใบเตือน','warnings'],['health','ตรวจสุขภาพ','health'],['eval','ประเมิน / ทดสอบ','evals'],['training','ฝึกอบรม','trainings'],['doc','เอกสาร','docs']];
 const TBL={leave:'leaves',sale:'sales',swap:'swaps',warning:'warnings',employee:'employees',doc:'docs',health:'health',eval:'evals',training:'trainings',att:'attendance'};
 const EMPKEY={leave:'empId',warning:'empId',sale:'sellerId',swap:'aId',health:'empId',eval:'empId',training:'empId',doc:'empId',att:'empId'};
 
@@ -535,12 +535,12 @@ function itemLeave(l){return item(LCOLOR[l.type],`
   <div class="d"><span class="tag" style="--tc:${LCOLOR[l.type]}">${LEAVE[l.type]||esc(l.type)}</span>${fd(l.start)}${l.end&&l.end!==l.start?' – '+fd(l.end):''} · ${fmt(n(l.days))} วัน${l.half?' ('+(l.half==='am'?'ครึ่งเช้า':'ครึ่งบ่าย')+')':''}</div>
   <div class="d">${l.reason?esc(l.reason)+' · ':''}${l.docNo?'ใบลาเลขที่ '+esc(l.docNo)+' · ':''}${l.approver?'อนุมัติโดย '+esc(l.approver):'ยังไม่ระบุผู้อนุมัติ'}</div>`,fileLink(l.fileUrl,'ใบรับรองแพทย์')+editBtn('leave',l.id))}
 function itemSale(x){return item('var(--c-sale)',`
-  <div class="t">${esc(ename(x.sellerId))} ขายเวรให้ ${esc(ename(x.buyerId))}</div>
-  <div class="d"><span class="tag" style="--tc:var(--c-sale)">ขายเวร</span>เวร${esc(x.shift)} ${fd(x.date)}${n(x.price)?' · ราคา '+n(x.price).toLocaleString('th-TH')+' บาท':''}</div>
+  <div class="t">${x.kind==='cover'?`${esc(ename(x.buyerId))} มาแทนเวรของ ${esc(ename(x.sellerId))}`:`${esc(ename(x.sellerId))} ขายเวรให้ ${esc(ename(x.buyerId))}`}</div>
+  <div class="d"><span class="tag" style="--tc:var(--c-sale)">${x.kind==='cover'?'มาแทนเวร':'ขายเวร'}</span>${x.src==='staff'?tag('บันทึกจากแอปพนักงาน','var(--c-other)'):''}เวร${esc(x.shift)} ${fd(x.date)}${n(x.price)?' · ราคา '+n(x.price).toLocaleString('th-TH')+' บาท':''}</div>
   <div class="d">${x.docNo?'เอกสาร '+esc(x.docNo)+' · ':''}${x.approver?'อนุมัติโดย '+esc(x.approver):'ยังไม่ระบุผู้อนุมัติ'}${x.note?' · '+esc(x.note):''}</div>`,editBtn('sale',x.id))}
 function itemSwap(x){return item('var(--c-swap)',`
   <div class="t">${esc(ename(x.aId))} ⇄ ${esc(ename(x.bId))}</div>
-  <div class="d"><span class="tag" style="--tc:var(--c-swap)">แลกเวร</span>${esc(emp(x.aId)?.nick||ename(x.aId))} ยกเวร${esc(x.aShift)} ${fd(x.aDate)} ให้ · ${esc(emp(x.bId)?.nick||ename(x.bId))} ยกเวร${esc(x.bShift)} ${fd(x.bDate)} ให้</div>
+  <div class="d"><span class="tag" style="--tc:var(--c-swap)">แลกเวร</span>${x.src==='staff'?tag('บันทึกจากแอปพนักงาน','var(--c-other)'):''}${esc(emp(x.aId)?.nick||ename(x.aId))} ยกเวร${esc(x.aShift)} ${fd(x.aDate)} ให้ · ${esc(emp(x.bId)?.nick||ename(x.bId))} ยกเวร${esc(x.bShift)} ${fd(x.bDate)} ให้</div>
   <div class="d">${x.docNo?'เอกสาร '+esc(x.docNo)+' · ':''}${x.approver?'อนุมัติโดย '+esc(x.approver):'ยังไม่ระบุผู้อนุมัติ'}${x.note?' · '+esc(x.note):''}</div>`,editBtn('swap',x.id))}
 function itemWarn(x){return item('var(--c-warn)',`
   <div class="t">${esc(ename(x.empId))}</div>
@@ -707,6 +707,11 @@ function vSettings(){
     <label class="f">ประเภทการอบรม<textarea class="inp" name="trainingKinds" rows="4">${lines(s.trainingKinds)}</textarea></label>
   </div><div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกการตั้งค่า</button></div></form>
 
+  <form class="panel" data-form="staffkey"><h2>แอปพนักงาน</h2><p class="sub">ให้พนักงานลงเวลา บันทึกมาแทนเวร / แลกเวร และดูประวัติตัวเอง พนักงานไม่เห็นข้อมูลส่วนตัวของคนอื่น ลิงก์: <a href="staff.html" target="_blank" rel="noopener">${esc(new URL('staff.html',location.href).href)}</a></p>
+  <div class="grid2"><label class="f">ตั้ง / เปลี่ยนรหัสแอปพนักงาน (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" required autocomplete="new-password"><span class="hint">ใช้คนละรหัสกับรหัส HR · ตั้ง PIN รายคนได้ในหน้าแก้ไขพนักงาน</span></label>
+  <label class="f">พิมพ์อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกรหัสแอปพนักงาน</button></div></form>
+
   <form class="panel" data-form="chkey"><h2>เปลี่ยนรหัสเข้าใช้งาน</h2><p class="sub">รหัสนี้ใช้ร่วมกันทั้งทีม เปลี่ยนแล้วเครื่องอื่นต้องล็อกอินใหม่ด้วยรหัสใหม่</p>
   <div class="grid2"><label class="f full">รหัสปัจจุบัน<input class="inp" name="cur" type="password" required autocomplete="current-password"></label>
   <label class="f">รหัสใหม่ (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" required autocomplete="new-password"></label>
@@ -757,7 +762,8 @@ function openForm(k,id,pre){
     fld('วุฒิการศึกษา',inp('education',r))+fld('เลขที่ใบประกอบวิชาชีพ / ใบรับรอง',inp('license',r))+
     fld('สิทธิ์ลาพักร้อนต่อปี (ถ้าต่างจากเกณฑ์)',`<input class="inp" type="number" step="0.5" name="vacOverride" value="${esc(r.vacOverride)}" placeholder="เว้นว่าง = คิดตามอายุงาน">`)+
     fld('สถานะ',`<select class="inp" name="status"><option value="active">ทำงานอยู่</option><option value="resigned" ${r.status==='resigned'?'selected':''}>ลาออกแล้ว</option></select>`)+
-    fld('วันที่ลาออก',dateIn('endDate',r))+fld('หมายเหตุ',inp('note',r));}
+    fld('วันที่ลาออก',dateIn('endDate',r))+fld('หมายเหตุ',inp('note',r))+
+    fld('PIN สำหรับแอปพนักงาน (ตัวเลข 4-6 หลัก)',`<input class="inp" name="pin" inputmode="numeric" pattern="\\d{4,6}|-" maxlength="6" autocomplete="off" placeholder="${r.pinSet?'ตั้งแล้ว · เว้นว่างถ้าไม่เปลี่ยน':'ยังไม่ได้ตั้ง'}"><span class="hint">${r.pinSet?'พิมพ์ - (ขีด) เพื่อยกเลิก PIN · ':''}ใช้ยืนยันตัวตนตอนลงเวลา ระบบเก็บแบบเข้ารหัส HR ก็ดูย้อนไม่ได้</span>`,'full');}
   if(k==='leave'){title=id?'แก้ไขการลา':'บันทึกการลา';body=
     empSel(r)+
     fld('ประเภทการลา',`<select class="inp" name="type">${kvOpts(LEAVE,r.type)}</select>`)+
@@ -767,7 +773,8 @@ function openForm(k,id,pre){
     fld('จำนวนวันที่นับ *',`<input class="inp" type="number" step="0.5" min="0.5" name="days" required value="${esc(r.days||1)}" ${id?'data-manual="1"':''}><span class="hint">คำนวณให้อัตโนมัติ แก้เองได้ถ้ามีวันหยุดคั่น</span>`)+
     fld('เหตุผล',inp('reason',r))+common(r)+
     fld('หมายเหตุ',inp('note',r),'full')+fileFld(r,'ใบรับรองแพทย์ / เอกสารประกอบการลา')+`<div class="full hint" id="quotaHint"></div>`;}
-  if(k==='sale'){title=id?'แก้ไขการขายเวร':'บันทึกการขายเวร';body=
+  if(k==='sale'){title=id?'แก้ไขการขาย / แทนเวร':'บันทึกการขาย / แทนเวร';body=
+    fld('ประเภท',`<select class="inp" name="kind"><option value="">ขายเวร (มีการจ่ายเงินกันเอง)</option><option value="cover" ${r.kind==='cover'?'selected':''}>มาแทนเวร (บันทึกไว้ ไม่มีค่าใช้จ่าย)</option></select>`,'full')+
     fld('เจ้าของเวรเดิม (ผู้ขาย) *',`<select class="inp" name="sellerId" required>${empOpts(r.sellerId)}</select>`,'full')+
     fld('ผู้ขึ้นเวรแทน (ผู้รับซื้อ) *',`<select class="inp" name="buyerId" required>${empOpts(r.buyerId)}</select>`,'full')+
     fld('วันที่ของเวร *',`<input class="inp" type="date" name="date" required value="${esc(r.date||t)}">`)+fld('เวร',`<select class="inp" name="shift">${opts(db.settings.shifts,r.shift)}</select>`)+
@@ -848,6 +855,11 @@ async function submit(f){
     s.companies=cos().map((c,i)=>({code:o['coCode'+i]||c.code,name:o['coName'+i]||c.name,branches:splitLines(o['coBr'+i])}));s.branches=s.companies.flatMap(c=>c.branches);
     s.probationMonths=n(o.probationMonths)||3;s.healthEveryMonths=n(o.healthEveryMonths)||12;s.attGps=!!o.attGps;
     if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp('แก้ไขการตั้งค่า')]))toast('บันทึกการตั้งค่าแล้ว');return}
+  if(k==='staffkey'){const o=readForm(f);
+    if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
+    if(o.newKey===conn.apiKey)return toast('ใช้คนละรหัสกับรหัส HR');
+    try{await apiPost({key:conn.apiKey,action:'setstaffkey',newKey:o.newKey})}catch(e){return toast('ทำไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ต้องอัปเดต Apps Script เป็นเวอร์ชันใหม่ก่อน)':''))}
+    f.reset();await commit([auditOp('ตั้งรหัสแอปพนักงาน')]);toast('ตั้งรหัสแอปพนักงานแล้ว');return}
   if(k==='setup'||k==='chkey'){const o=readForm(f);
     if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
     $('#busy').classList.add('on');
@@ -866,14 +878,14 @@ async function submit(f){
   const now=new Date().toISOString();
   const o=Object.assign({},old||{},readForm(f),{id:id||uid(),updatedAt:now});if(!old)o.createdAt=now;
   let desc='';const extra=[];
-  if(k==='employee'){o.company=coOfBranch(o.branch)||o.company;desc=`พนักงาน ${o.name} (${o.company})`}
+  const newPin=k==='employee'?o.pin:'';if(k==='employee'){if(newPin&&!/^(\d{4,6}|-)$/.test(newPin))return toast('PIN ต้องเป็นตัวเลข 4-6 หลัก');if(!newPin)delete o.pin;o.company=coOfBranch(o.branch)||o.company;desc=`พนักงาน ${o.name} (${o.company})`}
   if(k==='leave'){
     if(o.end&&o.end<o.start)return toast('วันสิ้นสุดต้องไม่ก่อนวันเริ่ม');if(n(o.days)<=0)return toast('จำนวนวันต้องมากกว่า 0');o.end=o.end||o.start;
     const ov=db.leaves.find(l=>l.id!==o.id&&l.empId===o.empId&&l.start<=o.end&&(l.end||l.start)>=o.start);
     if(ov&&!confirm(`${ename(o.empId)} มีการลาซ้อนช่วงนี้อยู่แล้ว (${LEAVE[ov.type]} ${fd(ov.start)}) ต้องการบันทึกต่อหรือไม่`))return;
     if($('#quotaHint .over')&&!confirm('การลานี้เกินสิทธิ์ที่กำหนด ต้องการบันทึกต่อหรือไม่'))return;
     desc=`${LEAVE[o.type]} ${ename(o.empId)} ${fd(o.start)}${o.end!==o.start?'–'+fd(o.end):''} ${fmt(n(o.days))} วัน`}
-  if(k==='sale'){if(o.sellerId===o.buyerId)return toast('ผู้ขายและผู้รับต้องเป็นคนละคน');desc=`ขายเวร${o.shift} ${fd(o.date)} ${ename(o.sellerId)} → ${ename(o.buyerId)}`}
+  if(k==='sale'){if(o.sellerId===o.buyerId)return toast('ผู้ขายและผู้รับต้องเป็นคนละคน');desc=`${o.kind==='cover'?'มาแทน':'ขาย'}เวร${o.shift} ${fd(o.date)} ${ename(o.sellerId)} → ${ename(o.buyerId)}`}
   if(k==='swap'){if(o.aId===o.bId)return toast('ต้องเลือกพนักงาน 2 คนที่ต่างกัน');desc=`แลกเวร ${ename(o.aId)} (${o.aShift} ${fd(o.aDate)}) ⇄ ${ename(o.bId)} (${o.bShift} ${fd(o.bDate)})`}
   if(k==='warning'){desc=`ใบเตือน ${o.level} ${ename(o.empId)} ${fd(o.date)} เรื่อง ${o.topic}`}
   if(k==='doc'){desc=`เอกสาร ${o.kind} ${o.title||''} ของ ${ename(o.empId)}`}
@@ -893,7 +905,7 @@ async function submit(f){
     return}
   if(k==='training')desc=`อบรม ${o.course} ${ename(o.empId)} ${fd(o.date)}`;
   $('#dlg').close();
-  if(await commit([{action:'upsert',table:tbl,row:o}].concat(extra,auditOp((old?'แก้ไข: ':'เพิ่ม: ')+desc)))){toast(old?'บันทึกการแก้ไขแล้ว':'บันทึกแล้ว');if(back)openDetail(back)}
+  if(await commit([{action:'upsert',table:tbl,row:o}].concat(extra,auditOp((old?'แก้ไข: ':'เพิ่ม: ')+desc+(newPin?(newPin==='-'?' (ยกเลิก PIN)':' (ตั้ง PIN)'):''))))){if(k==='employee'){const e=emp(o.id);if(e){delete e.pin;if(newPin)e.pinSet=newPin==='-'?'':'1'}}toast(old?'บันทึกการแก้ไขแล้ว':'บันทึกแล้ว');if(back)openDetail(back)}
 }
 async function del(k,id){
   const tbl=TBL[k];const r=db[tbl].find(x=>x.id===id);if(!r)return;
