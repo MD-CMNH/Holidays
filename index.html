@@ -251,7 +251,9 @@ if(!conn.remember)conn.apiKey=ssGet();
 function saveConn(){lsSet(LS_CONN,Object.assign({},conn,{apiKey:conn.remember?conn.apiKey:''}));ssSet(conn.apiKey)}
 function logout(){conn.apiKey='';conn.remember=false;saveConn();ssSet('');TABLES.forEach(t=>db[t]=[]);$('#dlg').close();gate='ออกจากระบบแล้ว';lockUI();render()}
 function lockUI(){setMode('error');$('#mode span').textContent='ยังไม่ได้เข้าสู่ระบบ'}
-let gate='';
+let gate='',gateMode='login';
+const apiGet=q=>conn.apiUrl+(conn.apiUrl.includes('?')?'&':'?')+q;
+async function apiPost(body){const r=await fetch(conn.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');return j}
 let ret=null; // employee profile to return to after a form
 let st={co:(lsGet('hr_co')||''),view:'dash',rec:'leave',year:new Date().getFullYear(),branch:'',q:'',lookDate:todayISO(),lookMonth:todayISO().slice(0,7),showResigned:false,attDate:todayISO(),attMonth:todayISO().slice(0,7)};
 
@@ -351,7 +353,9 @@ function mergeSettings(s){const o=clone(DEFAULT_SETTINGS);Object.assign(o,s||{})
   o.branches=o.companies.flatMap(c=>c.branches||[]);return o}
 async function load(){
   gate='';
-  if(conn.apiUrl&&!conn.apiKey){gate='ใส่รหัสเพื่อเข้าใช้งาน';lockUI();render();return}
+  if(conn.apiUrl&&!conn.apiKey){gate='ใส่รหัสเพื่อเข้าใช้งาน';gateMode='login';
+    try{const j=await (await fetch(apiGet('action=status'))).json();if(j.ok&&j.setup){gateMode='setup';gate='ระบบยังไม่มีรหัสเข้าใช้งาน ตั้งรหัสครั้งแรกได้เลย รหัสนี้ใช้ร่วมกันทั้งทีม'}}catch(e){}
+    lockUI();render();return}
   if(conn.apiUrl){
     try{
       const r=await fetch(conn.apiUrl+(conn.apiUrl.includes('?')?'&':'?')+'key='+encodeURIComponent(conn.apiKey));
@@ -361,7 +365,8 @@ async function load(){
       db.settings=mergeSettings(s&&s.json?JSON.parse(s.json):null);
       setMode('online');
     }catch(e){
-      if(/รหัสลับ/.test(e.message)){conn.apiKey='';conn.remember=false;saveConn();gate='รหัสไม่ถูกต้อง ลองใส่ใหม่อีกครั้ง';lockUI();render();return}
+      if(/^SETUP/.test(e.message)){conn.apiKey='';conn.remember=false;saveConn();gateMode='setup';gate='ระบบยังไม่มีรหัสเข้าใช้งาน ตั้งรหัสครั้งแรกได้เลย รหัสนี้ใช้ร่วมกันทั้งทีม';lockUI();render();return}
+      if(/รหัสลับ/.test(e.message)){gateMode='login';conn.apiKey='';conn.remember=false;saveConn();gate='รหัสไม่ถูกต้อง ลองใส่ใหม่อีกครั้ง';lockUI();render();return}
       setMode('error');toast('เชื่อมต่อ Google Sheets ไม่ได้: '+e.message);
     }
   }else{
@@ -666,6 +671,12 @@ function vAudit(){
   ${a.map(x=>`<tr><td style="white-space:nowrap">${fdt(x.at)}</td><td>${esc(x.by)}</td><td>${esc(x.text)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">ยังไม่มีประวัติ</td></tr>'}</tbody></table></div>`;
 }
 function vGate(){
+  if(gateMode==='setup')return `<form class="panel" data-form="setup" style="max-width:460px;margin:20px auto"><h2>ตั้งรหัสเข้าใช้งานครั้งแรก</h2><p class="sub">${esc(gate)}</p>
+  <div class="grid2"><label class="f full">รหัสใหม่ (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" required autofocus autocomplete="new-password"></label>
+  <label class="f full">พิมพ์รหัสอีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label>
+  <label class="f full">ชื่อผู้บันทึก (แสดงในประวัติการแก้ไข)<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น"></label>
+  <p class="hint full" style="margin:0">จดรหัสไว้ให้ดี ถ้าลืม ต้องเข้า Apps Script ไปลบค่า API_KEY_HASH ใน Script properties แล้วตั้งใหม่</p></div>
+  <div class="bar" style="margin:16px 0 0"><button class="btn primary">ตั้งรหัสและเข้าสู่ระบบ</button></div></form>`;
   return `<form class="panel" data-form="key" style="max-width:460px;margin:20px auto"><h2>เข้าสู่ระบบ</h2><p class="sub">${esc(gate)}</p>
   <div class="grid2"><label class="f full">รหัสเข้าใช้งาน<input class="inp" name="apiKey" type="password" required autofocus autocomplete="current-password"></label>
   <label class="f full">ชื่อผู้บันทึก (แสดงในประวัติการแก้ไข)<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น"></label>
@@ -694,6 +705,12 @@ function vSettings(){
     <label class="f">ประเภทการตรวจสุขภาพ<textarea class="inp" name="healthTypes" rows="4">${lines(s.healthTypes)}</textarea></label>
     <label class="f">ประเภทการอบรม<textarea class="inp" name="trainingKinds" rows="4">${lines(s.trainingKinds)}</textarea></label>
   </div><div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกการตั้งค่า</button></div></form>
+
+  <form class="panel" data-form="chkey"><h2>เปลี่ยนรหัสเข้าใช้งาน</h2><p class="sub">รหัสนี้ใช้ร่วมกันทั้งทีม เปลี่ยนแล้วเครื่องอื่นต้องล็อกอินใหม่ด้วยรหัสใหม่</p>
+  <div class="grid2"><label class="f full">รหัสปัจจุบัน<input class="inp" name="cur" type="password" required autocomplete="current-password"></label>
+  <label class="f">รหัสใหม่ (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" required autocomplete="new-password"></label>
+  <label class="f">พิมพ์รหัสใหม่อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">เปลี่ยนรหัส</button></div></form>
 
   <form class="panel" data-form="conn"><h2>เชื่อมต่อ Google Sheets</h2>
   <p class="sub">ตอนนี้${conn.apiUrl?'เชื่อมกับชีตอยู่':'ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์ข้อมูลจะหาย'} วาง URL ของ Apps Script ที่ Deploy แล้ว เพื่อเก็บข้อมูลถาวรใน Google Sheets</p>
@@ -830,6 +847,16 @@ async function submit(f){
     s.companies=cos().map((c,i)=>({code:o['coCode'+i]||c.code,name:o['coName'+i]||c.name,branches:splitLines(o['coBr'+i])}));s.branches=s.companies.flatMap(c=>c.branches);
     s.probationMonths=n(o.probationMonths)||3;s.healthEveryMonths=n(o.healthEveryMonths)||12;s.attGps=!!o.attGps;
     if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp('แก้ไขการตั้งค่า')]))toast('บันทึกการตั้งค่าแล้ว');return}
+  if(k==='setup'||k==='chkey'){const o=readForm(f);
+    if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
+    $('#busy').classList.add('on');
+    try{if(k==='setup')await apiPost({action:'setup',newKey:o.newKey});else await apiPost({key:o.cur,action:'setkey',newKey:o.newKey})}
+    catch(e){return toast((k==='chkey'&&/รหัสลับ/.test(e.message)?'รหัสปัจจุบันไม่ถูกต้อง':'ทำไม่สำเร็จ: '+e.message)+(/ไม่รู้จักคำสั่ง|API_KEY/.test(e.message)?' (ต้องอัปเดต Apps Script เป็นเวอร์ชันใหม่ก่อน)':''))}
+    finally{$('#busy').classList.remove('on')}
+    conn.apiKey=o.newKey;if(k==='setup'){conn.user=o.user;gateMode='login'}saveConn();
+    if(k==='setup'){await commit([auditOp('ตั้งรหัสเข้าใช้งานครั้งแรก')]);await load();toast('ตั้งรหัสแล้ว เข้าสู่ระบบเรียบร้อย')}
+    else{f.reset();await commit([auditOp('เปลี่ยนรหัสเข้าใช้งาน')]);toast('เปลี่ยนรหัสแล้ว')}
+    return}
   if(k==='key'){const o=readForm(f);conn.apiKey=o.apiKey;conn.user=o.user;conn.remember=!!o.remember;saveConn();await load();if($('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
   if(k==='conn'){const o=readForm(f);conn.apiUrl=o.apiUrl||API_URL;conn.user=o.user;saveConn();toast(conn.apiUrl?'กำลังเชื่อมต่อ…':'ใช้การเก็บข้อมูลในเครื่องนี้');await load();if(conn.apiUrl&&$('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
   if(f.querySelector('[data-up].uploading'))return toast('รออัปโหลดไฟล์ให้เสร็จก่อน');

@@ -3,10 +3,11 @@
  *
  * ตั้งค่าครั้งแรก
  * 1. เปิด Google Sheet ที่ใช้เก็บข้อมูล > ส่วนขยาย > Apps Script แล้ววางโค้ดนี้แทนโค้ดเดิม
- * 2. ตั้งค่าโปรเจกต์ (รูปเฟือง) > Script properties > เพิ่ม
- *      API_KEY   = รหัสเข้าใช้งานที่ทีมใช้ล็อกอินในแอป (ใช้รหัสเดิมได้)
- *      FOLDER_ID = (ไม่บังคับ) ID ของโฟลเดอร์ Google Drive ที่จะเก็บไฟล์แนบ
- *                  ถ้าไม่ใส่ ระบบจะสร้างโฟลเดอร์ "HR - ไฟล์แนบพนักงาน" ให้เอง
+ * 2. ไม่ต้องตั้งรหัสที่นี่ เปิดแอปครั้งแรกจะมีหน้าให้ตั้งรหัสเข้าใช้งาน (เปลี่ยนรหัสภายหลังได้ในหน้าตั้งค่าของแอป)
+ *    ระบบเก็บรหัสแบบเข้ารหัสทางเดียว (hash) ไว้ใน Script properties
+ *    ถ้าลืมรหัส: ตั้งค่าโปรเจกต์ (รูปเฟือง) > Script properties > ลบ API_KEY_HASH แล้วเปิดแอปเพื่อตั้งรหัสใหม่
+ *    (ไม่บังคับ) FOLDER_ID = ID ของโฟลเดอร์ Google Drive ที่จะเก็บไฟล์แนบ
+ *                ถ้าไม่ใส่ ระบบจะสร้างโฟลเดอร์ "HR - ไฟล์แนบพนักงาน" ให้เอง
  * 3. Deploy > Manage deployments > แก้ไข deployment เดิม > Version: New version > Deploy
  *    (แก้ deployment เดิม ลิงก์ /exec จะเหมือนเดิม ไม่ต้องแก้ในแอป)
  *    Execute as: Me · Who has access: Anyone
@@ -21,6 +22,7 @@ const TABLES = ['employees', 'leaves', 'sales', 'swaps', 'warnings', 'docs', 'he
 
 function doGet(e) {
   return respond(function () {
+    if (e.parameter.action === 'status') return { ok: true, setup: !hasKey() };
     checkKey(e.parameter.key);
     const ss = SpreadsheetApp.getActive();
     const data = {};
@@ -35,7 +37,9 @@ function doGet(e) {
 function doPost(e) {
   return respond(function () {
     const body = JSON.parse(e.postData.contents);
+    if (body.action === 'setup') return setupKey(body.newKey);
     checkKey(body.key);
+    if (body.action === 'setkey') return { ok: true, changed: storeKey(body.newKey) };
     if (body.action === 'bulk') return bulk(body.ops || []);
     if (body.action === 'upload') return upload(body);
     throw new Error('ไม่รู้จักคำสั่ง ' + body.action);
@@ -48,10 +52,45 @@ function respond(fn) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function hashKey(key, salt) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(key), Utilities.Charset.UTF_8);
+  return Utilities.base64Encode(raw);
+}
+
+function hasKey() {
+  const p = PropertiesService.getScriptProperties();
+  return !!(p.getProperty('API_KEY_HASH') || p.getProperty('API_KEY'));
+}
+
+function storeKey(newKey) {
+  newKey = String(newKey || '');
+  if (newKey.length < 6) throw new Error('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');
+  const p = PropertiesService.getScriptProperties();
+  const salt = Utilities.getUuid();
+  p.setProperties({ API_KEY_SALT: salt, API_KEY_HASH: hashKey(newKey, salt) });
+  p.deleteProperty('API_KEY');
+  return true;
+}
+
+// ตั้งรหัสครั้งแรกจากแอป ทำได้เฉพาะตอนที่ยังไม่มีรหัสเท่านั้น
+function setupKey(newKey) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (hasKey()) throw new Error('ตั้งรหัสไปแล้ว ให้ล็อกอินด้วยรหัสเดิม');
+    storeKey(newKey);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function checkKey(key) {
-  const real = PropertiesService.getScriptProperties().getProperty('API_KEY');
-  if (!real) throw new Error('ยังไม่ได้ตั้ง API_KEY ใน Script properties');
-  if (String(key || '') !== real) throw new Error('รหัสลับไม่ถูกต้อง');
+  const p = PropertiesService.getScriptProperties();
+  const hash = p.getProperty('API_KEY_HASH'), plain = p.getProperty('API_KEY');
+  if (!hash && !plain) throw new Error('SETUP: ยังไม่ได้ตั้งรหัสเข้าใช้งาน');
+  const ok = hash ? hashKey(key, p.getProperty('API_KEY_SALT') || '') === hash : String(key || '') === plain;
+  if (!ok) throw new Error('รหัสลับไม่ถูกต้อง');
 }
 
 /* ---------- sheets ---------- */
