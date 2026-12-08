@@ -206,7 +206,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 
 <script>
 /* ---------- config ---------- */
-const API_URL='https://script.google.com/macros/s/AKfycbzMBsckTXSmeR4r3DWGr0s6WxKhrk3cgZvzBY17H6om8sHZRQ87enb5er-b_3NiQt6U/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwM2_3rVNY2xS0Qdug65XUf6r6rJoorX4bFTpk2jA7rh11WAW4mGJ9fJ3gicUQwczHc/exec';
+const OLD_API_URLS=['https://script.google.com/macros/s/AKfycbzMBsckTXSmeR4r3DWGr0s6WxKhrk3cgZvzBY17H6om8sHZRQ87enb5er-b_3NiQt6U/exec'];
 const LS='leaveLedger_v1', LS_CONN='leaveLedger_conn', LS_CACHE='leaveLedger_cache';
 const DEFAULT_SETTINGS={
   org:'เชียงใหม่เนอร์สซิ่งโฮมแคร์ และ แทรงควิลา เอลเดอร์ลี่แคร์',
@@ -241,7 +242,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let db={settings:clone(DEFAULT_SETTINGS)};TABLES.forEach(t=>db[t]=[]);
 let conn=Object.assign({apiUrl:API_URL,apiKey:'',user:''},lsGet(LS_CONN)||{});
-if(!conn.apiUrl)conn.apiUrl=API_URL;
+if(!conn.apiUrl||OLD_API_URLS.includes(conn.apiUrl))conn.apiUrl=API_URL; // devices that saved the old Sheet's link move to the new one
 const SS_KEY='leaveLedger_key';
 const ssGet=()=>{try{return sessionStorage.getItem(SS_KEY)||''}catch(e){return ''}};
 const ssSet=v=>{try{v?sessionStorage.setItem(SS_KEY,v):sessionStorage.removeItem(SS_KEY)}catch(e){}};
