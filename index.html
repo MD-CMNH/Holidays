@@ -365,6 +365,7 @@ async function load(){
       db.settings=mergeSettings(s&&s.json?JSON.parse(s.json):null);
       setMode('online');
     }catch(e){
+      if(/API_KEY ใน Script properties/.test(e.message)){gateMode='login';gate='หลังบ้าน (Apps Script) ยังเป็นโค้ดเวอร์ชันเก่า ข้อมูลจึงยังไม่ขึ้น: วางโค้ด Code.gs เวอร์ชันใหม่ แล้วไปที่ Deploy > Manage deployments > ดินสอ > Version: New version > Deploy จากนั้นรีเฟรชหน้านี้';conn.apiKey='';saveConn();lockUI();render();return}
       if(/^SETUP/.test(e.message)){conn.apiKey='';conn.remember=false;saveConn();gateMode='setup';gate='ระบบยังไม่มีรหัสเข้าใช้งาน ตั้งรหัสครั้งแรกได้เลย รหัสนี้ใช้ร่วมกันทั้งทีม';lockUI();render();return}
       if(/รหัสลับ/.test(e.message)){gateMode='login';conn.apiKey='';conn.remember=false;saveConn();gate='รหัสไม่ถูกต้อง ลองใส่ใหม่อีกครั้ง';lockUI();render();return}
       setMode('error');toast('เชื่อมต่อ Google Sheets ไม่ได้: '+e.message);
