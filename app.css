@@ -76,3 +76,4 @@ label.f .inp{font-weight:400;font-size:16px}
 .roles{display:grid;gap:14px}
 .role{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
 .role .ic{font-size:38px;line-height:1}.role b{display:block;font-family:Mitr,sans-serif;font-size:20px}.role span{display:block;font-size:14px;color:var(--muted);font-weight:500}
+.homebtn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;min-height:32px;padding:2px 10px;margin-right:6px;vertical-align:middle}

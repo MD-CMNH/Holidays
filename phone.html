@@ -22,8 +22,8 @@ body{background:#DCE8FF;background-image:radial-gradient(#B9CDF5 1.5px,transpare
 .btn:active{transform:translate(4px,4px);box-shadow:none}
 .btn[aria-current="true"]{background:#FFD23F}
 .btn.ghost{box-shadow:2px 2px 0 #000;font-weight:600;font-size:14px}
-.stage{width:418px;height:872px;flex:none;transform-origin:center center}
-.phone{position:relative;width:418px;height:872px;border-radius:64px;background:#16161A;padding:14px;box-shadow:0 0 0 2px #3a3a42 inset,0 0 0 3px #000,14px 18px 0 rgba(0,0,0,.85)}
+.stage{width:418px;height:952px;flex:none;transform-origin:center center}
+.phone{position:relative;width:418px;height:872px;margin-bottom:80px;border-radius:64px;background:#16161A;padding:14px;box-shadow:0 0 0 2px #3a3a42 inset,0 0 0 3px #000,14px 18px 0 rgba(0,0,0,.85)}
 .phone::before,.phone::after{content:"";position:absolute;background:#16161A;border-radius:3px;border:2px solid #000}
 .phone::before{left:-7px;top:180px;width:8px;height:62px;box-shadow:0 84px 0 -0px #16161A}
 .phone::after{right:-7px;top:230px;width:8px;height:96px}
@@ -36,7 +36,11 @@ body{background:#DCE8FF;background-image:radial-gradient(#B9CDF5 1.5px,transpare
 .bat i{display:block;height:100%;width:80%;background:#000;border-radius:1px}
 .bat::after{content:"";position:absolute;right:-5px;top:2px;width:2px;height:5px;background:#000;border-radius:1px}
 iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
-.homebar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;opacity:.85;pointer-events:none}
+.homebar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:180px;height:22px;border:0;padding:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.homebar::before{content:"";width:134px;height:5px;border-radius:3px;background:#000;opacity:.85;transition:width .15s}
+.homebar:hover::before{width:150px;opacity:1}
+.hwbtn{position:absolute;left:50%;bottom:-74px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;border:2.5px solid #000;background:#fff;box-shadow:3px 3px 0 #000;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hwbtn:active{transform:translateX(-50%) translate(3px,3px);box-shadow:none}
 @media (max-width:900px){.side{display:none}}
 </style>
 </head>
@@ -54,8 +58,8 @@ iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
 <div class="stage" id="stage"><div class="phone"><span class="vol2"></span><div class="screen">
   <div class="status"><span id="time">9:41</span><span class="island"></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.8a6.6 6.6 0 0 1 9.4 0l-1.5 1.5a4.5 4.5 0 0 0-6.4 0zM1 4.5a9.9 9.9 0 0 1 14 0l-1.5 1.5a7.8 7.8 0 0 0-11 0z"/></svg><span class="bat"><i></i></span></span></div>
   <iframe id="app" title="แอป" allow="geolocation; clipboard-write"></iframe>
-  <span class="homebar"></span>
-</div></div></div>
+  <button type="button" class="homebar" data-home aria-label="กลับหน้าแรก" title="กลับหน้าแรก"></button>
+</div><button type="button" class="hwbtn" data-home aria-label="ปุ่ม Home กลับหน้าแรก" title="กลับหน้าแรก">🏠</button></div></div>
 <script>
 const app=document.getElementById('app');
 const ok=p=>/^(home|staff|apply)\.html([?#].*)?$/.test(p);
@@ -68,8 +72,9 @@ app.addEventListener('load',()=>{const c=cur();
   history.replaceState(null,'','#'+encodeURIComponent(c));mark();
   try{app.contentDocument.querySelectorAll('a[href="index.html"]').forEach(a=>a.target='_top')}catch(e){}});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{app.src=b.dataset.go});
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{app.src='home.html'});
 document.getElementById('full').onclick=()=>{sessionStorage.setItem('nophone','1');location.href=cur()};
-function fit(){const s=Math.min(1,(innerHeight-36)/872,(innerWidth-24)/418);document.getElementById('stage').style.transform=`scale(${s})`;document.getElementById('stage').style.margin=`${-(872*(1-s))/2}px ${-(418*(1-s))/2}px`}
+function fit(){const s=Math.min(1,(innerHeight-24)/952,(innerWidth-24)/418);document.getElementById('stage').style.transform=`scale(${s})`;document.getElementById('stage').style.margin=`${-(952*(1-s))/2}px ${-(418*(1-s))/2}px`}
 addEventListener('resize',fit);fit();
 function tick(){const d=new Date();document.getElementById('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
 tick();setInterval(tick,15000);
