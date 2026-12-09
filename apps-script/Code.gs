@@ -473,9 +473,13 @@ function applyForm(body) {
   });
   const thumb = String(body.thumb || '');
   const now = new Date().toISOString();
-  const keys = ['prefix', 'name', 'nameEn', 'nick', 'birthDate', 'idNo', 'phone', 'contact', 'address', 'emergency', 'eduLevel', 'eduSchool', 'eduMajor', 'eduYear', 'workHistory', 'license', 'position', 'startWish', 'school', 'internFrom', 'internTo', 'note', 'signName'];
+  const keys = ['prefix', 'name', 'nameEn', 'nick', 'birthDate', 'idNo', 'phone', 'contact', 'address', 'emergency', 'eduLevel', 'eduSchool', 'eduMajor', 'eduYear', 'workHistory', 'license', 'position', 'startWish', 'school', 'internFrom', 'internTo', 'note', 'signName',
+    'email', 'addrNo', 'addrMoo', 'addrRoad', 'addrTambon', 'addrAmphoe', 'addrProvince', 'addrZip', 'living', 'race', 'nationality', 'religion', 'height', 'weight',
+    'idIssueAmphoe', 'idIssueProvince', 'idIssueDate', 'idExpire', 'idAddress', 'fatherName', 'fatherAge', 'fatherJob', 'motherName', 'motherAge', 'motherJob',
+    'spouseName', 'spouseWork', 'spousePos', 'children', 'emName', 'emRel', 'emPhone', 'emAddr', 'illness', 'illnessName', 'intro', 'eduTable', 'workTable', 'langTable'];
+  const long = { workHistory: 1500, address: 1500, intro: 1500, eduTable: 3000, workTable: 3000, langTable: 1000, emAddr: 600, idAddress: 600 };
   const row = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), code: code, company: coCode, type: type, status: 'new', createdAt: now, updatedAt: now, rulesVersion: txt('rulesVersion', 20), consentAt: now, files: JSON.stringify(saved), folderUrl: dir.getUrl() };
-  keys.forEach(function (k) { row[k] = txt(k, k === 'workHistory' || k === 'address' ? 1500 : 300); });
+  keys.forEach(function (k) { row[k] = txt(k, long[k] || 300); });
   if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(thumb) && thumb.length < 40000) row.photo = thumb;
   if (s.rules) { const snap = JSON.stringify(s.rules); if (snap.length < 45000) { row.rulesSnapshot = snap; row.rulesVersion = String(s.rules.version || row.rulesVersion); } }
   bulk([{ action: 'upsert', table: 'applicants', row: row }, { action: 'upsert', table: 'audit', row: { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), at: now, by: 'ใบสมัครออนไลน์', text: 'ใบสมัครใหม่ ' + code + ' ' + row.name } }]);

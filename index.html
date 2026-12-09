@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#DCE8FF;--dot:#B9CDF5;--surface:#FFFFFF;--sunk:#FFF4C2;--ink:#000000;--muted:#3D3D3D;--line:#000000;--border:#000000;--shadow:#000000;
@@ -178,7 +178,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 @media print{
   body.printing > *:not(dialog){display:none!important}
   body.printing{background:#fff}
-  body.printing dialog{position:static;box-shadow:none;width:100%;max-height:none}
+  body.printing dialog{position:absolute;inset:0 auto auto 0;margin:0;transform:none;box-shadow:none;width:100%;max-width:none;max-height:none;height:auto;overflow:visible;border:0;border-radius:0}
+  body.printing dialog .mhead{position:static;display:none}body.printing .noprint{display:none!important}
   body.printing .mfoot,body.printing .mhead button{display:none}
 }
 </style>
@@ -1092,6 +1093,7 @@ document.addEventListener('change',async ev=>{
 document.addEventListener('submit',ev=>{ev.preventDefault();submit(ev.target)});
 $('#dlg').addEventListener('close',()=>{document.body.classList.remove('printing');if(!$('#dlg').open)ret=null});
 </script>
+<script src="forms.js"></script>
 <script src="hrx.js"></script>
 <script>load();</script>
 </body>
