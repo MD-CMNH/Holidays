@@ -34,6 +34,7 @@ function doGet(e) {
       data[t] = sh ? readSheet(sh) : [];
     });
     (data.employees || []).forEach(function (r) { if (r.pinHash) r.pinSet = '1'; delete r.pinHash; });
+    if (role !== 'owner') data.questions = []; /* admins never receive the question bank or its answers */
     return { ok: true, data: data, role: role };
   });
 }
@@ -112,7 +113,8 @@ function checkKey(key) {
 }
 
 /* Admin key: day-to-day HR work only. It cannot change settings (organisation, leave rules, exam rules,
-   certificate wording, logos, signatures), cannot change any key, and cannot delete or rewrite the change history. */
+   certificate wording, logos, signatures), cannot change any key, cannot delete anything, never sees the
+   question bank, and cannot delete or rewrite the change history. */
 function setAdminKey(newKey) {
   if (newKey === '') { const p = PropertiesService.getScriptProperties(); p.deleteProperty('ADMIN_KEY_HASH'); p.deleteProperty('ADMIN_KEY_SALT'); return true; }
   const p = PropertiesService.getScriptProperties(), oh = p.getProperty('API_KEY_HASH');
@@ -122,6 +124,8 @@ function setAdminKey(newKey) {
 function guardAdminOps(ops) {
   let auditIds = null;
   ops.forEach(function (op) {
+    if (op.action === 'delete') throw new Error('รหัสแอดมินลบข้อมูลไม่ได้ ต้องใช้รหัสเจ้าของระบบ');
+    if (op.table === 'questions') throw new Error('รหัสแอดมินดูหรือแก้คลังข้อสอบไม่ได้ ต้องใช้รหัสเจ้าของระบบ');
     if (op.table === 'settings') throw new Error('รหัสแอดมินแก้การตั้งค่าไม่ได้ ต้องใช้รหัสเจ้าของระบบ');
     if (op.table === 'audit') {
       if (op.action !== 'upsert') throw new Error('ลบประวัติการแก้ไขไม่ได้');

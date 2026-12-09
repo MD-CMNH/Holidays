@@ -762,7 +762,7 @@ function vSettings(){
   <label class="f">พิมพ์รหัสใหม่อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">เปลี่ยนรหัส</button></div></form>
 
-  <form class="panel" data-form="adminkey"><h2>รหัสแอดมิน (สำหรับผู้ช่วย HR)</h2><p class="sub">ให้คนอื่นเข้าแอป HR ด้วยรหัสนี้แทนรหัสของคุณ · ทำงานประจำวันได้ครบ (พนักงาน การลา ลงเวลา ใบสมัคร สอบ ประเมิน ออกเกียรติบัตร) แต่<b>แก้หน้าตั้งค่าทั้งหมด เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ ไม่ได้</b> และลบประวัติการแก้ไขไม่ได้ · ระบบตรวจที่เซิร์ฟเวอร์ ไม่ใช่แค่ซ่อนปุ่ม</p>
+  <form class="panel" data-form="adminkey"><h2>รหัสแอดมิน (สำหรับผู้ช่วย HR)</h2><p class="sub">ให้คนอื่นเข้าแอป HR ด้วยรหัสนี้แทนรหัสของคุณ · เพิ่มและแก้ไขงานประจำวันได้ครบ (พนักงาน การลา ลงเวลา ใบสมัคร ผลสอบ ประเมิน ออกเกียรติบัตร) แต่<b>ลบข้อมูลไม่ได้ ไม่เห็นคลังข้อสอบและเฉลย แก้หน้าตั้งค่า เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ ไม่ได้</b> และลบประวัติการแก้ไขไม่ได้ · ระบบตรวจที่เซิร์ฟเวอร์ ไม่ใช่แค่ซ่อนปุ่ม</p>
   <div class="grid2"><label class="f">ตั้ง / เปลี่ยนรหัสแอดมิน (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" autocomplete="new-password"></label>
   <label class="f">พิมพ์อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" autocomplete="new-password"></label></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกรหัสแอดมิน</button><button type="button" class="btn danger" data-act="rmAdminKey">ยกเลิกรหัสแอดมิน</button></div></form>
@@ -777,7 +777,7 @@ function vSettings(){
   <button class="btn" data-act="backup">สำรองข้อมูลทั้งหมด (JSON)</button></div></div>`;
 }
 function vSettingsAdmin(){
-  return `<div class="panel"><h2>ตั้งค่า</h2><p class="sub">คุณเข้าใช้ด้วย<b>รหัสแอดมิน</b> · ทำงานประจำวันได้ครบ ส่วนการตั้งค่าระบบ เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ แก้ได้เฉพาะเจ้าของระบบ</p></div>
+  return `<div class="panel"><h2>ตั้งค่า</h2><p class="sub">คุณเข้าใช้ด้วย<b>รหัสแอดมิน</b> · เพิ่มและแก้ไขงานประจำวันได้ครบ ส่วนการลบข้อมูล คลังข้อสอบ การตั้งค่าระบบ เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ แก้ได้เฉพาะเจ้าของระบบ</p></div>
   <form class="panel" data-form="conn"><h2>ชื่อผู้บันทึก</h2><p class="sub">ชื่อนี้จะแสดงในประวัติการแก้ไขทุกครั้งที่คุณบันทึก</p>
   <div class="grid2"><label class="f">ชื่อผู้บันทึก<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น" required></label></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกชื่อ</button></div></form>
@@ -970,6 +970,7 @@ async function submit(f){
   if(await commit([{action:'upsert',table:tbl,row:o}].concat(extra,auditOp((old?'แก้ไข: ':'เพิ่ม: ')+desc+(newPin?(newPin==='-'?' (ยกเลิก PIN)':' (ตั้ง PIN)'):''))))){if(k==='employee'){const e=emp(o.id);if(e){delete e.pin;if(newPin)e.pinSet=newPin==='-'?'':'1'}}toast(old?'บันทึกการแก้ไขแล้ว':'บันทึกแล้ว');if(back)openDetail(back)}
 }
 async function del(k,id){
+  if(!isOwner())return toast('รหัสแอดมินลบข้อมูลไม่ได้ ถ้าจำเป็นต้องลบ แจ้งเจ้าของระบบ');
   const tbl=TBL[k];const r=db[tbl].find(x=>x.id===id);if(!r)return;
   if(k==='employee'){const used=db.leaves.some(l=>l.empId===id)||db.sales.some(x=>x.sellerId===id||x.buyerId===id)||db.swaps.some(x=>x.aId===id||x.bId===id)||HR_TABLES.concat('warnings').some(t=>db[t].some(x=>x.empId===id));
     if(used)return toast('พนักงานคนนี้มีประวัติอยู่ ลบไม่ได้ ให้เปลี่ยนสถานะเป็นลาออกแล้วแทน')}

@@ -167,6 +167,7 @@ const css=document.createElement('style');css.textContent=`
 .cm .cmrec{border:.12cqw solid #9fbab6;border-radius:1cqw;margin-top:1.6cqw;overflow:hidden;font-size:1.75cqw}.cm .cmrec .h{display:inline-block;border-radius:0 0 1.6cqw 0}.cm .cmrec div:not(.h){padding:.2cqw 2cqw}.cm .cmrec div:last-child{padding-bottom:1cqw}
 .cmt .cmsigns3 svg.cmseal{width:15cqw}.cmt .cmsigns3 .cmsg{font-size:1.7cqw}
 .cm .cmfoot{text-align:center;font-size:1.6cqw;margin-top:1.4cqw}
+body.role-admin [data-act=del],body.role-admin [data-act=rmLogo],body.role-admin [data-act=rmSig],body.role-admin [data-act=rmAdminKey]{display:none!important}
 .qrow{border-bottom:2px solid var(--border);padding:8px 12px}.qrow:last-child{border-bottom:0}
 @media print{body.printing .pg{border:0;margin:0;min-height:0;break-after:page;padding:0}body.printing .pg:last-child{break-after:auto}
  body.printing .noprint{display:none!important}body.printing dialog .mbody{padding:0!important;overflow:visible}body.printing .cm{box-shadow:none;max-width:none;margin:0;break-inside:avoid}body.printing .cm.land{width:277mm;height:188mm;aspect-ratio:auto}body.printing .cm.port{width:190mm;height:275mm;aspect-ratio:auto}body.printing .cert{width:277mm;height:188mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid}}`;
@@ -304,8 +305,8 @@ X.act.rulesPrint=()=>{const r=S().rules||DEF_RULES;const d=$('#dlg');d.className
 /* ---------- exams: status, question bank, settings ---------- */
 const EXTABS=[['status','ผลสอบรายคน'],['bank','คลังข้อสอบ'],['practical','ภาคปฏิบัติ'],['certs','เกียรติบัตร'],['config','ตั้งค่าการสอบ']];
 X.views.exams=function(){
-  if(!isOwner()&&st.exTab==='config')st.exTab='status';
-  const seg=`<div class="bar"><div class="seg" role="group">${EXTABS.filter(([k])=>isOwner()||k!=='config').map(([k,l])=>`<button type="button" data-act="exTab" data-k="${k}" aria-pressed="${st.exTab===k}">${l}</button>`).join('')}</div></div>`;
+  if(!isOwner()&&(st.exTab==='config'||st.exTab==='bank'))st.exTab='status';
+  const seg=`<div class="bar"><div class="seg" role="group">${EXTABS.filter(([k])=>isOwner()||(k!=='config'&&k!=='bank')).map(([k,l])=>`<button type="button" data-act="exTab" data-k="${k}" aria-pressed="${st.exTab===k}">${l}</button>`).join('')}</div></div>`;
   return seg+({status:vExStatus,bank:vBank,practical:vPrac,certs:vCerts,config:vExConfig}[st.exTab]||vExStatus)();
 };
 X.act.exTab=b=>{st.exTab=b.dataset.k;render()};
