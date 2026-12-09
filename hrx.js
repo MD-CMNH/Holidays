@@ -82,11 +82,11 @@ const css=document.createElement('style');css.textContent=`
 .cert{--ct:#0e4a55;--cg:#a8843a;position:relative;background:#fffdf7;color:#1d2b2f;aspect-ratio:277/190;container-type:inline-size;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
 .cert svg.frame{position:absolute;inset:0;width:100%;height:100%}
 .cert .ci{position:absolute;inset:6.6cqw 12.5cqw 7.4cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
-.cert .clogo{height:6.6cqw;max-width:22cqw;object-fit:contain}
+.cert .clogo{height:6cqw;max-width:22cqw;object-fit:contain}
 .cert .cco{font-size:1.75cqw;font-weight:700;color:var(--ct);letter-spacing:.02em;margin-top:.5cqw}
 .cert .ctl{font-family:Mitr,sans-serif;font-weight:600;font-size:5.6cqw;line-height:1.15;color:var(--ct);margin-top:1cqw}
 .cert .cen{font-size:1.25cqw;letter-spacing:.55em;color:var(--cg);font-weight:700;margin:.2cqw 0 0 .55em}
-.cert .orn{width:30cqw;height:2cqw;margin:.8cqw 0 .6cqw}
+.cert .ci>*{flex:none}.cert .orn{width:30cqw;height:2cqw;margin:.6cqw 0 .4cqw}
 .cert .clead{font-size:1.75cqw}
 .cert .cnm{font-family:Charmonman,Mitr,serif;font-weight:700;font-size:5cqw;line-height:1.35;color:var(--ct);padding:0 4cqw;border-bottom:.15cqw solid var(--cg);min-width:46cqw;margin:1.4cqw 0 1cqw}
 .cert .ctx{font-size:1.75cqw;line-height:1.55}.cert .ctx b{color:var(--ct)}
