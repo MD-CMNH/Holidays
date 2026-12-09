@@ -99,9 +99,73 @@ const css=document.createElement('style');css.textContent=`
 .cert .csg .sn{font-weight:700}.cert .csg .stt{color:var(--ct);font-weight:700}
 .cert .cmeta{justify-self:end;text-align:right;font-size:1.25cqw;line-height:1.6;color:#4a5a5e}.cert .cmeta b{color:var(--ct)}
 .cert .foot{position:absolute;left:0;right:0;bottom:4.7cqw;font-size:.9cqw;color:#6b7a7e;text-align:center}
+.cm{--g:#0b5a52;--g2:#127a6f;--au:#b08a35;position:relative;container-type:inline-size;overflow:hidden;background:#fbfaf4;color:#1f2a2a;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:0 2px 12px rgba(0,0,0,.12);line-height:1.35}
+.cm.land{aspect-ratio:277/190}.cm.port{aspect-ratio:190/277;max-width:640px;margin:0 auto}
+.cm svg.cmbg{position:absolute;inset:0;width:100%;height:100%}
+.cm img{mix-blend-mode:multiply}
+.cm .cmno{position:absolute;top:3.2cqw;right:4cqw;font-size:1.15cqw;letter-spacing:.04em;line-height:1.7;color:#333}
+.cm .cml{position:absolute;left:11.5cqw;width:50cqw;top:2.4cqw;bottom:2.6cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cm .cmbiglogo{height:8cqw}
+.cm .cmbrand{font-family:Cinzel,serif;font-weight:700;font-size:3.5cqw;line-height:1;color:var(--g2);margin-top:-.3cqw}
+.cm .cmby{font-size:1.5cqw;font-weight:700;color:var(--g2)}
+.cm .cmT{font-family:Cinzel,serif;font-weight:700;font-size:5.6cqw;line-height:1.05;letter-spacing:.04em;color:#1b2422;margin-top:.8cqw}.cm .cmT.gold{color:var(--au)}
+.cm .cmof{font-family:Cinzel,serif;font-size:1.9cqw;letter-spacing:.12em;display:flex;align-items:center;gap:1.4cqw;color:#1b2422;margin-top:.2cqw}
+.cm .cmof i{display:block;width:6cqw;height:.12cqw;background:var(--au);position:relative}.cm .cmof i::after{content:"";position:absolute;right:-.4cqw;top:-.35cqw;width:.8cqw;height:.8cqw;background:var(--au);transform:rotate(45deg)}.cm .cmof i:first-child::after{right:auto;left:-.4cqw}
+.cm .cmlead{font-size:1.55cqw;margin-top:1.4cqw}
+.cm .cmname{font-family:Mitr,sans-serif;font-weight:600;font-size:3.4cqw;color:var(--g2);padding:0 3cqw .2cqw;border-bottom:.15cqw solid var(--au);min-width:36cqw;margin:.2cqw 0 .9cqw}
+.cm .cmtx{font-size:1.5cqw;line-height:1.5}.cm .cmcourse{font-size:1.9cqw;color:var(--g2);font-weight:500}
+.cm .cmpill{border:.15cqw solid var(--g2);border-radius:2.4cqw;padding:.4cqw 3.4cqw .5cqw;font-size:2cqw;color:var(--g2);display:flex;flex-direction:column;line-height:1.2;margin:.9cqw 0}.cm .cmpill small{font-size:1.5cqw;font-weight:700}
+.cm .cmtx2{font-size:1.4cqw;line-height:1.6}
+.cm .cmsigns{display:flex;gap:4cqw;margin-top:auto;justify-content:center}
+.cm .cmsg{text-align:center;font-size:1.2cqw;line-height:1.45;min-width:19cqw}.cm .cmsg img{height:5cqw;max-width:20cqw;object-fit:contain;display:block;margin:0 auto -.8cqw;mix-blend-mode:normal}.cm .cmsg .sp{height:5cqw}
+.cm .cmsg .ln{border-top:.1cqw solid #444;margin:0 .5cqw .3cqw}.cm .cmsg .sn{font-weight:700;font-size:1.35cqw}
+.cm .cmsealpos{position:absolute;left:2.6cqw;bottom:2.4cqw;width:13cqw}
+.cm svg.cmseal{width:100%;display:block}
+.cm .cmpanel{position:absolute;right:3cqw;top:9cqw;width:33.5cqw;bottom:11.6cqw;border:.15cqw solid #d9bf7a;border-radius:1.6cqw;background:rgba(255,255,255,.55);padding:1.2cqw 1.4cqw;display:flex;flex-direction:column}
+.cm .cmph{align-self:flex-start;background:var(--g);color:#fff;font-weight:700;font-size:1.35cqw;padding:.3cqw 1.2cqw;border-radius:.5cqw;margin:-2.4cqw 0 .6cqw}
+.cm .cmlv{display:grid;grid-template-columns:8.8cqw 4.2cqw 1fr;gap:.7cqw;align-items:center;flex:1;border-bottom:.08cqw solid #ddd;padding:.3cqw .4cqw;border-radius:.6cqw}.cm .cmlv:last-of-type{border-bottom:0}
+.cm .cmlv .a{display:flex;flex-direction:column;color:var(--lc);font-size:.85cqw;white-space:nowrap;font-weight:700;line-height:1.35}.cm .cmlv .a b{font-size:1.6cqw}
+.cm .cmlv .b{display:flex;flex-direction:column;font-size:.9cqw;line-height:1.4;white-space:nowrap}.cm .cmlv .b b{color:var(--lc);font-size:1.1cqw;margin-bottom:.1cqw}
+.cm .cmlv svg.lvi{width:4.2cqw;height:4.2cqw}
+.cm .cmlv.on{background:color-mix(in srgb,var(--lc) 12%,transparent);outline:.15cqw solid var(--lc)}
+.cm .cmnote{font-size:.95cqw;color:var(--g2);font-weight:700;margin-top:.5cqw}
+/* portrait */
+.cm .cmcin{position:absolute;inset:4.6cqw 7cqw 22.5cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cm .cmlogo{display:flex;align-items:center;gap:1.4cqw;text-align:left}.cm .cmlogo img{height:10cqw}.cm .cmlogo b{display:block;font-family:Cinzel,serif;font-size:6cqw;line-height:1;color:var(--g2)}.cm .cmlogo span{font-size:2.4cqw;font-weight:700;color:var(--g2)}
+.cm .cmlogo.big img{height:13cqw}.cm .cmlogo.big b{font-size:7.6cqw}
+.cmc .cmT{font-size:8.8cqw;margin-top:1.6cqw}.cmc .cmof{font-size:3.4cqw;gap:2cqw}.cmc .cmof i{width:8cqw}
+.cmc .cmsubt{font-size:2.6cqw;margin-top:1.2cqw}.cmc .cmlead{font-size:2.5cqw;margin-top:2.2cqw}
+.cmc .cmname{font-size:5.4cqw;min-width:60cqw;margin-bottom:2.2cqw}
+.cmc .cmen{font-size:2.3cqw;line-height:1.5;max-width:78cqw}.cmc .cmtx{font-size:2.4cqw;margin-top:1.4cqw}
+.cmc .cmcl{font-size:2.6cqw;letter-spacing:.08em;margin-top:2cqw}
+.cm .cmbadge{display:flex;align-items:center;margin:.8cqw 0 1.8cqw}.cm .cmbadge svg.lvb{width:14.5cqw;height:14.5cqw;position:relative;z-index:1;filter:drop-shadow(0 0 0 #fff);border-radius:50%;box-shadow:0 0 0 .8cqw #fff,0 0 0 1.1cqw #c9a54e}
+.cm .cmbadge>div{margin-left:-4cqw;padding:1.4cqw 5cqw 1.4cqw 7cqw;background:linear-gradient(90deg,#c9a54e,#f3e2a6 45%,#d4b25e);border-radius:0 1.4cqw 1.4cqw 0;display:flex;flex-direction:column;line-height:1.15;color:var(--g)}
+.cm .cmbadge b{font-family:Cinzel,serif;font-size:5.8cqw}.cm .cmbadge span{font-size:3cqw;font-weight:700;letter-spacing:.04em}.cm .cmbadge small{font-size:2.8cqw;font-weight:700}
+.cm .cminfo{font-size:2.2cqw;border-collapse:collapse;margin:0 auto;text-align:left}.cm .cminfo td{padding:.2cqw 1.2cqw;border:0}.cm .cminfo td:first-child{color:#444}
+.cm .cmsigns3{display:grid;grid-template-columns:1fr 20cqw 1fr;align-items:end;gap:2cqw;margin-top:auto;width:100%}
+.cm .cmsigns3 .cmsg{font-size:1.7cqw;min-width:0;line-height:1.35}.cm .cmsigns3 .cmsg img,.cm .cmsigns3 .cmsg .sp{height:7cqw;max-width:30cqw}.cm .cmsigns3 .cmsg .sn{font-size:2cqw}
+.cm .cmband{position:absolute;left:0;right:0;bottom:0;height:12cqw;display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2cqw 6cqw 0;color:#fff;font-size:1.6cqw;white-space:nowrap;line-height:1.35}
+.cm .cmband>div{display:flex;align-items:center;gap:1.4cqw}.cm .cmband img{height:5cqw;background:#fff;border-radius:50%;mix-blend-mode:normal;padding:.3cqw}.cm .cmband b{font-size:2.1cqw}.cm .cmband i{font-size:1.6cqw;color:#f3e2a6}
+/* transcript */
+.cm .cmtin{position:absolute;inset:4.2cqw 5.5cqw 3.4cqw;display:flex;flex-direction:column}.cm .cmtin>*{flex:none}
+.cm .cmth{display:flex;justify-content:space-between;align-items:center;padding-bottom:1.6cqw}.cm .cmth .r{text-align:right}.cm .cmth .r b{display:block;font-family:Mitr,sans-serif;font-weight:600;font-size:3.9cqw;color:var(--g);letter-spacing:.02em;line-height:1.1;white-space:nowrap}.cm .cmth .r span{font-size:2.2cqw;font-weight:700}
+.cm .cmsec{border-top:.15cqw solid var(--g);margin:2.6cqw 0 1.6cqw;height:0;display:flex;align-items:center}.cm .cmsec span{background:var(--g);color:#fff;font-size:1.75cqw;font-weight:700;padding:.35cqw 2.4cqw;border-radius:0 2cqw 2cqw 0;line-height:1.4;white-space:nowrap}.cm .cmsec.c{justify-content:center}.cm .cmsec.c span{border-radius:2cqw}
+.cm .cmpi{display:flex;gap:4cqw;align-items:center;padding:0 2cqw}.cm .cmpi .ph{width:14cqw;height:17.5cqw;border:.1cqw solid #bbb;display:flex;align-items:center;justify-content:center;font-size:1.6cqw;color:#888;background:#eee;overflow:hidden;flex:none}.cm .cmpi .ph img{width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+.cm .cmpi table{font-size:2cqw;border-collapse:collapse}.cm .cmpi td{border:0;padding:.2cqw 1.2cqw .2cqw 0}.cm .cmpi td:first-child{width:22cqw}
+.cm .cmtab{width:100%;border-collapse:collapse;font-size:1.75cqw;border:.12cqw solid #9fbab6;border-radius:1cqw}.cm .cmtab th{font-weight:700;font-size:1.6cqw;padding:.6cqw .6cqw;border:.1cqw solid #b8cfcb;background:#fff;text-align:center;line-height:1.25}.cm .cmtab th small{display:block;font-weight:400}
+.cm .cmtab td{border:.1cqw solid #c8d9d6;padding:.25cqw .9cqw;text-align:center}.cm .cmtab td:nth-child(2){text-align:left}.cm .cmtab td:first-child{width:4cqw}
+.cm .cmtab .st{color:#d4a21f;letter-spacing:.2em;font-size:2cqw}.cm .cmtab .st0{color:#d4a21f;letter-spacing:.2em;font-size:2cqw;opacity:.75}
+.cm .cmres{display:grid;grid-template-columns:27cqw 33cqw 1fr;gap:1.6cqw;margin-top:1.8cqw;height:22cqw;align-items:stretch}
+.cm .cmres .bx{border:.12cqw solid #9fbab6;border-radius:1cqw;overflow:hidden;display:flex;flex-direction:column}.cm .cmres .h,.cm .cmrec .h{background:var(--g);color:#fff;font-size:1.35cqw;white-space:nowrap;font-weight:700;padding:.5cqw 1.4cqw}
+.cm .cmres .ts{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2cqw;padding:1cqw}.cm .cmres .ts b{font-size:5cqw;color:var(--g);line-height:1.1}.cm .cmres .ts span{font-size:1.5cqw}
+.cm .lvbox{margin:1.4cqw;flex:1;background:linear-gradient(180deg,#127a6f,#0b5a52);color:#fff;border-radius:2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;box-shadow:inset 0 0 0 .3cqw #d9bf7a}.cm .lvbox b{font-family:Cinzel,serif;font-size:4.6cqw}.cm .lvbox span{font-size:2.1cqw;font-weight:700;letter-spacing:.05em}.cm .lvbox small{font-size:1.9cqw}
+.cm .cmres .rd svg{width:100%;height:100%;display:block}
+.cm .cmrec{border:.12cqw solid #9fbab6;border-radius:1cqw;margin-top:1.6cqw;overflow:hidden;font-size:1.75cqw}.cm .cmrec .h{display:inline-block;border-radius:0 0 1.6cqw 0}.cm .cmrec div:not(.h){padding:.2cqw 2cqw}.cm .cmrec div:last-child{padding-bottom:1cqw}
+.cmt .cmsigns3{grid-template-columns:1fr 17cqw 1fr}.cmt .cmsigns3 .cmsg{font-size:1.7cqw}
+.cm .cmfoot{text-align:center;font-size:1.6cqw;margin-top:1.4cqw}
 .qrow{border-bottom:2px solid var(--border);padding:8px 12px}.qrow:last-child{border-bottom:0}
 @media print{body.printing .pg{border:0;margin:0;min-height:0;break-after:page;padding:0}body.printing .pg:last-child{break-after:auto}
- body.printing .noprint{display:none!important}body.printing dialog .mbody{padding:0!important;overflow:visible}body.printing .cert{width:277mm;height:188mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid}}`;
+ body.printing .noprint{display:none!important}body.printing dialog .mbody{padding:0!important;overflow:visible}body.printing .cm{box-shadow:none;max-width:none;margin:0;break-inside:avoid}body.printing .cm.land{width:277mm;height:188mm;aspect-ratio:auto}body.printing .cm.port{width:190mm;height:275mm;aspect-ratio:auto}body.printing .cert{width:277mm;height:188mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid}}`;
 document.head.appendChild(css);
 
 /* ---------- logos are kept in their own settings rows (a sheet cell holds at most 50,000 characters) ---------- */
@@ -318,12 +382,18 @@ function vExConfig(){
   <div class="grid2">${fld('อายุเกียรติบัตร (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
   ${(C.signers||[]).concat([{},{}]).slice(0,3).map((g,i)=>fld('ผู้ลงนาม '+(i+1)+' ชื่อ',`<input class="inp" name="sn${i}" value="${esc(g.name)}">`)+fld('ตำแหน่ง',`<input class="inp" name="st${i}" value="${esc(g.title)}">`)).join('')}
   ${cos().map(c=>`<div class="f full">โลโก้ ${esc(c.code)} · ${esc(c.name)}<div class="photo-pick">${db.logos[c.code]?`<img src="${esc(db.logos[c.code])}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีโลโก้</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกไฟล์โลโก้<input type="file" accept="image/*" data-act="logo" data-co="${esc(c.code)}" hidden></label>${db.logos[c.code]?`<button type="button" class="btn small" data-act="rmLogo" data-co="${esc(c.code)}">ลบ</button>`:''}</div></div>`).join('')}
-  <div class="f full">ลายเซ็นผู้รับรอง (ผู้ลงนามคนที่ 1)<div class="photo-pick">${db.logos.sig?`<img src="${esc(db.logos.sig)}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีลายเซ็น</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกรูปลายเซ็น<input type="file" accept="image/*" data-act="sig" hidden></label>${db.logos.sig?`<button type="button" class="btn small" data-act="rmSig">ลบ</button>`:''}</div><span class="hint">ใช้รูปลายเซ็นบนพื้นขาว ระบบจะตัดพื้นหลังให้โปร่งใสเอง · เก็บไว้ในชีตเท่านั้น ไม่อยู่ในไฟล์เว็บ</span></div></div>
-  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึก</button></div></form>`;
+  <div class="f full">ลายเซ็นผู้รับรอง (แบบทั่วไป / TQL)<div class="photo-pick">${db.logos.sig?`<img src="${esc(db.logos.sig)}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีลายเซ็น</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกรูปลายเซ็น<input type="file" accept="image/*" data-act="sig" hidden></label>${db.logos.sig?`<button type="button" class="btn small" data-act="rmSig">ลบ</button>`:''}</div><span class="hint">ใช้รูปลายเซ็นบนพื้นขาว ระบบจะตัดพื้นหลังให้โปร่งใสเอง · เก็บไว้ในชีตเท่านั้น ไม่อยู่ในไฟล์เว็บ</span></div></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึก</button></div></form>
+  <form class="panel" data-form="cmcccfg"><h2>แบบ CMCC by CMNH</h2><p class="sub">ใช้กับเกียรติบัตรที่ออกในนาม CMNH: ประกาศนียบัตร (Completion), ใบรับรองสมรรถนะ (Competency) และใบรายงานผล (Transcript)</p><div class="grid2">
+  ${fld('หลักสูตร (ค่าเริ่มต้น)',`<input class="inp" name="course" value="${esc(CM().course)}">`,'full')}${fld('ชั่วโมงอบรม (ค่าเริ่มต้น)',`<input class="inp" type="number" min="0" name="hours" value="${esc(CM().hours)}">`)}${fld('ชื่อหน่วยงานใต้ลายเซ็น',`<input class="inp" name="org" value="${esc(CM().org)}">`)}
+  ${fld('ข้อความ "โดย ..." บนประกาศนียบัตร',`<input class="inp" name="center" value="${esc(CM().center)}">`,'full')}
+  ${[['s1','ผู้ลงนามซ้าย (ประกาศนียบัตร)'],['s2','ผู้ลงนามขวา (ทุกแบบ)'],['sa','ผู้ประเมิน (ใบรับรอง / Transcript)']].map(([k,l])=>{const g=CM()[k];return fld(l+' ชื่อ',`<input class="inp" name="${k}n" value="${esc(g.name)}">`)+fld('ตำแหน่ง',`<input class="inp" name="${k}t" value="${esc(g.title)}">`)+`<div class="f full">ลายเซ็น ${esc(g.name||l)}<div class="photo-pick">${db.logos['sig_'+k]?`<img src="${esc(db.logos['sig_'+k])}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีลายเซ็น</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกรูปลายเซ็น<input type="file" accept="image/*" data-act="sig" data-k="sig_${k}" hidden></label>${db.logos['sig_'+k]?`<button type="button" class="btn small" data-act="rmSig" data-k="sig_${k}">ลบ</button>`:''}</div></div>`}).join('')}</div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบ CMCC</button></div></form>`;
 }
 X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i)}));
   await saveSettings(s=>s.exams=E,'บันทึกเกณฑ์การสอบ')};
 X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
+X.submit.cmcccfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cmcc={course:o.course,hours:n(o.hours),org:o.org,center:o.center,s1:{name:o.s1n,title:o.s1t},s2:{name:o.s2n,title:o.s2t},sa:{name:o.san,title:o.sat}},'บันทึกแบบ CMCC')};
 X.submit.certcfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cert={validYears:n(o.validYears)||1,topics:o.topics,signers:[0,1,2].map(i=>({name:o['sn'+i]||'',title:o['st'+i]||''})).filter(g=>g.name||g.title)},'บันทึกการตั้งค่าเกียรติบัตร')};
 X.change.logo=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadImg(f);const s=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
   let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.85);if(u.length>45000)return toast('ไฟล์โลโก้ใหญ่เกินไป');
@@ -334,8 +404,8 @@ X.change.sig=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadI
   if(x1<0)return toast('ไม่พบลายเซ็นในรูป');x.putImageData(D,0,0);const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width-1,x1+m);y1=Math.min(c.height-1,y1+m);
   let w=x1-x0+1,h=y1-y0+1,sc=Math.min(1,520/w),u;for(let k=0;k<8;k++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*sc));o.height=Math.max(1,Math.round(h*sc));o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);u=o.toDataURL('image/png');if(u.length<=45000)break;sc*=.82}
   if(u.length>45000)return toast('รูปลายเซ็นใหญ่เกินไป');
-  await commit([{action:'upsert',table:'settings',row:{id:'logo:sig',data:u}},auditOp('ตั้งลายเซ็นผู้รับรอง')]);toast('บันทึกลายเซ็นแล้ว')}catch(e){toast(e.message)}t.value=''};
-X.act.rmSig=async()=>{if(confirm('ลบลายเซ็นผู้รับรอง?'))await commit([{action:'delete',table:'settings',id:'logo:sig'},auditOp('ลบลายเซ็นผู้รับรอง')])};
+  await commit([{action:'upsert',table:'settings',row:{id:'logo:'+(t.dataset.k||'sig'),data:u}},auditOp('ตั้งลายเซ็น '+(t.dataset.k||'sig'))]);toast('บันทึกลายเซ็นแล้ว')}catch(e){toast(e.message)}t.value=''};
+X.act.rmSig=async b=>{const k=(b&&b.dataset.k)||'sig';if(confirm('ลบลายเซ็นนี้?'))await commit([{action:'delete',table:'settings',id:'logo:'+k},auditOp('ลบลายเซ็น '+k)])};
 X.act.rmLogo=async b=>{if(confirm('ลบโลโก้?'))await commit([{action:'delete',table:'settings',id:'logo:'+b.dataset.co},auditOp('ลบโลโก้ '+b.dataset.co)])};
 
 /* ---------- practical evaluation ---------- */
@@ -398,22 +468,35 @@ function vCerts(){const C=db.certs.slice().filter(c=>!st.co||c.company===st.co).
   return `<div class="panel"><h2>เกียรติบัตร</h2><p class="sub">ออกให้ผู้ที่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติ เลขที่รันอัตโนมัติ อายุ ${esc((S().cert||DEF_CERT).validYears)} ปี · บุคคลภายนอกที่สมัครสอบออกเกียรติบัตรได้ (ค่าธรรมเนียมยังรอสรุป)</p>
   <div class="bar" style="margin:0"><button class="btn primary" data-act="certNew">+ ออกเกียรติบัตร</button></div></div>
   <div class="list">${C.map(itemCert).join('')||'<div class="empty">ยังไม่มีเกียรติบัตร</div>'}</div>`}
-X.act.certNew=b=>{const e=b.dataset.emp?emp(b.dataset.emp):null,C=S().cert||DEF_CERT;
+function certForm(e,r){const C=S().cert||DEF_CERT,M=CM();r=r||{};
+  const d=$('#dlg');d.className='';ret=null;const co=r.company||(e?empCo(e):(st.co||cos()[0]?.code));const P=db.practicals.filter(p=>p.empId===(r.empId||(e&&e.id))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  d.innerHTML=`<form data-form="cert" ${r.id?`data-id="${r.id}"`:''}><div class="mhead"><h2>${r.id?'แก้ไขเกียรติบัตร '+esc(r.no):'ออกเกียรติบัตร'}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
+  ${fld('พนักงาน (เว้นว่างถ้าเป็นบุคคลภายนอก)',`<select class="inp" name="empId" data-act="certEmp">${empOpts(r.empId||(e?e.id:''))}</select>`,'full')}
+  ${fld('ชื่อที่พิมพ์บนเกียรติบัตร *',`<input class="inp" name="name" required value="${esc(r.name||(e?e.name:''))}" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล">`,'full')}
+  ${fld('ในนามหน่วยงาน',`<select class="inp" name="company" data-act="certCo">${kvOpts(Object.fromEntries(cos().map(c=>[c.code,c.code+' · '+c.name])),co)}</select>`,'full')}
+  ${fld('หัวข้อที่ผ่าน',`<input class="inp" name="topics" value="${esc(r.topics!=null?r.topics:C.topics)}">`,'full')}
+  ${r.id?'':fld('วันที่ออก',`<input class="inp" type="date" name="issued" value="${todayISO()}">`)+fld('อายุ (ปี)',`<input class="inp" type="number" min="1" name="years" value="${esc(C.validYears)}">`)}
+  <div class="f full" data-cmcc ${co===CMCC_CO?'':'hidden'}><b>แบบ CMCC by CMNH</b><div class="grid2" style="margin-top:6px">
+   ${fld('ระดับความสามารถ (Care Level)',`<select class="inp" name="level">${[1,2,3,4].map(i=>`<option value="${i}" ${String(r.level||1)===String(i)?'selected':''}>LEVEL ${i} · ${LEVELS[i].en} (${LEVELS[i].th})</option>`).join('')}</select>`,'full')}
+   ${fld('หลักสูตร',`<input class="inp" name="course" value="${esc(r.course||M.course)}">`,'full')}${fld('ชั่วโมงอบรม',`<input class="inp" type="number" min="0" name="hours" value="${esc(r.hours!=null&&r.hours!==''?r.hours:M.hours)}">`)}
+   ${fld('ผลประเมินภาคปฏิบัติที่ใช้ใน Transcript',`<select class="inp" name="pracId"><option value="">ล่าสุดที่ผ่าน (อัตโนมัติ)</option>${P.map(p=>`<option value="${p.id}" ${p.id===r.pracId?'selected':''}>${fd(p.date)} · ${fmt(n(p.score))}/${fmt(n(p.full))} ${p.passed==='1'?'ผ่าน':'ไม่ผ่าน'}</option>`).join('')}</select>`)}
+   ${fld('ข้อเสนอแนะ (บรรทัดละข้อ · เว้นว่าง = ใช้หัวข้อที่ยังไม่ผ่านจากผลประเมิน)',`<textarea class="inp" name="recommend" rows="3">${esc(r.recommend||'')}</textarea>`,'full')}</div></div></div></div>
+  <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">${r.id?'บันทึก':'ออกเลขที่และบันทึก'}</button></div></form>`;if(!d.open)d.showModal()}
+X.act.certNew=b=>{const e=b.dataset.emp?emp(b.dataset.emp):null;
   if(e){const s=evalState(e);if(!s.date&&!confirm(`${e.name} ยังไม่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติในระบบ ต้องการออกเกียรติบัตรต่อหรือไม่`))return}
-  const d=$('#dlg');d.className='';ret=null;const co=e?empCo(e):(st.co||cos()[0]?.code);
-  d.innerHTML=`<form data-form="cert"><div class="mhead"><h2>ออกเกียรติบัตร</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
-  ${fld('พนักงาน (เว้นว่างถ้าเป็นบุคคลภายนอก)',`<select class="inp" name="empId" data-act="certEmp">${empOpts(e?e.id:'')}</select>`,'full')}
-  ${fld('ชื่อที่พิมพ์บนเกียรติบัตร *',`<input class="inp" name="name" required value="${esc(e?e.name:'')}" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล">`,'full')}
-  ${fld('ในนามหน่วยงาน',`<select class="inp" name="company">${kvOpts(Object.fromEntries(cos().map(c=>[c.code,c.code+' · '+c.name])),co)}</select>`,'full')}
-  ${fld('หัวข้อที่ผ่าน',`<input class="inp" name="topics" value="${esc(C.topics)}">`,'full')}
-  ${fld('วันที่ออก',`<input class="inp" type="date" name="issued" value="${todayISO()}">`)}${fld('อายุ (ปี)',`<input class="inp" type="number" min="1" name="years" value="${esc(C.validYears)}">`)}</div></div>
-  <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">ออกเลขที่และบันทึก</button></div></form>`;if(!d.open)d.showModal()};
-X.change.certEmp=t=>{const f=t.form;if(f&&f.dataset.form==='cert'){const e=emp(t.value);if(e){f.elements.namedItem('name').value=e.name;f.elements.namedItem('company').value=empCo(e)||f.elements.namedItem('company').value}}};
+  certForm(e)};
+X.act.certEdit=b=>{const r=db.certs.find(x=>x.id===b.dataset.id);if(r)certForm(null,r)};
+X.change.certCo=t=>{const f=t.form,x=f&&f.querySelector('[data-cmcc]');if(x)x.hidden=t.value!==CMCC_CO};
+X.change.certEmp=t=>{const f=t.form;if(f&&f.dataset.form==='cert'){const e=emp(t.value);if(e){f.elements.namedItem('name').value=e.name;f.elements.namedItem('company').value=empCo(e)||f.elements.namedItem('company').value;X.change.certCo(f.elements.namedItem('company'))}}};
 async function runNo(prefix){if(conn.apiUrl){const j=await apiPost({key:conn.apiKey,action:'nextNo',prefix});return j.no}
   const k='seq_'+prefix,v=(lsGet(k)||0)+1;lsSet(k,v);return prefix+'-'+String(v).padStart(4,'0')}
-X.submit.cert=async f=>{const o=readForm(f);const be2=be(String(o.issued||todayISO()).slice(0,4));let no;
+X.submit.cert=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.certs.find(x=>x.id===id):null;
+  const ext=o.company===CMCC_CO?{level:o.level||'1',course:o.course||'',hours:o.hours||'',pracId:o.pracId||'',recommend:o.recommend||''}:{};
+  if(old){const row=Object.assign({},old,{empId:o.empId||'',name:o.name,company:o.company,topics:o.topics},ext,{updatedAt:new Date().toISOString()});
+    if(await commit([{action:'upsert',table:'certs',row},auditOp(`แก้ไขเกียรติบัตร ${old.no}`)]))certView(row.id);return}
+  const be2=be(String(o.issued||todayISO()).slice(0,4));let no;
   try{no=await runNo(`CERT-${o.company}-${be2}`)}catch(e){return toast('ออกเลขที่ไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ต้องอัปเดต Apps Script)':''))}
-  const row={id:uid(),no,empId:o.empId||'',name:o.name,company:o.company,topics:o.topics,issued:o.issued||todayISO(),expire:addMonths(o.issued||todayISO(),12*(n(o.years)||1)),by:conn.user||'',createdAt:new Date().toISOString()};
+  const row=Object.assign({id:uid(),no,empId:o.empId||'',name:o.name,company:o.company,topics:o.topics,issued:o.issued||todayISO(),expire:addMonths(o.issued||todayISO(),12*(n(o.years)||1)),by:conn.user||'',createdAt:new Date().toISOString()},ext);
   if(await commit([{action:'upsert',table:'certs',row},auditOp(`ออกเกียรติบัตร ${no} ให้ ${o.name}`)]))certView(row.id)};
 const CERT_FRAME=`<svg class="frame" viewBox="0 0 277 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a24d"/><stop offset=".5" stop-color="#e6cf8a"/><stop offset="1" stop-color="#a8843a"/></linearGradient>
 <g id="ccn" fill="none" stroke="url(#cgd)" stroke-width=".7"><path d="M7 30 V7 H30"/><path d="M11 24 V11 H24"/><path d="M11 11 q9 2 13 9 q-7-4-13-9z" fill="url(#cgd)" stroke="none"/><circle cx="7" cy="7" r="2.2" fill="url(#cgd)" stroke="none"/><path d="M15 7 q4 4 0 8 q-4-4 0-8z M7 15 q4 4 8 0 q-4-4-8 0z" fill="#0e4a55" stroke="none" opacity=".85"/></g></defs>
@@ -435,14 +518,112 @@ function certHtml(c){const C=S().cert||DEF_CERT,logo=db.logos[c.company],sig=db.
    <div style="display:flex;gap:4cqw;justify-content:center">${G.map((g,i)=>`<div class="csg">${i===0&&sig?`<img src="${esc(sig)}" alt="">`:'<div class="sp"></div>'}<div class="ln"></div><div class="sn">${esc(g.name?'('+g.name+')':'(                              )')}</div><div class="stt">${esc(g.title||'')}</div></div>`).join('')}</div>
    <div class="cmeta">เลขที่ <b>${esc(c.no)}</b><br>ใช้ได้ถึงวันที่<br><b>${thLong(c.expire)}</b></div></div>
   </div><div class="foot">เกียรติบัตรนี้ออกโดยหน่วยงานเพื่อรับรองผลการอบรมและการประเมินภายในเท่านั้น ไม่ใช่การรับรองจากสถาบันหรือหน่วยงานภายนอก</div></div>`}
-function certView(id){const c=db.certs.find(x=>x.id===id);if(!c)return;
+/* ---------- CMCC by CMNH: completion certificate, competency certificate, competency transcript ---------- */
+const DEF_CMCC={course:'หลักสูตรผู้ดูแลผู้สูงอายุและผู้ป่วยเบื้องต้น (Caregiver Level 1)',hours:21,center:'ศูนย์ฝึกอบรมเจ้าหน้าที่ ผู้ดูแลผู้ป่วย ผู้สูงอายุ CMCC by CMNH',org:'CMCC by CMNH',
+  s1:{name:'พว.กรรณิการ์ วิฑูรย์',title:'ผู้อำนวยการฝึก'},s2:{name:'พว.ดร.ณัฐวรรณ ศรีวัฒน์',title:'ผู้อำนวยการฝ่ายวิชาการและมาตรฐานการดูแล'},sa:{name:'พว.กัญญาภัค ศรีวัฒนานนท์',title:'CMCC Assessor'}};
+const CM=()=>{const o=Object.assign({},DEF_CMCC,S().cmcc||{});['s1','s2','sa'].forEach(k=>o[k]=Object.assign({},DEF_CMCC[k],(S().cmcc||{})[k]||{}));return o};
+const CMCC_CO='CMNH',CMCC_LOGO='forms/cmcc-logo.png',ROMAN=['','I','II','III','IV'];
+const LEVELS=[null,
+ {en:'BASIC CARE',th:'ระดับพื้นฐาน',sk:'ทักษะการดูแลพื้นฐาน',long:'ผู้ดูแลผู้ป่วยขั้นพื้นฐาน',c:'#16938a',items:['การช่วยเหลือในชีวิตประจำวัน','การเคลื่อนย้ายผู้ป่วย','การสังเกตอาการเบื้องต้น'],
+  ic:'<path d="M50 62 C30 48 26 36 34 29 C40 24 47 27 50 33 C53 27 60 24 66 29 C74 36 70 48 50 62Z" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 58 q6 14 22 16 h14 M78 58 q-6 14 -22 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'},
+ {en:'INTERMEDIATE CARE',th:'ระดับปฏิบัติการ',sk:'ทักษะการดูแลขั้นกลาง',long:'ผู้ดูแลผู้ป่วยขั้นกลาง',c:'#1f8cc0',items:['การดูแลผู้ป่วยติดเตียง','การให้อาหารทางสายยาง','การดูแลแผลเบื้องต้น','การวัดสัญญาณชีพ'],
+  ic:'<path d="M43 26h14v13h13v14H57v13H43V53H30V39h13z" fill="#fff"/><path d="M22 62 q6 14 22 16 h12 M78 62 q-6 14 -22 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'},
+ {en:'ADVANCED CARE',th:'ระดับชำนาญการ',sk:'ทักษะการดูแลขั้นสูง',long:'ผู้ดูแลผู้ป่วยขั้นสูง',c:'#7a4f9a',items:['การดูแลผู้ป่วยเจาะคอ (Tracheostomy)','การดูดเสมหะ (Suction)','การให้อาหารทาง PEG','การดูแลภาวะแทรกซ้อน'],
+  ic:'<path d="M50 44 C38 34 32 26 38 21 C43 17 48 20 50 25 C52 20 57 17 62 21 C68 26 62 34 50 44Z M50 44 C44 54 40 62 44 70 C48 78 60 76 62 68" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="64" r="6" fill="none" stroke="#fff" stroke-width="4"/>'},
+ {en:'SPECIALIZED CARE',th:'ระดับเชี่ยวชาญ',sk:'ทักษะการดูแลเฉพาะทาง',long:'ผู้ดูแลผู้ป่วยเฉพาะทาง',c:'#f0a224',items:['การดูแลผู้ป่วยพิเศษ','การฟื้นฟูสมรรถภาพเบื้องต้น','การดูแลแบบประคับประคอง','การวางแผนการดูแลรายบุคคล'],
+  ic:'<path d="M24 50 L50 28 L76 50 M32 44 V74 H68 V44" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M50 66 C42 60 40 55 43 52 C46 49 49 51 50 53 C51 51 54 49 57 52 C60 55 58 60 50 66Z" fill="#fff"/>'}];
+const lvIcon=(L,cls)=>`<svg class="${cls||'lvi'}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${L.c}"/>${L.ic}</svg>`;
+const enDate=s=>{const d=pd(s);return isNaN(d)?'-':d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}).toUpperCase()};
+const idFmt=s=>{const x=String(s||'').replace(/\D/g,'');return x.length===13?`${x[0]}-${x.slice(1,5)}-${x.slice(5,10)}-${x.slice(10,12)}-${x[12]}`:(s||'-')};
+const starStr=p=>{const k=p>=90?5:p>=80?4:p>=70?3:p>=60?2:1;return '<span class="st">'+'★'.repeat(k)+'</span><span class="st0">'+'☆'.repeat(5-k)+'</span>'};
+function cmSeal(sub,big){return `<svg class="cmseal${big?' big':''}" viewBox="0 0 200 ${big?240:200}" aria-hidden="true"><defs><linearGradient id="cmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9cf7d"/><stop offset=".45" stop-color="#b8892e"/><stop offset=".7" stop-color="#f3dd95"/><stop offset="1" stop-color="#9c7425"/></linearGradient><path id="cmarc" d="M42 100 A58 58 0 0 0 158 100"/></defs>
+ ${big?'<path d="M62 150 L44 236 L70 222 L84 240 L98 168z M138 150 L156 236 L130 222 L116 240 L102 168z" fill="#0b5a52" stroke="url(#cmg)" stroke-width="2"/>':''}
+ <g>${Array.from({length:36},(_,i)=>`<circle cx="100" cy="9" r="7" fill="url(#cmg)" transform="rotate(${i*10} 100 100)"/>`).join('')}</g><circle cx="100" cy="100" r="88" fill="url(#cmg)"/><circle cx="100" cy="100" r="76" fill="#0b5a52"/><circle cx="100" cy="100" r="71" fill="none" stroke="url(#cmg)" stroke-width="1.5"/>
+ <text x="100" y="56" text-anchor="middle" font-size="12" fill="#e9cf7d">★ ★ ★ ★ ★</text><text x="100" y="96" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="30" fill="#f3dd95">CMCC</text><text x="100" y="118" text-anchor="middle" font-family="Cinzel,serif" font-size="15" fill="#f3dd95">by CMNH</text>
+ <text font-family="Sarabun,sans-serif" font-weight="700" font-size="9" fill="#e9cf7d" letter-spacing=".2"><textPath href="#cmarc" startOffset="50%" text-anchor="middle">${esc(sub)}</textPath></text>
+ <path d="M30 100 q4 -30 22 -46 M170 100 q-4 -30 -22 -46" fill="none" stroke="#e9cf7d" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`}
+const cmLogoRow=(cls)=>`<div class="cmlogo ${cls||''}"><img src="${CMCC_LOGO}" alt=""><div><b>CMCC</b><span>— by CMNH —</span></div></div>`;
+function cmSign(k,g,date){const sig=db.logos['sig_'+k];return `<div class="cmsg">${sig?`<img src="${esc(sig)}" alt="">`:'<div class="sp"></div>'}<div class="ln"></div><div class="sn">(${esc(g.name||'                         ')})</div><div>${esc(g.title||'')}</div><div>${esc(CM().org)}</div>${date?`<div>วันที่ ${thLong(date)}</div>`:''}</div>`}
+function cmPrac(c){const P=db.practicals.filter(p=>p.empId===c.empId).sort((a,b)=>String(a.date).localeCompare(String(b.date)));return P.find(p=>p.id===c.pracId)||P.filter(p=>p.passed==='1').pop()||P.pop()||null}
+function cmRows(c){const p=cmPrac(c),T=p?JSON.parse(p.results||'[]'):[],e=emp(c.empId);
+  const rows=T.map(s=>({t:s.s,pct:Math.round(n(s.score)/Math.max(1,n(s.points))*100)}));
+  const th=e?examState(e,'theory'):null,tt=th&&(th.pass||th.best);if(tt)rows.push({t:'ความรู้ภาคทฤษฎี (Theory Exam)',pct:Math.round(n(tt.pct))});
+  return {p,rows,total:p?Math.round(n(p.score)/Math.max(1,n(p.full))*1000)/10:null}}
+function cmRadar(rows){const R=rows.slice(0,12),N=R.length;if(N<3)return '';const cx=110,cy=100,r=70,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N;return [cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+  const ring=v=>R.map((_,i)=>pt(i,v).join(',')).join(' ');
+  return `<svg class="radar" viewBox="0 0 220 200" aria-hidden="true">${[.25,.5,.75,1].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="#9fb9b5" stroke-width=".7"/>`).join('')}${R.map((_,i)=>`<line x1="${cx}" y1="${cy}" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="#9fb9b5" stroke-width=".6"/>`).join('')}
+  <polygon points="${R.map((x,i)=>pt(i,Math.max(.05,x.pct/100)).join(',')).join(' ')}" fill="#16938a" fill-opacity=".45" stroke="#0b5a52" stroke-width="1.4"/>${R.map((x,i)=>{const [a,b]=pt(i,Math.max(.05,x.pct/100));return `<circle cx="${a}" cy="${b}" r="2.2" fill="#0b5a52"/>`}).join('')}
+  ${R.map((_,i)=>{const [a,b]=pt(i,1.16);return `<text x="${a}" y="${b+3}" text-anchor="middle" font-size="9" font-weight="700" fill="#0b5a52">${i+1}</text>`}).join('')}</svg>`}
+
+function cmCompletion(c){const C=CM(),lv=n(c.level)||1,L=LEVELS[lv];
+  return `<div class="cm land"><svg class="cmbg" viewBox="0 0 277 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cmgl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7425"/><stop offset=".5" stop-color="#f3dd95"/><stop offset="1" stop-color="#b8892e"/></linearGradient></defs>
+   <path d="M0 0 H62 C40 10 16 34 0 74Z" fill="#0b5a52"/><path d="M0 0 H38 C24 8 10 22 0 44Z" fill="#127a6f"/><path d="M70 0 C44 11 18 36 0 82" fill="none" stroke="url(#cmgl)" stroke-width="2.2"/>
+   <path d="M277 190 H140 C192 187 246 180 277 166Z" fill="#0b5a52"/><path d="M277 190 H200 C232 187 258 182 277 176Z" fill="#127a6f"/><path d="M128 190 C188 186 244 176 277 158" fill="none" stroke="url(#cmgl)" stroke-width="2.2"/>
+   <rect x="4" y="4" width="269" height="182" fill="none" stroke="#c9a54e" stroke-width=".5"/></svg>
+  <div class="cmno">CERTIFICATE NO.&nbsp; ${esc(c.no)}<br>DATE OF ISSUE :&nbsp; ${enDate(c.issued)}</div>
+  <div class="cml"><img class="cmbiglogo" src="${CMCC_LOGO}" alt=""><div class="cmbrand">CMCC</div><div class="cmby">— by CMNH —</div>
+   <div class="cmT">CERTIFICATE</div><div class="cmof"><i></i>OF COMPLETION<i></i></div>
+   <div class="cmlead">ขอมอบประกาศนียบัตรฉบับนี้ไว้เพื่อแสดงว่า</div><div class="cmname">${esc(c.name)}</div>
+   <div class="cmtx">ได้ผ่านการฝึกอบรมและประเมินผลตามหลักสูตร<div class="cmcourse">“${esc(c.course||C.course)}”</div>${n(c.hours||C.hours)?`รวมระยะเวลาการฝึกอบรม ${esc(c.hours||C.hours)} ชั่วโมง`:''}</div>
+   <div class="cmpill">LEVEL ${lv} : ${L.en}<small>${L.th}</small></div>
+   <div class="cmtx2">ออกให้ ณ วันที่ ${thLong(c.issued)}<br>โดย ${esc(C.center)}</div>
+   <div class="cmsigns">${cmSign('s1',C.s1)}${cmSign('s2',C.s2)}</div></div>
+  <div class="cmsealpos">${cmSeal('มาตรฐานวิชาชีพ ด้วยหัวใจแห่งการดูแล',true)}</div>
+  <div class="cmpanel"><div class="cmph">ระดับความสามารถ (CARE LEVEL)</div>${[1,2,3,4].map(i=>{const X=LEVELS[i];return `<div class="cmlv${i===lv?' on':''}" style="--lc:${X.c}"><div class="a"><b>LEVEL ${i}</b><span>${X.en}</span><span>${X.th}</span></div>${lvIcon(X)}<div class="b"><b>${X.sk}</b>${X.items.map(t=>`<span>• ${esc(t)}</span>`).join('')}</div></div>`}).join('')}
+   <div class="cmnote">* ผู้ถือประกาศนียบัตรสามารถพัฒนาทักษะเพื่อเลื่อนระดับ และเข้ารับการอบรมในระดับที่สูงขึ้นได้</div></div></div>`}
+
+function cmCompetency(c){const C=CM(),lv=n(c.level)||1,L=LEVELS[lv];
+  return `<div class="cm port cmc"><svg class="cmbg" viewBox="0 0 190 277" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cmgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c7425"/><stop offset=".5" stop-color="#f3dd95"/><stop offset="1" stop-color="#b8892e"/></linearGradient></defs>
+   <path d="M150 0 H190 V44 C182 24 168 8 150 0Z" fill="#0b5a52"/><path d="M140 0 C162 8 182 26 190 52" fill="none" stroke="url(#cmgp)" stroke-width="1.6"/>
+   <path d="M0 252 C60 244 130 244 190 250 V277 H0Z" fill="#0b5a52"/><path d="M0 249 C60 241 130 241 190 247" fill="none" stroke="url(#cmgp)" stroke-width="1.4"/>
+   <rect x="5" y="5" width="180" height="267" fill="none" stroke="#c9a54e" stroke-width=".6"/><rect x="7" y="7" width="176" height="263" fill="none" stroke="#c9a54e" stroke-width=".25"/></svg>
+  <div class="cmcin">${cmLogoRow('big')}
+   <div class="cmT gold">CERTIFICATE</div><div class="cmof"><i></i>OF COMPETENCY<i></i></div>
+   <div class="cmsubt">ใบประกาศนียบัตรรับรองสมรรถนะผู้ดูแลผู้ป่วยและผู้สูงอายุ</div>
+   <div class="cmlead">This is to certify that</div><div class="cmname">${esc(c.name)}</div>
+   <div class="cmen">has successfully demonstrated competency and met the required standard for professional caregiver in accordance with the criteria of CMCC by CMNH Competency Assessment.</div>
+   <div class="cmtx">ขอรับรองว่าเป็นผู้ผ่านการประเมินสมรรถนะและมีความรู้ความสามารถ<br>ในการดูแลผู้ป่วยและผู้สูงอายุ ตามมาตรฐานที่กำหนด</div>
+   <div class="cmcl">CARE LEVEL</div><div class="cmbadge" style="--lc:${L.c}">${lvIcon(L,'lvb')}<div><b>LEVEL ${ROMAN[lv]}</b><span>${L.en}</span><small>${L.long}</small></div></div>
+   <table class="cminfo"><tr><td>Certificate No.</td><td>:</td><td>${esc(c.no)}</td></tr><tr><td>Issue Date</td><td>:</td><td>${thLong(c.issued)}</td></tr><tr><td>Valid Until</td><td>:</td><td>${thLong(c.expire)}</td></tr></table>
+   <div class="cmsigns3">${cmSign('sa',C.sa)}${cmSeal('COMPETENCY CERTIFIED')}${cmSign('s2',C.s2)}</div></div>
+  <div class="cmband"><div><img src="${CMCC_LOGO}" alt=""><span><b>CMCC by CMNH</b><br>Competency Assessment &amp; Certification</span></div><i>“มาตรฐานสมรรถนะ เพื่อการดูแลที่ปลอดภัย ใส่ใจ และมีคุณภาพ”</i></div></div>`}
+
+function cmTranscript(c){const C=CM(),lv=n(c.level)||1,L=LEVELS[lv],e=emp(c.empId)||{},R=cmRows(c),p=R.p;
+  const rec=String(c.recommend||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const recs=rec.length?rec:(p&&p.failed?String(p.failed).split(' | ').slice(0,4).map(x=>'ควรฝึกเพิ่ม: '+x):[]).concat(!rec.length&&p&&p.note?[p.note]:[]);
+  const photo=okImgSafe(e.photo);
+  return `<div class="cm port cmt"><svg class="cmbg" viewBox="0 0 190 277" preserveAspectRatio="none" aria-hidden="true"><path d="M190 254 V277 H150 C167 271 181 263 190 254Z" fill="#0b5a52"/><path d="M190 247 C180 262 164 272 142 277" fill="none" stroke="#c9a54e" stroke-width="1"/><rect x="4" y="4" width="182" height="269" fill="none" stroke="#9fc6c0" stroke-width=".5"/></svg>
+  <div class="cmtin"><div class="cmth">${cmLogoRow()}<div class="r"><b>COMPETENCY TRANSCRIPT</b><span>รายงานผลการประเมินสมรรถนะผู้ดูแลผู้ป่วยและผู้สูงอายุ</span></div></div>
+   <div class="cmsec c"><span>PERSONAL INFORMATION / ข้อมูลผู้เข้าสอบ</span></div>
+   <div class="cmpi"><div class="ph">${photo?`<img src="${esc(photo)}" alt="">`:'รูปถ่าย'}</div><table>
+    <tr><td>Name - Surname</td><td>:</td><td>${esc(c.name)}</td></tr><tr><td>ID Card</td><td>:</td><td>${esc(idFmt(e.idNo))}</td></tr><tr><td>Date of Birth</td><td>:</td><td>${e.birthDate?thLong(e.birthDate):'-'}</td></tr>
+    <tr><td>Assessment Date</td><td>:</td><td>${p?thLong(p.date):'-'}</td></tr><tr><td>Certificate No.</td><td>:</td><td>${esc(c.no)}</td></tr><tr><td>Assessor</td><td>:</td><td>${esc((p&&p.evaluator)||C.sa.name)}</td></tr></table></div>
+   <div class="cmsec"><span>COMPETENCY SUMMARY / สรุปผลการประเมินสมรรถนะ</span></div>
+   <table class="cmtab"><thead><tr><th colspan="2">COMPETENCY AREA<small>ทักษะด้านการดูแล</small></th><th>SCORE (%)<small>คะแนนที่ได้</small></th><th>LEVEL ACHIEVED<small>ระดับสมรรถนะ</small></th><th>MAX<small>SCORE</small></th></tr></thead>
+   <tbody>${R.rows.length?R.rows.map((x,i)=>`<tr><td>${i+1}.</td><td>${esc(x.t)}</td><td>${x.pct}</td><td>${starStr(x.pct)}</td><td>100</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:4cqw">ยังไม่มีผลประเมินภาคปฏิบัติในระบบ</td></tr>'}</tbody></table>
+   <div class="cmres"><div class="bx"><div class="h">OVERALL RESULT / ผลการประเมินรวม</div><div class="ts">TOTAL SCORE<b>${R.total==null?'-':R.total+'%'}</b>${p?`<span>(${fmt(n(p.score))} / ${fmt(n(p.full))} คะแนน ภาคปฏิบัติ)</span>`:''}</div></div>
+    <div class="bx"><div class="h">COMPETENCY LEVEL / ระดับสมรรถนะโดยรวม</div><div class="lvbox"><b>LEVEL ${ROMAN[lv]}</b><span>${L.en}</span><small>${L.long}</small></div></div>
+    <div class="rd">${cmRadar(R.rows)}</div></div>
+   <div class="cmrec"><div class="h">RECOMMENDATION / ข้อเสนอแนะ</div>${recs.length?recs.map(x=>`<div>• ${esc(x)}</div>`).join(''):'<div>• ผ่านเกณฑ์ทุกด้าน ควรรักษามาตรฐานและเข้ารับการประเมินประจำปี</div>'}</div>
+   <div class="cmsigns3">${cmSign('sa',{name:(p&&p.evaluator)||C.sa.name,title:C.sa.title},c.issued)}${cmSeal('COMPETENCY CERTIFIED')}${cmSign('s2',C.s2,c.issued)}</div>
+   <div class="cmfoot">รายงานผลนี้ใช้เพื่อการรับรองสมรรถนะภายในองค์กรเท่านั้น</div></div></div>`}
+const okImgSafe=u=>/^(data:image\/|https:\/\/)/.test(String(u||''))?u:'';
+const CMDOCS={completion:['ประกาศนียบัตร (Completion)',cmCompletion,'landscape'],competency:['ใบรับรองสมรรถนะ (Competency)',cmCompetency,'portrait'],transcript:['ใบรายงานผล (Transcript)',cmTranscript,'portrait']};
+function cmccView(c,k){k=CMDOCS[k]?k:'completion';const D=CMDOCS[k],d=$('#dlg');d.className='wide';
+  d.innerHTML=`<div class="mhead"><h2>${esc(c.no)} · ${esc(c.name)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
+  <div class="bar noprint" style="margin:0 0 12px"><div class="seg" role="group">${Object.entries(CMDOCS).map(([x,v])=>`<button type="button" data-act="cmDoc" data-id="${c.id}" data-k="${x}" aria-pressed="${x===k}">${v[0]}</button>`).join('')}</div></div>
+  ${D[1](c)}${['s1','s2','sa'].some(x=>!db.logos['sig_'+x])?'<p class="hint noprint" style="margin-top:10px">ลายเซ็นยังไม่ครบ · อัปโหลดได้ที่ สอบและประเมิน → ตั้งค่าการสอบ → แบบ CMCC by CMNH</p>':''}</div>
+  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn" data-act="certEdit" data-id="${c.id}">แก้ไขรายละเอียด</button><button type="button" class="btn primary" data-act="certPrint" data-o="${D[2]}">พิมพ์ / PDF (A4 ${D[2]==='portrait'?'แนวตั้ง':'แนวนอน'})</button></div>`;
+  if(!d.open)d.showModal();d.scrollTop=0}
+X.act.cmDoc=b=>{const c=db.certs.find(x=>x.id===b.dataset.id);if(c)cmccView(c,b.dataset.k)};
+function certView(id,k){const c=db.certs.find(x=>x.id===id);if(!c)return;if(c.company===CMCC_CO)return cmccView(c,k);
   const d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>เกียรติบัตร ${esc(c.no)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">${certHtml(c)}
   ${db.logos.sig?'':'<p class="hint noprint" style="margin-top:10px">ยังไม่มีลายเซ็นผู้รับรอง · อัปโหลดได้ที่ สอบและประเมิน → ตั้งค่าการสอบ → เกียรติบัตร</p>'}</div>
   <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn primary" data-act="certPrint">พิมพ์ / PDF (A4 แนวนอน)</button></div>`;
   if(!d.open)d.showModal()}
 X.act.certView=b=>certView(b.dataset.id);
-X.act.certPrint=()=>{const s=document.createElement('style');s.textContent='@page{size:A4 landscape;margin:10mm}';document.head.appendChild(s);document.body.classList.add('printing');window.print();setTimeout(()=>{document.body.classList.remove('printing');s.remove()},800)};
+X.act.certPrint=b=>{const s=document.createElement('style');s.textContent='@page{size:A4 '+((b&&b.dataset.o)||'landscape')+';margin:10mm}';document.head.appendChild(s);document.body.classList.add('printing');window.print();setTimeout(()=>{document.body.classList.remove('printing');s.remove()},800)};
 
 /* ---------- applicants ---------- */
 const appFiles=a=>{try{return JSON.parse(a.files||'[]')}catch(e){return []}};
