@@ -25,6 +25,7 @@ function doGet(e) {
   return respond(function () {
     if (e.parameter.action === 'status') return { ok: true, setup: !hasKey() };
     if (e.parameter.action === 'applyInfo') return applyInfo();
+    if (e.parameter.action === 'verify') return verifyCert(e.parameter.no, e.parameter.k);
     checkKey(e.parameter.key);
     const ss = SpreadsheetApp.getActive();
     const data = {};
@@ -432,6 +433,28 @@ function nextNo(prefix) {
 }
 
 /* ---------- public application form ---------- */
+/* Public certificate check for the QR code. Needs the number AND the random code printed in the QR,
+   so certificate numbers cannot be guessed. Returns only what is printed on the certificate. */
+function verifyCert(no, k) {
+  no = String(no || '').trim().slice(0, 40); k = String(k || '').trim().slice(0, 40);
+  if (!no || !k) return { ok: true, found: false };
+  const cache = CacheService.getScriptCache();
+  const hits = Number(cache.get('verify_hits') || 0);
+  if (hits >= 300) throw new Error('มีการตรวจสอบจำนวนมากในช่วงนี้ ลองใหม่ในอีกสักครู่');
+  cache.put('verify_hits', String(hits + 1), 600);
+  const ss = SpreadsheetApp.getActive();
+  const read = function (t) { const sh = ss.getSheetByName(t); return sh ? readSheet(sh) : []; };
+  const c = read('certs').filter(function (r) { return String(r.no) === no && String(r.vk || '') === k; })[0];
+  if (!c) return { ok: true, found: false };
+  const s = settingsMain(read);
+  const co = (s.companies || []).filter(function (x) { return x.code === c.company; })[0];
+  const day = function (v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : String(v || '').slice(0, 10); };
+  const today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+  const exp = day(c.expire);
+  return { ok: true, found: true, no: c.no, name: c.name, company: c.company, companyName: co ? co.name : '', topics: c.topics || '',
+    issued: day(c.issued), expire: exp, valid: !c.revoked && (!exp || exp >= today), revoked: !!c.revoked };
+}
+
 function applyInfo() {
   const ss = SpreadsheetApp.getActive();
   const read = function (t) { const sh = ss.getSheetByName(t); return sh ? readSheet(sh) : []; };
