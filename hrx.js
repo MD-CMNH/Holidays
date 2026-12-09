@@ -1,5 +1,5 @@
 /* ระบบงานบุคคล ส่วนเพิ่ม: ขาดงาน/มาสาย, ผิดระเบียบ/อุบัติการณ์, สรุปรายปี (KPI), กฎระเบียบ + การรับทราบ,
-   ใบสมัครออนไลน์ + ชุดเอกสาร, คลังข้อสอบ A/B, ประเมินภาคปฏิบัติ, ใบประกาศนียบัตร
+   ใบสมัครออนไลน์ + ชุดเอกสาร, คลังข้อสอบ A/B, ประเมินภาคปฏิบัติ, เกียรติบัตร
    ไฟล์นี้ใช้ตัวแปรและฟังก์ชันจาก index.html (db, st, commit, openForm ฯลฯ) และลงทะเบียนผ่านตัวแปร X */
 (function(){
 const ETYPE={staff:'พนักงาน',intern:'นักศึกษาฝึกงาน',external:'บุคคลภายนอก'};
@@ -33,7 +33,7 @@ const DEF_RULES={version:'1',updated:'',sections:[
   {title:'การสื่อสาร',body:'- พูดจาสุภาพกับผู้รับบริการ ญาติ และเพื่อนร่วมงาน\n- ข้อมูลผู้รับบริการเป็นความลับ ห้ามถ่ายรูปหรือเผยแพร่ในโซเชียลมีเดีย\n- เรื่องสำคัญให้สื่อสารผ่านช่องทางที่หน่วยงานกำหนด และบันทึกไว้ทุกครั้ง'},
   {title:'สิ่งที่ห้ามพูดและห้ามทำ',body:'- ห้ามใช้คำพูดหยาบคาย ดูถูก ตะคอก หรือข่มขู่ผู้รับบริการ\n- ห้ามทำร้ายร่างกายหรือจิตใจ และห้ามละทิ้งหน้าที่ระหว่างเวร\n- ห้ามรับเงินหรือสิ่งของจากผู้รับบริการหรือญาติโดยไม่แจ้งหน่วยงาน\n- ห้ามดื่มสุราหรือใช้สารเสพติดระหว่างปฏิบัติงาน'},
   {title:'การแต่งกาย',body:'- แต่งเครื่องแบบตามที่หน่วยงานกำหนด สะอาด เรียบร้อย\n- เล็บสั้น ไม่ทาสีเล็บ ผมยาวต้องรวบให้เรียบร้อย\n- สวมรองเท้าหุ้มส้นที่ไม่ลื่น ไม่ใส่เครื่องประดับที่อาจเป็นอันตรายต่อผู้รับบริการ'}]};
-const DEF_CERT={validYears:1,topics:'ภาคทฤษฎี และภาคปฏิบัติ 10 ฐาน',signers:[{name:'',title:'ผู้อำนวยการ'},{name:'',title:'หัวหน้าฝ่ายบุคคล'}]};
+const DEF_CERT={validYears:1,topics:'ภาคทฤษฎี และภาคปฏิบัติ 10 ฐาน',signers:[{name:'นางกรรณิการ์ วิฑูรย์',title:'ผู้รับรอง'}]};
 Object.assign(DEFAULT_SETTINGS,{exams:DEF_EXAMS,practical:DEF_PRACTICAL,rules:DEF_RULES,cert:DEF_CERT,
   incidentKinds:['ผิดระเบียบ','อุบัติการณ์ / ความเสี่ยง','ข้อร้องเรียน','ชมเชย / พฤติกรรมดี'],incidentLevels:['เล็กน้อย','ปานกลาง','รุนแรง'],
   positions:['ผู้ช่วยพยาบาล','พยาบาลวิชาชีพ','ผู้ดูแลผู้สูงอายุ','แม่บ้าน / ผู้ช่วยทั่วไป','ธุรการ']});
@@ -41,7 +41,8 @@ const NEW=['absences','incidents','acks','applicants','questions','attempts','pr
 NEW.forEach(t=>{TABLES.push(t);if(!db[t])db[t]=[]});
 HR_TABLES.push('absences','incidents','acks','attempts','practicals','certs');
 {const ms=mergeSettings;mergeSettings=function(x){const o=ms(x),P=o.practical;
-  if(P&&!P.ver&&Array.isArray(P.stations)&&P.stations.map(t=>t.name).join('|')===OLD_PRAC.join('|'))o.practical=Object.assign(JSON.parse(JSON.stringify(DEF_PRACTICAL)),{passScore:P.passScore||80});return o}}
+  if(P&&!P.ver&&Array.isArray(P.stations)&&P.stations.map(t=>t.name).join('|')===OLD_PRAC.join('|'))o.practical=Object.assign(JSON.parse(JSON.stringify(DEF_PRACTICAL)),{passScore:P.passScore||80});
+  const Cc=o.cert;if(Cc&&Array.isArray(Cc.signers)&&Cc.signers.map(g=>(g.name||'')+'/'+(g.title||'')).join('|')==='/ผู้อำนวยการ|/หัวหน้าฝ่ายบุคคล')o.cert=Object.assign({},Cc,{signers:JSON.parse(JSON.stringify(DEF_CERT.signers))});return o}}
 db.settings=mergeSettings(db.settings);db.logos=db.logos||{};
 REC.push(['absence','ขาด / สาย','absences'],['incident','ผิดระเบียบ / อุบัติการณ์','incidents']);
 Object.assign(TBL,{absence:'absences',incident:'incidents',question:'questions',practical:'practicals',cert:'certs',applicant:'applicants',attempt:'attempts'});
@@ -78,14 +79,29 @@ const css=document.createElement('style');css.textContent=`
 .pg img.doc{max-width:100%;max-height:820px;display:block;margin:8px auto;border:1px solid #999}
 .pg .phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
 .pg .pno{position:absolute;right:16px;bottom:10px;font-size:12px}
-.cert{background:#fff;color:#000;border:10px double #000;padding:34px 50px;text-align:center;aspect-ratio:297/210;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative}
-.cert h1{font-size:38px;margin:4px 0;color:#000}.cert .nm{font-family:Mitr,sans-serif;font-size:32px;font-weight:600;margin:6px 0;border-bottom:2px dotted #000;display:inline-block;padding:0 30px}
-.cert img.logo{max-height:90px;max-width:220px;margin:0 auto}
-.cert .signs{display:flex;justify-content:space-around;margin-top:26px;gap:20px}.cert .signs div{min-width:200px}
-.cert .foot{position:absolute;left:0;right:0;bottom:12px;font-size:11px}
+.cert{--ct:#0e4a55;--cg:#a8843a;position:relative;background:#fffdf7;color:#1d2b2f;aspect-ratio:277/190;container-type:inline-size;font-family:Sarabun,"IBM Plex Sans Thai",sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.cert svg.frame{position:absolute;inset:0;width:100%;height:100%}
+.cert .ci{position:absolute;inset:6.6cqw 12.5cqw 7.4cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert .clogo{height:6.6cqw;max-width:22cqw;object-fit:contain}
+.cert .cco{font-size:1.75cqw;font-weight:700;color:var(--ct);letter-spacing:.02em;margin-top:.5cqw}
+.cert .ctl{font-family:Mitr,sans-serif;font-weight:600;font-size:5.6cqw;line-height:1.15;color:var(--ct);margin-top:1cqw}
+.cert .cen{font-size:1.25cqw;letter-spacing:.55em;color:var(--cg);font-weight:700;margin:.2cqw 0 0 .55em}
+.cert .orn{width:30cqw;height:2cqw;margin:.8cqw 0 .6cqw}
+.cert .clead{font-size:1.75cqw}
+.cert .cnm{font-family:Charmonman,Mitr,serif;font-weight:700;font-size:5cqw;line-height:1.35;color:var(--ct);padding:0 4cqw;border-bottom:.15cqw solid var(--cg);min-width:46cqw;margin:1.4cqw 0 1cqw}
+.cert .ctx{font-size:1.75cqw;line-height:1.55}.cert .ctx b{color:var(--ct)}
+.cert .cdate{font-size:1.6cqw;margin-top:.6cqw}
+.cert .cbot{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:2cqw}
+.cert .seal{width:10.5cqw;height:10.5cqw;justify-self:start}
+.cert .csg{text-align:center;font-size:1.6cqw;min-width:28cqw}
+.cert .csg img{height:7.6cqw;max-width:28cqw;object-fit:contain;display:block;margin:0 auto -1.2cqw}
+.cert .csg .ln{border-top:.12cqw dotted #555;margin:0 2cqw .4cqw;height:0}.cert .csg .sp{height:6.4cqw}
+.cert .csg .sn{font-weight:700}.cert .csg .stt{color:var(--ct);font-weight:700}
+.cert .cmeta{justify-self:end;text-align:right;font-size:1.25cqw;line-height:1.6;color:#4a5a5e}.cert .cmeta b{color:var(--ct)}
+.cert .foot{position:absolute;left:0;right:0;bottom:4.7cqw;font-size:.9cqw;color:#6b7a7e;text-align:center}
 .qrow{border-bottom:2px solid var(--border);padding:8px 12px}.qrow:last-child{border-bottom:0}
 @media print{body.printing .pg{border:0;margin:0;min-height:0;break-after:page;padding:0}body.printing .pg:last-child{break-after:auto}
- body.printing .noprint{display:none!important}body.printing .cert{border:10px double #000;height:180mm;aspect-ratio:auto}}`;
+ body.printing .noprint{display:none!important}body.printing dialog .mbody{padding:0!important;overflow:visible}body.printing .cert{width:277mm;height:188mm;aspect-ratio:auto;box-shadow:none;margin:0;break-inside:avoid}}`;
 document.head.appendChild(css);
 
 /* ---------- logos are kept in their own settings rows (a sheet cell holds at most 50,000 characters) ---------- */
@@ -141,7 +157,7 @@ X.labels.absence=r=>`${ABS[r.kind]} ${ename(r.empId)} ${fd(r.date)}`;
 X.labels.incident=r=>`${r.kind} "${r.title}" ${ename(r.empId)} ${fd(r.date)}`;
 X.labels.question=r=>`ข้อสอบ ${exOf(r.bank)?.name||r.bank}: ${String(r.text).slice(0,40)}`;
 X.labels.practical=r=>`ผลประเมินภาคปฏิบัติ ${ename(r.empId)} ${fd(r.date)}`;
-X.labels.cert=r=>`ใบประกาศ ${r.no} ${r.name}`;
+X.labels.cert=r=>`เกียรติบัตร ${r.no} ${r.name}`;
 X.labels.applicant=r=>`ใบสมัคร ${r.code} ${r.name}`;
 X.labels.attempt=r=>`ผลสอบ ${exOf(r.exam)?.name||r.exam} ${ename(r.empId)}`;
 const nm=id=>emp(id)?.name||'',br=id=>{const e=emp(id);return e?[empCo(e),e.branch].filter(Boolean).join(' / '):''};
@@ -158,7 +174,7 @@ X.detail.push((e,sec,mine)=>{
   const ack=acked(e);
   return sec(`ขาดงาน / มาสาย ปี ${be(st.year)}`,'absence',ab,itemAbs,'ไม่มีขาดงานหรือมาสาย',`<p class="sub">ขาดงาน ${ab.filter(x=>x.kind==='absent').length} ครั้ง · มาสาย ${ab.filter(x=>x.kind==='late').length} ครั้ง (${fmt(ab.filter(x=>x.kind==='late').reduce((a,x)=>a+n(x.minutes),0))} นาที)</p>`)+
   sec(`ผิดระเบียบ / อุบัติการณ์ ปี ${be(st.year)}`,'incident',inc,itemInc,'ไม่มีบันทึก')+
-  `<div class="sec"><div class="sec-h"><h3>การสอบและประเมิน (${esc(ETYPE[etype(e)])})</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pracNew" data-emp="${ex}">+ ประเมินภาคปฏิบัติ</button><button type="button" class="btn small" data-act="certNew" data-emp="${ex}">+ ออกใบประกาศ</button></div></div>
+  `<div class="sec"><div class="sec-h"><h3>การสอบและประเมิน (${esc(ETYPE[etype(e)])})</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pracNew" data-emp="${ex}">+ ประเมินภาคปฏิบัติ</button><button type="button" class="btn small" data-act="certNew" data-emp="${ex}">+ ออกเกียรติบัตร</button></div></div>
   <table class="mini"><tbody>
   ${es.ok?`<tr><td>${esc(exOf(es.ok).name)}</td><td>${exCell(es.o)}</td></tr>`:''}
   <tr><td>${esc(exOf('theory')?.name||'ภาคทฤษฎี')}</td><td>${exCell(es.th)}</td></tr>
@@ -218,7 +234,7 @@ X.act.rulesPrint=()=>{const r=S().rules||DEF_RULES;const d=$('#dlg');d.className
   <div class="mfoot"><button type="button" class="btn primary" data-act="print">พิมพ์ / บันทึก PDF</button></div>`;if(!d.open)d.showModal()};
 
 /* ---------- exams: status, question bank, settings ---------- */
-const EXTABS=[['status','ผลสอบรายคน'],['bank','คลังข้อสอบ'],['practical','ภาคปฏิบัติ'],['certs','ใบประกาศ'],['config','ตั้งค่าการสอบ']];
+const EXTABS=[['status','ผลสอบรายคน'],['bank','คลังข้อสอบ'],['practical','ภาคปฏิบัติ'],['certs','เกียรติบัตร'],['config','ตั้งค่าการสอบ']];
 X.views.exams=function(){
   const seg=`<div class="bar"><div class="seg" role="group">${EXTABS.map(([k,l])=>`<button type="button" data-act="exTab" data-k="${k}" aria-pressed="${st.exTab===k}">${l}</button>`).join('')}</div></div>`;
   return seg+({status:vExStatus,bank:vBank,practical:vPrac,certs:vCerts,config:vExConfig}[st.exTab]||vExStatus)();
@@ -226,12 +242,12 @@ X.views.exams=function(){
 X.act.exTab=b=>{st.exTab=b.dataset.k;render()};
 function vExStatus(){
   const E=filteredEmps().filter(e=>e.status!=='resigned');
-  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% → เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 ฐาน (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ปฐมนิเทศ White Note / Sign ${esc(exOf('orient_intern')?.count||5)} ข้อ ต้องผ่าน ถ้าต้องการใบประกาศจึงสอบทฤษฎีและปฏิบัติต่อ · ภาคปฏิบัติสอบซ้ำปีละ 1 ครั้ง (ระบบขึ้นป้าย "ครบกำหนดสอบประจำปี" เมื่อผ่านครั้งล่าสุดเกิน 1 ปี) · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
+  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% → เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 ฐาน (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ปฐมนิเทศ White Note / Sign ${esc(exOf('orient_intern')?.count||5)} ข้อ ต้องผ่าน ถ้าต้องการเกียรติบัตรจึงสอบทฤษฎีและปฏิบัติต่อ · ภาคปฏิบัติสอบซ้ำปีละ 1 ครั้ง (ระบบขึ้นป้าย "ครบกำหนดสอบประจำปี" เมื่อผ่านครั้งล่าสุดเกิน 1 ปี) · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
   <div class="bar">${searchBar()}</div>
   <div class="panel scroll" style="padding:0"><table class="mini" style="border:0"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th>เริ่มงาน</th><th>ปฐมนิเทศ</th><th>ทฤษฎี</th><th>ปฏิบัติ</th><th>ผลรวม</th><th></th></tr></thead><tbody>
   ${E.map(e=>{const s=evalState(e),m3=e.startDate?addMonths(e.startDate,2):'';return `<tr><td><button type="button" class="btn small" data-act="detail" data-id="${e.id}" style="box-shadow:none">${esc(e.nick||e.name)}</button><div class="emeta">${esc(e.branch||'')}</div></td><td>${esc(ETYPE[etype(e)])}</td><td>${fd(e.startDate)}${etype(e)==='staff'&&m3&&!s.th.pass?`<div class="hint">เดือนที่ 3 เริ่ม ${fd(m3)}</div>`:''}</td>
   <td>${exCell(s.o)}</td><td>${exCell(s.th)}</td><td>${prCell(s.pr)}</td><td>${s.date?tag('ผ่าน','var(--c-vacation)')+`<div class="hint">${fd(s.date)}${s.month?' · เดือนที่ '+s.month:''}</div>`:'–'}</td>
-  <td style="white-space:nowrap"><button class="btn small" data-act="pracNew" data-emp="${e.id}">ประเมินปฏิบัติ</button> ${s.date?`<button class="btn small" data-act="certNew" data-emp="${e.id}">ออกใบประกาศ</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">ไม่มีพนักงาน</td></tr>'}</tbody></table></div>`;
+  <td style="white-space:nowrap"><button class="btn small" data-act="pracNew" data-emp="${e.id}">ประเมินปฏิบัติ</button> ${s.date?`<button class="btn small" data-act="certNew" data-emp="${e.id}">ออกเกียรติบัตร</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">ไม่มีพนักงาน</td></tr>'}</tbody></table></div>`;
 }
 function vBank(){
   const Ex=exams(),k=Ex.some(x=>x.key===st.bank)?st.bank:Ex[0].key,ex=exOf(k);
@@ -298,19 +314,28 @@ function vExConfig(){
   <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
   ${fld('ฐานและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบประเมิน</button></div></form>
-  <form class="panel" data-form="certcfg"><h2>ใบประกาศนียบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการอบรมและการประเมินภาคทฤษฎีและภาคปฏิบัติของหน่วยงาน" และมีหมายเหตุว่าไม่ใช่การรับรองจากหน่วยงานภายนอก</p>
-  <div class="grid2">${fld('อายุใบประกาศ (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
+  <form class="panel" data-form="certcfg"><h2>เกียรติบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการอบรมและการประเมินภาคทฤษฎีและภาคปฏิบัติของหน่วยงาน" และมีหมายเหตุว่าไม่ใช่การรับรองจากหน่วยงานภายนอก</p>
+  <div class="grid2">${fld('อายุเกียรติบัตร (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
   ${(C.signers||[]).concat([{},{}]).slice(0,3).map((g,i)=>fld('ผู้ลงนาม '+(i+1)+' ชื่อ',`<input class="inp" name="sn${i}" value="${esc(g.name)}">`)+fld('ตำแหน่ง',`<input class="inp" name="st${i}" value="${esc(g.title)}">`)).join('')}
-  ${cos().map(c=>`<div class="f full">โลโก้ ${esc(c.code)} · ${esc(c.name)}<div class="photo-pick">${db.logos[c.code]?`<img src="${esc(db.logos[c.code])}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีโลโก้</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกไฟล์โลโก้<input type="file" accept="image/*" data-act="logo" data-co="${esc(c.code)}" hidden></label>${db.logos[c.code]?`<button type="button" class="btn small" data-act="rmLogo" data-co="${esc(c.code)}">ลบ</button>`:''}</div></div>`).join('')}</div>
+  ${cos().map(c=>`<div class="f full">โลโก้ ${esc(c.code)} · ${esc(c.name)}<div class="photo-pick">${db.logos[c.code]?`<img src="${esc(db.logos[c.code])}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีโลโก้</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกไฟล์โลโก้<input type="file" accept="image/*" data-act="logo" data-co="${esc(c.code)}" hidden></label>${db.logos[c.code]?`<button type="button" class="btn small" data-act="rmLogo" data-co="${esc(c.code)}">ลบ</button>`:''}</div></div>`).join('')}
+  <div class="f full">ลายเซ็นผู้รับรอง (ผู้ลงนามคนที่ 1)<div class="photo-pick">${db.logos.sig?`<img src="${esc(db.logos.sig)}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีลายเซ็น</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกรูปลายเซ็น<input type="file" accept="image/*" data-act="sig" hidden></label>${db.logos.sig?`<button type="button" class="btn small" data-act="rmSig">ลบ</button>`:''}</div><span class="hint">ใช้รูปลายเซ็นบนพื้นขาว ระบบจะตัดพื้นหลังให้โปร่งใสเอง · เก็บไว้ในชีตเท่านั้น ไม่อยู่ในไฟล์เว็บ</span></div></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึก</button></div></form>`;
 }
 X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i)}));
   await saveSettings(s=>s.exams=E,'บันทึกเกณฑ์การสอบ')};
 X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
-X.submit.certcfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cert={validYears:n(o.validYears)||1,topics:o.topics,signers:[0,1,2].map(i=>({name:o['sn'+i]||'',title:o['st'+i]||''})).filter(g=>g.name||g.title)},'บันทึกการตั้งค่าใบประกาศ')};
+X.submit.certcfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cert={validYears:n(o.validYears)||1,topics:o.topics,signers:[0,1,2].map(i=>({name:o['sn'+i]||'',title:o['st'+i]||''})).filter(g=>g.name||g.title)},'บันทึกการตั้งค่าเกียรติบัตร')};
 X.change.logo=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadImg(f);const s=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
   let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.85);if(u.length>45000)return toast('ไฟล์โลโก้ใหญ่เกินไป');
   await commit([{action:'upsert',table:'settings',row:{id:'logo:'+t.dataset.co,data:u}},auditOp('ตั้งโลโก้ '+t.dataset.co)]);toast('บันทึกโลโก้แล้ว')}catch(e){toast(e.message)}t.value=''};
+X.change.sig=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadImg(f);const W=Math.min(1,1400/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.round(img.width*W);c.height=Math.round(img.height*W);let x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  const D=x.getImageData(0,0,c.width,c.height),p=D.data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let i=0;i<p.length;i+=4){const dk=255-Math.min(p[i],p[i+1],p[i+2]);const al=Math.max(0,Math.min(255,(dk-30)*255/140));p[i+3]=al;if(al>40){const k=i/4,px=k%c.width,py=(k-px)/c.width;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+  if(x1<0)return toast('ไม่พบลายเซ็นในรูป');x.putImageData(D,0,0);const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width-1,x1+m);y1=Math.min(c.height-1,y1+m);
+  let w=x1-x0+1,h=y1-y0+1,sc=Math.min(1,520/w),u;for(let k=0;k<8;k++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*sc));o.height=Math.max(1,Math.round(h*sc));o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);u=o.toDataURL('image/png');if(u.length<=45000)break;sc*=.82}
+  if(u.length>45000)return toast('รูปลายเซ็นใหญ่เกินไป');
+  await commit([{action:'upsert',table:'settings',row:{id:'logo:sig',data:u}},auditOp('ตั้งลายเซ็นผู้รับรอง')]);toast('บันทึกลายเซ็นแล้ว')}catch(e){toast(e.message)}t.value=''};
+X.act.rmSig=async()=>{if(confirm('ลบลายเซ็นผู้รับรอง?'))await commit([{action:'delete',table:'settings',id:'logo:sig'},auditOp('ลบลายเซ็นผู้รับรอง')])};
 X.act.rmLogo=async b=>{if(confirm('ลบโลโก้?'))await commit([{action:'delete',table:'settings',id:'logo:'+b.dataset.co},auditOp('ลบโลโก้ '+b.dataset.co)])};
 
 /* ---------- practical evaluation ---------- */
@@ -370,15 +395,15 @@ X.act.pracShare=async b=>{const p=db.practicals.find(x=>x.id===b.dataset.id);con
 /* ---------- certificates ---------- */
 function itemCert(c){const left=dayDiff(todayISO(),c.expire);return item(left<0?'var(--c-unpaid)':'var(--c-maternity)',`<div class="t">${esc(c.no)} · ${esc(c.name)} ${left<0?tag('หมดอายุ','var(--c-unpaid)'):tag('ใช้ได้ถึง '+fd(c.expire).replace(/<[^>]*>/g,''),'var(--c-vacation)')}</div><div class="d">${esc(c.company)} · ออกให้ ${fd(c.issued)} · ${esc(c.topics||'')}${c.empId?'':' · บุคคลภายนอก'}</div>`,`<button class="btn small" data-act="certView" data-id="${c.id}">ดู / พิมพ์</button>`)}
 function vCerts(){const C=db.certs.slice().filter(c=>!st.co||c.company===st.co).sort((a,b)=>String(b.issued).localeCompare(String(a.issued)));
-  return `<div class="panel"><h2>ใบประกาศนียบัตร</h2><p class="sub">ออกให้ผู้ที่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติ เลขที่รันอัตโนมัติ อายุ ${esc((S().cert||DEF_CERT).validYears)} ปี · บุคคลภายนอกที่สมัครสอบออกใบประกาศได้ (ค่าธรรมเนียมยังรอสรุป)</p>
-  <div class="bar" style="margin:0"><button class="btn primary" data-act="certNew">+ ออกใบประกาศ</button></div></div>
-  <div class="list">${C.map(itemCert).join('')||'<div class="empty">ยังไม่มีใบประกาศ</div>'}</div>`}
+  return `<div class="panel"><h2>เกียรติบัตร</h2><p class="sub">ออกให้ผู้ที่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติ เลขที่รันอัตโนมัติ อายุ ${esc((S().cert||DEF_CERT).validYears)} ปี · บุคคลภายนอกที่สมัครสอบออกเกียรติบัตรได้ (ค่าธรรมเนียมยังรอสรุป)</p>
+  <div class="bar" style="margin:0"><button class="btn primary" data-act="certNew">+ ออกเกียรติบัตร</button></div></div>
+  <div class="list">${C.map(itemCert).join('')||'<div class="empty">ยังไม่มีเกียรติบัตร</div>'}</div>`}
 X.act.certNew=b=>{const e=b.dataset.emp?emp(b.dataset.emp):null,C=S().cert||DEF_CERT;
-  if(e){const s=evalState(e);if(!s.date&&!confirm(`${e.name} ยังไม่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติในระบบ ต้องการออกใบประกาศต่อหรือไม่`))return}
+  if(e){const s=evalState(e);if(!s.date&&!confirm(`${e.name} ยังไม่ผ่านทั้งภาคทฤษฎีและภาคปฏิบัติในระบบ ต้องการออกเกียรติบัตรต่อหรือไม่`))return}
   const d=$('#dlg');d.className='';ret=null;const co=e?empCo(e):(st.co||cos()[0]?.code);
-  d.innerHTML=`<form data-form="cert"><div class="mhead"><h2>ออกใบประกาศนียบัตร</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
+  d.innerHTML=`<form data-form="cert"><div class="mhead"><h2>ออกเกียรติบัตร</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
   ${fld('พนักงาน (เว้นว่างถ้าเป็นบุคคลภายนอก)',`<select class="inp" name="empId" data-act="certEmp">${empOpts(e?e.id:'')}</select>`,'full')}
-  ${fld('ชื่อที่พิมพ์บนใบประกาศ *',`<input class="inp" name="name" required value="${esc(e?e.name:'')}" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล">`,'full')}
+  ${fld('ชื่อที่พิมพ์บนเกียรติบัตร *',`<input class="inp" name="name" required value="${esc(e?e.name:'')}" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล">`,'full')}
   ${fld('ในนามหน่วยงาน',`<select class="inp" name="company">${kvOpts(Object.fromEntries(cos().map(c=>[c.code,c.code+' · '+c.name])),co)}</select>`,'full')}
   ${fld('หัวข้อที่ผ่าน',`<input class="inp" name="topics" value="${esc(C.topics)}">`,'full')}
   ${fld('วันที่ออก',`<input class="inp" type="date" name="issued" value="${todayISO()}">`)}${fld('อายุ (ปี)',`<input class="inp" type="number" min="1" name="years" value="${esc(C.validYears)}">`)}</div></div>
@@ -389,16 +414,31 @@ async function runNo(prefix){if(conn.apiUrl){const j=await apiPost({key:conn.api
 X.submit.cert=async f=>{const o=readForm(f);const be2=be(String(o.issued||todayISO()).slice(0,4));let no;
   try{no=await runNo(`CERT-${o.company}-${be2}`)}catch(e){return toast('ออกเลขที่ไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ต้องอัปเดต Apps Script)':''))}
   const row={id:uid(),no,empId:o.empId||'',name:o.name,company:o.company,topics:o.topics,issued:o.issued||todayISO(),expire:addMonths(o.issued||todayISO(),12*(n(o.years)||1)),by:conn.user||'',createdAt:new Date().toISOString()};
-  if(await commit([{action:'upsert',table:'certs',row},auditOp(`ออกใบประกาศ ${no} ให้ ${o.name}`)]))certView(row.id)};
-function certView(id){const c=db.certs.find(x=>x.id===id);if(!c)return;const C=S().cert||DEF_CERT,logo=db.logos[c.company];
+  if(await commit([{action:'upsert',table:'certs',row},auditOp(`ออกเกียรติบัตร ${no} ให้ ${o.name}`)]))certView(row.id)};
+const CERT_FRAME=`<svg class="frame" viewBox="0 0 277 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a24d"/><stop offset=".5" stop-color="#e6cf8a"/><stop offset="1" stop-color="#a8843a"/></linearGradient>
+<g id="ccn" fill="none" stroke="url(#cgd)" stroke-width=".7"><path d="M7 30 V7 H30"/><path d="M11 24 V11 H24"/><path d="M11 11 q9 2 13 9 q-7-4-13-9z" fill="url(#cgd)" stroke="none"/><circle cx="7" cy="7" r="2.2" fill="url(#cgd)" stroke="none"/><path d="M15 7 q4 4 0 8 q-4-4 0-8z M7 15 q4 4 8 0 q-4-4-8 0z" fill="#0e4a55" stroke="none" opacity=".85"/></g></defs>
+<rect x="2.5" y="2.5" width="272" height="185" fill="none" stroke="#0e4a55" stroke-width="2.6"/><rect x="5.6" y="5.6" width="265.8" height="178.8" fill="none" stroke="url(#cgd)" stroke-width=".9"/><rect x="7.4" y="7.4" width="262.2" height="175.2" fill="none" stroke="url(#cgd)" stroke-width=".35"/>
+<use href="#ccn"/><use href="#ccn" transform="translate(277 0) scale(-1 1)"/><use href="#ccn" transform="translate(0 190) scale(1 -1)"/><use href="#ccn" transform="translate(277 190) scale(-1 -1)"/>
+<path d="M118 7.4 q20.5 7 41 0" fill="none" stroke="url(#cgd)" stroke-width=".6"/><circle cx="138.5" cy="9.4" r="1.3" fill="#0e4a55"/><path d="M118 182.6 q20.5 -7 41 0" fill="none" stroke="url(#cgd)" stroke-width=".6"/><circle cx="138.5" cy="180.6" r="1.3" fill="#0e4a55"/></svg>`;
+const CERT_ORN=`<svg class="orn" viewBox="0 0 300 20" aria-hidden="true"><path d="M0 10 H120 M180 10 H300" stroke="#a8843a" stroke-width="1.2"/><path d="M150 2 L158 10 L150 18 L142 10z" fill="#0e4a55"/><path d="M128 10 L135 6 L135 14z M172 10 L165 6 L165 14z" fill="#a8843a"/><circle cx="124" cy="10" r="2" fill="#a8843a"/><circle cx="176" cy="10" r="2" fill="#a8843a"/></svg>`;
+function certSeal(y){return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><path d="M38 78 L26 116 L42 108 L50 122 L58 86z M82 78 L94 116 L78 108 L70 122 L62 86z" fill="#0e4a55"/>
+<g>${Array.from({length:24},(_,i)=>`<path d="M60 4 L64.5 14 L55.5 14z" fill="#c9a24d" transform="rotate(${i*15} 60 54)"/>`).join('')}</g><circle cx="60" cy="54" r="42" fill="url(#cgd)" stroke="#a8843a"/><circle cx="60" cy="54" r="35" fill="none" stroke="#fffdf7" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="60" cy="54" r="30" fill="#0e4a55"/>
+<text x="60" y="49" text-anchor="middle" font-family="Mitr,sans-serif" font-size="11" fill="#f3e3b0">ผ่าน</text><text x="60" y="62" text-anchor="middle" font-family="Mitr,sans-serif" font-size="9" fill="#f3e3b0">การประเมิน</text><text x="60" y="74" text-anchor="middle" font-family="Sarabun,sans-serif" font-weight="700" font-size="8" fill="#e6cf8a">${esc(y)}</text></svg>`}
+function certHtml(c){const C=S().cert||DEF_CERT,logo=db.logos[c.company],sig=db.logos.sig,G=(C.signers&&C.signers.length?C.signers:DEF_CERT.signers);
+  return `<div class="cert">${CERT_FRAME}<div class="ci">
+  ${logo?`<img class="clogo" src="${esc(logo)}" alt="">`:''}<div class="cco">${esc(coFull(c.company))}</div>
+  <div class="ctl">เกียรติบัตร</div><div class="cen">CERTIFICATE OF ACHIEVEMENT</div>${CERT_ORN}
+  <div class="clead">ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า</div><div class="cnm">${esc(c.name)}</div>
+  <div class="ctx">ได้ผ่านการอบรมและการประเมิน${c.topics?` <b>${esc(c.topics)}</b>`:'ภาคทฤษฎีและภาคปฏิบัติ'}<br>ตามเกณฑ์มาตรฐานการดูแลผู้ป่วยของหน่วยงาน</div>
+  <div class="cdate">ให้ไว้ ณ วันที่ ${thLong(c.issued)}</div>
+  <div class="cbot">${certSeal('พ.ศ. '+be(String(c.issued||todayISO()).slice(0,4)))}
+   <div style="display:flex;gap:4cqw;justify-content:center">${G.map((g,i)=>`<div class="csg">${i===0&&sig?`<img src="${esc(sig)}" alt="">`:'<div class="sp"></div>'}<div class="ln"></div><div class="sn">${esc(g.name?'('+g.name+')':'(                              )')}</div><div class="stt">${esc(g.title||'')}</div></div>`).join('')}</div>
+   <div class="cmeta">เลขที่ <b>${esc(c.no)}</b><br>ใช้ได้ถึงวันที่<br><b>${thLong(c.expire)}</b></div></div>
+  </div><div class="foot">เกียรติบัตรนี้ออกโดยหน่วยงานเพื่อรับรองผลการอบรมและการประเมินภายในเท่านั้น ไม่ใช่การรับรองจากสถาบันหรือหน่วยงานภายนอก</div></div>`}
+function certView(id){const c=db.certs.find(x=>x.id===id);if(!c)return;
   const d=$('#dlg');d.className='wide';
-  d.innerHTML=`<div class="mhead"><h2>ใบประกาศ ${esc(c.no)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="cert">
-  ${logo?`<img class="logo" src="${esc(logo)}" alt="">`:''}<div style="font-size:20px;font-weight:700">${esc(coFull(c.company))}</div>
-  <h1>ใบประกาศนียบัตร</h1><div>ขอมอบใบประกาศนียบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div><div><span class="nm">${esc(c.name)}</span></div>
-  <div style="font-size:18px">ได้ผ่านการอบรมและการประเมินภาคทฤษฎีและภาคปฏิบัติของหน่วยงาน</div>${c.topics?`<div>หัวข้อ: ${esc(c.topics)}</div>`:''}
-  <div>ให้ไว้ ณ วันที่ ${thLong(c.issued)} · ใช้ได้ถึงวันที่ ${thLong(c.expire)}</div>
-  <div class="signs">${(C.signers||[]).map(g=>`<div>........................................<br>${esc(g.name?'('+g.name+')':'(                              )')}<br>${esc(g.title||'')}</div>`).join('')}</div>
-  <div class="foot">เลขที่ ${esc(c.no)} · ใบประกาศนี้ออกโดยหน่วยงานเพื่อรับรองผลการอบรมและการประเมินภายในเท่านั้น ไม่ใช่การรับรองจากสถาบันหรือหน่วยงานภายนอก</div></div></div>
+  d.innerHTML=`<div class="mhead"><h2>เกียรติบัตร ${esc(c.no)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">${certHtml(c)}
+  ${db.logos.sig?'':'<p class="hint noprint" style="margin-top:10px">ยังไม่มีลายเซ็นผู้รับรอง · อัปโหลดได้ที่ สอบและประเมิน → ตั้งค่าการสอบ → เกียรติบัตร</p>'}</div>
   <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn primary" data-act="certPrint">พิมพ์ / PDF (A4 แนวนอน)</button></div>`;
   if(!d.open)d.showModal()}
 X.act.certView=b=>certView(b.dataset.id);

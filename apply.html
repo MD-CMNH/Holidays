@@ -50,7 +50,7 @@ function render(){
   <div class="prog" id="prog"></div>
   <div class="panel stack step" data-step="type"><h2 class="sec-t" data-t="สมัครในฐานะ">สมัครในฐานะ</h2>
     <div class="seg">${Object.entries(TYPES).map(([k,l])=>`<button type="button" data-act="type" data-k="${k}" aria-pressed="${TYPE===k}">${esc(l.split(' (')[0])}</button>`).join('')}</div>
-    ${TYPE==='external'?'<div class="note">บุคคลภายนอกสมัครสอบภาคทฤษฎีและภาคปฏิบัติเพื่อรับใบประกาศของหน่วยงานได้ (ค่าธรรมเนียมแจ้งภายหลัง)</div>':''}
+    ${TYPE==='external'?'<div class="note">บุคคลภายนอกสมัครสอบภาคทฤษฎีและภาคปฏิบัติเพื่อรับเกียรติบัตรของหน่วยงานได้ (ค่าธรรมเนียมแจ้งภายหลัง)</div>':''}
     ${fld('หน่วยงาน',`<select class="inp" name="company">${INFO.companies.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select>`,1)}
     ${TYPE==='staff'?fld('ตำแหน่งที่สมัคร',INFO.positions.length?`<select class="inp" name="position"><option value="">เลือกตำแหน่ง</option>${INFO.positions.map(p=>`<option>${esc(p)}</option>`).join('')}<option>อื่นๆ</option></select>`:inp('position'),1)+fld('วันที่พร้อมเริ่มงาน',inp('startWish','type="date"')):''}
     ${TYPE==='intern'?fld('สถานศึกษา / คณะ',inp('school'),1)+`<div class="two">${fld('ฝึกงานตั้งแต่',inp('internFrom','type="date"'))}${fld('ถึง',inp('internTo','type="date"'))}</div>`:''}</div>

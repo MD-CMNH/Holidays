@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Charmonman:wght@700&family=Mitr:wght@500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#DCE8FF;--dot:#B9CDF5;--surface:#FFFFFF;--sunk:#FFF4C2;--ink:#000000;--muted:#3D3D3D;--line:#000000;--border:#000000;--shadow:#000000;
@@ -231,7 +231,7 @@ const DEFAULT_SETTINGS={
   warnLevels:['ตักเตือนด้วยวาจา','หนังสือเตือนครั้งที่ 1','หนังสือเตือนครั้งที่ 2','หนังสือเตือนครั้งสุดท้าย'],
   probationMonths:3,
   healthEveryMonths:12,
-  docTypes:['สำเนาบัตรประชาชน','สำเนาทะเบียนบ้าน','วุฒิการศึกษา','ใบประกาศนียบัตร / ใบรับรอง','ใบประกอบวิชาชีพ','สัญญาจ้าง','ใบรับรองแพทย์','สำเนาบัญชีธนาคาร','อื่นๆ'],
+  docTypes:['สำเนาบัตรประชาชน','สำเนาทะเบียนบ้าน','วุฒิการศึกษา','เกียรติบัตร / ใบรับรอง','ใบประกอบวิชาชีพ','สัญญาจ้าง','ใบรับรองแพทย์','สำเนาบัญชีธนาคาร','อื่นๆ'],
   healthTypes:['ตรวจสุขภาพก่อนเข้างาน','ตรวจสุขภาพประจำปี','เอกซเรย์ปอด','ฉีดวัคซีน','ตรวจเพิ่มเติม / ติดตามผล'],
   trainingKinds:['อบรมภายใน','อบรมภายนอก','อบรมออนไลน์','ปฐมนิเทศพนักงานใหม่'],
   attGps:false
@@ -578,7 +578,7 @@ function itemEval(x){const c=x.result==='pass'?'var(--c-vacation)':x.result==='f
 function itemTraining(x){return item('var(--c-maternity)',`
   <div class="t">${esc(ename(x.empId))} · ${esc(x.course)}</div>
   <div class="d">${tag(x.kind||'อบรม','var(--c-maternity)')}${fd(x.date)}${x.endDate&&x.endDate!==x.date?' – '+fd(x.endDate):''}${n(x.hours)?' · '+fmt(n(x.hours))+' ชม.':''}${x.provider?' · '+esc(x.provider):''}</div>
-  <div class="d">${x.result?'ผล: '+esc(x.result):''}${n(x.cost)?' · ค่าใช้จ่าย '+n(x.cost).toLocaleString('th-TH')+' บาท':''}${x.note?' · '+esc(x.note):''}</div>`,fileLink(x.fileUrl,'ใบประกาศ')+editBtn('training',x.id))}
+  <div class="d">${x.result?'ผล: '+esc(x.result):''}${n(x.cost)?' · ค่าใช้จ่าย '+n(x.cost).toLocaleString('th-TH')+' บาท':''}${x.note?' · '+esc(x.note):''}</div>`,fileLink(x.fileUrl,'เกียรติบัตร')+editBtn('training',x.id))}
 function itemDoc(x){const left=x.expire?dayDiff(todayISO(),x.expire):null;const c=left===null?'var(--c-other)':left<0?'var(--c-warn)':left<=60?'var(--c-personal)':'var(--c-vacation)';return item(c,`
   <div class="t">${esc(ename(x.empId))}</div>
   <div class="d">${tag(x.kind||'เอกสาร',c)}${esc(x.title||'')}</div>
@@ -858,7 +858,7 @@ function openForm(k,id,pre){
     fld('วันที่เริ่ม *',`<input class="inp" type="date" name="date" required value="${esc(r.date||t)}">`)+fld('วันที่สิ้นสุด',dateIn('endDate',r))+
     fld('จำนวนชั่วโมง',`<input class="inp" type="number" step="0.5" name="hours" value="${esc(r.hours)}">`)+fld('ค่าใช้จ่าย (บาท/คน)',`<input class="inp" type="number" name="cost" value="${esc(r.cost)}">`)+
     fld('ผลการอบรม',`<select class="inp" name="result"><option value="">ไม่ระบุ</option>${opts(['เข้าร่วมครบ','ผ่าน','ไม่ผ่าน'],r.result)}</select>`)+fld('หมายเหตุ',inp('note',r))+
-    fileFld(r,'ใบประกาศนียบัตร');}
+    fileFld(r,'เกียรติบัตร');}
   if(k==='att'){title=id?'แก้ไขเวลาเข้า-ออกงาน':'ลงเวลาแทน / ย้อนหลัง';
     const at=r.at?new Date(r.at):new Date();
     body=empSel(r)+fld('ประเภท',`<select class="inp" name="kind"><option value="in">เข้างาน</option><option value="out" ${r.kind==='out'?'selected':''}>ออกงาน</option></select>`)+

@@ -176,7 +176,7 @@ function vMenu(){const e=S.sel,lp=lastPunch();
     <button type="button" class="btn blue big" data-act="go" data-v="shift">🔁 มาแทนเวร / แลกเวร</button>
     <button type="button" class="btn big" data-act="go" data-v="history">📋 ประวัติของฉัน</button>
     <button type="button" class="btn big" data-act="go" data-v="exams">📝 แบบทดสอบ</button>
-    <button type="button" class="btn big" data-act="go" data-v="results">🏅 ผลประเมิน / ใบประกาศ</button>
+    <button type="button" class="btn big" data-act="go" data-v="results">🏅 ผลประเมิน / เกียรติบัตร</button>
     ${rules()?'<button type="button" class="btn big" data-act="go" data-v="rules">📘 กฎระเบียบ</button>':''}
   </div>
   <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-size:14px"><input type="checkbox" data-act="remember" ${S.meId===e.id?'checked':''}> นี่เป็นโทรศัพท์ของฉัน (จำชื่อไว้)</label>`}
@@ -234,7 +234,7 @@ function vExams(){const e=S.sel,t=(S.mine&&S.mine.etype)||'staff',A=S.mine.attem
   const ready=x=>(x.after||[]).filter(k=>{const o=exams().find(y=>y.key===k);return o&&(o.audience||[]).includes(t)}).every(passed);
   return `${head(e)}<h2 style="margin-bottom:10px">แบบทดสอบ</h2>
   <div class="stack">${E.map(x=>{const mine=A.filter(a=>a.exam===x.key),ok=passed(x.key),best=mine.reduce((m,a)=>Math.max(m,n(a.pct)),0),rd=ready(x);
-    return `<div class="panel" style="margin:0"><h3>${esc(x.name)}</h3><p class="sub">${esc(x.count)} ข้อ · ต้องได้ ${esc(x.passPct)}% ขึ้นไป${x.key==='theory'&&t==='staff'?' · สอบในเดือนที่ 3 ของการทำงาน':''}${x.key==='theory'&&t==='intern'?' · ไม่บังคับ สอบถ้าต้องการใบประกาศ':''}</p>
+    return `<div class="panel" style="margin:0"><h3>${esc(x.name)}</h3><p class="sub">${esc(x.count)} ข้อ · ต้องได้ ${esc(x.passPct)}% ขึ้นไป${x.key==='theory'&&t==='staff'?' · สอบในเดือนที่ 3 ของการทำงาน':''}${x.key==='theory'&&t==='intern'?' · ไม่บังคับ สอบถ้าต้องการเกียรติบัตร':''}</p>
     <p style="margin:6px 0">${ok?'<span class="tag" style="--tc:var(--green)">ผ่านแล้ว</span>':mine.length?`<span class="tag" style="--tc:var(--red)">ยังไม่ผ่าน</span> สอบ ${mine.length} ครั้ง · สูงสุด ${best}%`:'<span class="tag" style="--tc:var(--grey)">ยังไม่สอบ</span>'}</p>
     ${ok?'':rd?`<button type="button" class="btn primary big" data-act="examStart" data-k="${esc(x.key)}" ${S.busy?'disabled':''}>${mine.length?'สอบซ่อม':'เริ่มทำแบบทดสอบ'}</button>`:'<p class="sub">ต้องสอบผ่านแบบทดสอบปฐมนิเทศก่อน</p>'}</div>`}).join('')||'<div class="panel center">ยังไม่มีแบบทดสอบสำหรับคุณ</div>'}</div>
   <p class="sub center" style="margin-top:14px">ข้อสอบสุ่มลำดับข้อและตัวเลือกทุกครั้ง สอบซ่อมได้ถ้ายังไม่ผ่าน</p>`}
@@ -252,8 +252,8 @@ function vResults(){const e=S.sel,m=S.mine||{},P=(m.practicals||[]).slice().sort
     return `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${fd(p.date)}</b><div class="sub">ผู้ประเมิน ${esc(p.evaluator||'-')}</div></div><div style="text-align:right"><b style="font-size:26px;font-family:Mitr">${n(p.score)}</b>/${n(p.full)}<br><span class="tag" style="--tc:${p.passed==='1'?'var(--green)':'var(--red)'}">${p.passed==='1'?'ผ่าน':'ไม่ผ่าน'}</span></div></div>
     ${bad.length?`<div class="note" style="margin-top:10px;background:#FFD6DD;color:#000"><b>ทักษะที่ต้องฝึกเพิ่ม</b><ul style="margin:4px 0 0;padding-left:20px">${bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="sub">ผ่านทุกหัวข้อ</p>'}
     <details style="margin-top:8px"><summary>ดูรายละเอียดทุกฐาน</summary>${T.map((s,i)=>`<div style="margin-top:8px;border:2px solid var(--border);border-radius:8px;overflow:hidden"><div class="it" style="font-weight:700"><span>สถานีที่ ${i+1} ${esc(s.s)}</span><span>${n(s.score)}/${n(s.points)}</span></div>${s.items.map(x=>`<div class="it ${x.ok==='0'?'bad':''}"><span>${esc(x.t)}</span><b>${x.ok==='1'?'ผ่าน':'ไม่ผ่าน'}</b></div>`).join('')}</div>`).join('')}</details>${p.note?`<p class="sub">ความเห็น: ${esc(p.note)}</p>`:''}</div>`}).join('')||'<div class="list" style="margin-bottom:18px"><div class="empty">ยังไม่มีผลที่ HR ส่งให้</div></div>'}
-  <h2 style="margin:18px 0 10px">ใบประกาศนียบัตร</h2>
-  <div class="list">${C.map(c=>`<div class="row"><span><b>${esc(c.no)}</b><small>${esc(c.topics||'')} · ออกให้ ${fd(c.issued)}</small></span><span class="tag" style="--tc:${String(c.expire)>=today()?'var(--green)':'var(--grey)'}">${String(c.expire)>=today()?'ใช้ได้ถึง '+fd(c.expire):'หมดอายุ'}</span></div>`).join('')||'<div class="empty">ยังไม่มีใบประกาศ ขอฉบับพิมพ์ได้ที่ HR</div>'}</div>`}
+  <h2 style="margin:18px 0 10px">เกียรติบัตร</h2>
+  <div class="list">${C.map(c=>`<div class="row"><span><b>${esc(c.no)}</b><small>${esc(c.topics||'')} · ออกให้ ${fd(c.issued)}</small></span><span class="tag" style="--tc:${String(c.expire)>=today()?'var(--green)':'var(--grey)'}">${String(c.expire)>=today()?'ใช้ได้ถึง '+fd(c.expire):'หมดอายุ'}</span></div>`).join('')||'<div class="empty">ยังไม่มีเกียรติบัตร ขอฉบับพิมพ์ได้ที่ HR</div>'}</div>`}
 function vDone(){return `<div class="panel center stack" style="padding:30px 16px"><div class="ok">✅</div><h2>${esc(S.doneTitle||'บันทึกแล้ว')}</h2><p class="sub" style="font-size:17px">${S.doneSub||''}</p>
   ${S.doneBack?`<button type="button" class="btn big" data-act="go" data-v="${S.doneBack}">กลับไปหน้า${S.doneBack==='exams'?'แบบทดสอบ':'เมนู'}</button>`:''}<button type="button" class="btn primary big" data-act="home">เสร็จสิ้น</button></div>`}
 
