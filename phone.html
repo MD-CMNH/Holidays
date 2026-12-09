@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFD23F">
+<title>CMNH & Tranquila · ระบบบุคลากร</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#DCE8FF;background-image:radial-gradient(#B9CDF5 1.5px,transparent 1.5px);background-size:22px 22px;font-family:"IBM Plex Sans Thai",Tahoma,sans-serif;color:#000;display:flex;align-items:center;justify-content:center;gap:56px;overflow:hidden}
+.side{max-width:300px}
+.side h1{font-family:Mitr,sans-serif;font-size:30px;line-height:1.2;margin:10px 0 8px}
+.org{display:inline-block;font-size:13px;font-weight:700;background:#3BD1E6;border:2.5px solid #000;border-radius:20px;padding:1px 10px;box-shadow:2px 2px 0 #000}
+.side p{margin:0 0 16px;color:#3D3D3D}
+.btn{display:flex;align-items:center;gap:10px;width:100%;border:2.5px solid #000;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;font:inherit;font-weight:700;cursor:pointer;box-shadow:4px 4px 0 #000;text-align:left;color:#000;text-decoration:none}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.btn[aria-current="true"]{background:#FFD23F}
+.btn.ghost{box-shadow:2px 2px 0 #000;font-weight:600;font-size:14px}
+.stage{width:418px;height:872px;flex:none;transform-origin:center center}
+.phone{position:relative;width:418px;height:872px;border-radius:64px;background:#16161A;padding:14px;box-shadow:0 0 0 2px #3a3a42 inset,0 0 0 3px #000,14px 18px 0 rgba(0,0,0,.85)}
+.phone::before,.phone::after{content:"";position:absolute;background:#16161A;border-radius:3px;border:2px solid #000}
+.phone::before{left:-7px;top:180px;width:8px;height:62px;box-shadow:0 84px 0 -0px #16161A}
+.phone::after{right:-7px;top:230px;width:8px;height:96px}
+.vol2{position:absolute;left:-7px;top:262px;width:8px;height:62px;background:#16161A;border:2px solid #000;border-radius:3px}
+.screen{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:#DCE8FF;display:flex;flex-direction:column}
+.status{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;background:#DCE8FF}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000}
+.icons{display:flex;gap:6px;align-items:center}
+.bat{width:25px;height:12px;border:2px solid #000;border-radius:4px;position:relative;padding:1px}
+.bat i{display:block;height:100%;width:80%;background:#000;border-radius:1px}
+.bat::after{content:"";position:absolute;right:-5px;top:2px;width:2px;height:5px;background:#000;border-radius:1px}
+iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
+.homebar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;opacity:.85;pointer-events:none}
+@media (max-width:900px){.side{display:none}}
+</style>
+</head>
+<body>
+<div class="side">
+  <span class="org">CMNH · Tranquila</span>
+  <h1>ระบบบุคลากร<br>CMNH & Tranquila</h1>
+  <p>แอปเดียวสำหรับพนักงาน นักศึกษาฝึกงาน HR และผู้สมัคร ใช้งานในโทรศัพท์ได้เลย</p>
+  <button class="btn" data-go="home.html">🏠 หน้าแรก</button>
+  <button class="btn" data-go="staff.html">🧑‍⚕️ แอปพนักงาน</button>
+  <button class="btn" data-go="apply.html">📝 ใบสมัคร</button>
+  <a class="btn" href="index.html" data-top>🗂️ แอป HR (เปิดเต็มจอ)</a>
+  <button class="btn ghost" id="full">⤢ ดูแบบเต็มหน้าจอ</button>
+</div>
+<div class="stage" id="stage"><div class="phone"><span class="vol2"></span><div class="screen">
+  <div class="status"><span id="time">9:41</span><span class="island"></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.8a6.6 6.6 0 0 1 9.4 0l-1.5 1.5a4.5 4.5 0 0 0-6.4 0zM1 4.5a9.9 9.9 0 0 1 14 0l-1.5 1.5a7.8 7.8 0 0 0-11 0z"/></svg><span class="bat"><i></i></span></span></div>
+  <iframe id="app" title="แอป" allow="geolocation; clipboard-write"></iframe>
+  <span class="homebar"></span>
+</div></div></div>
+<script>
+const app=document.getElementById('app');
+const ok=p=>/^(home|staff|apply)\.html([?#].*)?$/.test(p);
+let start=decodeURIComponent(location.hash.slice(1))||'home.html';if(!ok(start))start='home.html';
+app.src=start;
+function cur(){try{return app.contentWindow.location.pathname.split('/').pop()+app.contentWindow.location.search+app.contentWindow.location.hash}catch(e){return start}}
+function mark(){const c=cur().split(/[?#]/)[0];document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===c))}
+app.addEventListener('load',()=>{const c=cur();
+  if(/^index\.html/.test(c)){location.href=c;return} // HR app is made for wide screens
+  history.replaceState(null,'','#'+encodeURIComponent(c));mark();
+  try{app.contentDocument.querySelectorAll('a[href="index.html"]').forEach(a=>a.target='_top')}catch(e){}});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{app.src=b.dataset.go});
+document.getElementById('full').onclick=()=>{sessionStorage.setItem('nophone','1');location.href=cur()};
+function fit(){const s=Math.min(1,(innerHeight-36)/872,(innerWidth-24)/418);document.getElementById('stage').style.transform=`scale(${s})`;document.getElementById('stage').style.margin=`${-(872*(1-s))/2}px ${-(418*(1-s))/2}px`}
+addEventListener('resize',fit);fit();
+function tick(){const d=new Date();document.getElementById('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+tick();setInterval(tick,15000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
