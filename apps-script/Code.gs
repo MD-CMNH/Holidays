@@ -26,7 +26,7 @@ function doGet(e) {
     if (e.parameter.action === 'status') return { ok: true, setup: !hasKey() };
     if (e.parameter.action === 'applyInfo') return applyInfo();
     if (e.parameter.action === 'verify') return verifyCert(e.parameter.no, e.parameter.k);
-    checkKey(e.parameter.key);
+    const role = checkKey(e.parameter.key);
     const ss = SpreadsheetApp.getActive();
     const data = {};
     TABLES.forEach(function (t) {
@@ -34,7 +34,7 @@ function doGet(e) {
       data[t] = sh ? readSheet(sh) : [];
     });
     (data.employees || []).forEach(function (r) { if (r.pinHash) r.pinSet = '1'; delete r.pinHash; });
-    return { ok: true, data: data };
+    return { ok: true, data: data, role: role };
   });
 }
 
@@ -44,10 +44,12 @@ function doPost(e) {
     if (body.action === 'setup') return setupKey(body.newKey);
     if (body.action === 'apply') return applyForm(body);
     if (String(body.action || '').indexOf('staff') === 0) return staff(body);
-    checkKey(body.key);
-    if (body.action === 'setkey') return { ok: true, changed: storeKey(body.newKey) };
-    if (body.action === 'setstaffkey') return { ok: true, changed: storeKey(body.newKey, 'STAFF_KEY') };
-    if (body.action === 'bulk') return bulk(body.ops || []);
+    const role = checkKey(body.key);
+    const ownerOnly = function () { if (role !== 'owner') throw new Error('รหัสแอดมินทำรายการนี้ไม่ได้ ต้องใช้รหัสเจ้าของระบบ'); };
+    if (body.action === 'setkey') { ownerOnly(); return { ok: true, changed: storeKey(body.newKey) }; }
+    if (body.action === 'setstaffkey') { ownerOnly(); return { ok: true, changed: storeKey(body.newKey, 'STAFF_KEY') }; }
+    if (body.action === 'setadminkey') { ownerOnly(); return { ok: true, changed: setAdminKey(body.newKey) }; }
+    if (body.action === 'bulk') { if (role !== 'owner') guardAdminOps(body.ops || []); return bulk(body.ops || []); }
     if (body.action === 'upload') return upload(body);
     if (body.action === 'file') return fileData(body.id);
     if (body.action === 'nextNo') return { ok: true, no: nextNo(body.prefix) };
@@ -103,7 +105,30 @@ function checkKey(key) {
   const hash = p.getProperty('API_KEY_HASH'), plain = p.getProperty('API_KEY');
   if (!hash && !plain) throw new Error('SETUP: ยังไม่ได้ตั้งรหัสเข้าใช้งาน');
   const ok = hash ? hashKey(key, p.getProperty('API_KEY_SALT') || '') === hash : String(key || '') === plain;
-  if (!ok) throw new Error('รหัสลับไม่ถูกต้อง');
+  if (ok) return 'owner';
+  const ah = p.getProperty('ADMIN_KEY_HASH');
+  if (ah && hashKey(key, p.getProperty('ADMIN_KEY_SALT') || '') === ah) return 'admin';
+  throw new Error('รหัสลับไม่ถูกต้อง');
+}
+
+/* Admin key: day-to-day HR work only. It cannot change settings (organisation, leave rules, exam rules,
+   certificate wording, logos, signatures), cannot change any key, and cannot delete or rewrite the change history. */
+function setAdminKey(newKey) {
+  if (newKey === '') { const p = PropertiesService.getScriptProperties(); p.deleteProperty('ADMIN_KEY_HASH'); p.deleteProperty('ADMIN_KEY_SALT'); return true; }
+  const p = PropertiesService.getScriptProperties(), oh = p.getProperty('API_KEY_HASH');
+  if (oh && hashKey(newKey, p.getProperty('API_KEY_SALT') || '') === oh) throw new Error('รหัสแอดมินต้องไม่ซ้ำกับรหัสเจ้าของระบบ');
+  return storeKey(newKey, 'ADMIN_KEY');
+}
+function guardAdminOps(ops) {
+  let auditIds = null;
+  ops.forEach(function (op) {
+    if (op.table === 'settings') throw new Error('รหัสแอดมินแก้การตั้งค่าไม่ได้ ต้องใช้รหัสเจ้าของระบบ');
+    if (op.table === 'audit') {
+      if (op.action !== 'upsert') throw new Error('ลบประวัติการแก้ไขไม่ได้');
+      if (!auditIds) { const sh = SpreadsheetApp.getActive().getSheetByName('audit'); auditIds = sh ? readSheet(sh).map(function (r) { return String(r.id); }) : []; }
+      if (auditIds.indexOf(String(op.row && op.row.id)) >= 0) throw new Error('แก้ประวัติการแก้ไขไม่ได้');
+    }
+  });
 }
 
 /* ---------- sheets ---------- */

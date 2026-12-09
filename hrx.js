@@ -61,7 +61,7 @@ const coFull=code=>coName(code)||S().org||'';
 const beYear=()=>new Date().getFullYear()+543;
 const thLong=s=>{const d=pd(s);return isNaN(d)?'-':d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})};
 const lines2html=t=>{const L=String(t||'').split('\n');let h='',ul=false;L.forEach(l=>{const m=/^\s*[-•]\s*(.*)$/.exec(l);if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${esc(l)}</p>`}});if(ul)h+='</ul>';return h};
-async function saveSettings(fn,msg){const s=clone(db.settings);fn(s);if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp(msg)]))toast(msg+' แล้ว');}
+async function saveSettings(fn,msg){if(!isOwner())return toast('รหัสแอดมินแก้การตั้งค่าไม่ได้ ต้องใช้รหัสเจ้าของระบบ');const s=clone(db.settings);fn(s);if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp(msg)]))toast(msg+' แล้ว');}
 const rows=(t,id)=>(db[t]||[]).filter(x=>x.empId===id);
 const css=document.createElement('style');css.textContent=`
 .fail-row{background:#FFD6DD}.fail-row td{color:#000}
@@ -285,9 +285,9 @@ function parseRules(t){const out=[];let cur=null;String(t||'').split('\n').forEa
 X.views.rules=function(){
   const r=S().rules||DEF_RULES,A=activeEmps().filter(scope),yes=A.filter(acked),no=A.filter(e=>!acked(e));
   return `<div class="cols2"><form class="panel" data-form="rules"><h2>กฎระเบียบและวัฒนธรรมองค์กร</h2><p class="sub">ฉบับที่ ${esc(r.version)}${r.updated?' · ประกาศ '+fd(r.updated):''} · พนักงานต้องอ่านและกด "รับทราบ" ในแอปพนักงานก่อนใช้งานเมนูอื่น ผู้สมัครงานก็ต้องกดรับทราบในใบสมัคร</p>
-  <label class="f">เนื้อหา<textarea class="inp" name="text" rows="22" style="font-size:14px">${esc(rulesText(r))}</textarea><span class="hint">ขึ้นหัวข้อด้วย ## เช่น ## การแต่งกาย · ขึ้นข้อย่อยด้วย - (ขีด) · ค่าเริ่มต้นเป็นร่าง ปรับให้ตรงระเบียบจริงก่อนใช้</span></label>
+  <label class="f">เนื้อหา<textarea class="inp" name="text" rows="22" style="font-size:14px" ${isOwner()?'':'readonly'}>${esc(rulesText(r))}</textarea><span class="hint">ขึ้นหัวข้อด้วย ## เช่น ## การแต่งกาย · ขึ้นข้อย่อยด้วย - (ขีด) · ค่าเริ่มต้นเป็นร่าง ปรับให้ตรงระเบียบจริงก่อนใช้</span></label>
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" name="bump" value="1" checked> ประกาศเป็นฉบับใหม่ (ทุกคนต้องกดรับทราบอีกครั้ง) · เอาเครื่องหมายออกถ้าแค่แก้คำผิด</label>
-  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกกฎระเบียบ</button><button type="button" class="btn" data-act="rulesPrint">พิมพ์</button></div></form>
+  <div class="bar" style="margin:14px 0 0">${isOwner()?'<button class="btn primary">บันทึกกฎระเบียบ</button>':'<span class="hint">แก้กฎระเบียบได้เฉพาะเจ้าของระบบ</span>'}<button type="button" class="btn" data-act="rulesPrint">พิมพ์</button></div></form>
   <div><div class="panel"><h2>ยังไม่รับทราบฉบับ ${esc(r.version)} (${no.length} คน)</h2><div class="list">${no.map(e=>`<div class="item"><span class="stripe" style="background:var(--c-warn)"></span><button type="button" class="who" data-act="detail" data-id="${e.id}" style="background:none;border:0;text-align:left;cursor:pointer">${av(e,'sm')}<div><div class="t">${esc(e.nick||e.name)}</div><div class="d">${esc(e.branch||'')}</div></div></button><div class="acts"><button class="btn small" data-act="ackManual" data-id="${e.id}">บันทึกว่าเซ็นกระดาษแล้ว</button></div></div>`).join('')||'<div class="empty">ทุกคนรับทราบแล้ว</div>'}</div></div>
   <div class="panel"><h2>รับทราบแล้ว (${yes.length} คน)</h2><div class="list">${yes.map(e=>{const a=acked(e);return `<div class="item"><span class="stripe" style="background:var(--c-vacation)"></span><div><div class="t">${esc(e.nick||e.name)}</div><div class="d">${fdt(a.at)}${a.src==='manual'?' · บันทึกโดย HR':a.src==='apply'?' · จากใบสมัคร':' · ผ่านแอป'}</div></div><div></div></div>`}).join('')||'<div class="empty">ยังไม่มี</div>'}</div></div></div></div>`;
 };
@@ -304,7 +304,8 @@ X.act.rulesPrint=()=>{const r=S().rules||DEF_RULES;const d=$('#dlg');d.className
 /* ---------- exams: status, question bank, settings ---------- */
 const EXTABS=[['status','ผลสอบรายคน'],['bank','คลังข้อสอบ'],['practical','ภาคปฏิบัติ'],['certs','เกียรติบัตร'],['config','ตั้งค่าการสอบ']];
 X.views.exams=function(){
-  const seg=`<div class="bar"><div class="seg" role="group">${EXTABS.map(([k,l])=>`<button type="button" data-act="exTab" data-k="${k}" aria-pressed="${st.exTab===k}">${l}</button>`).join('')}</div></div>`;
+  if(!isOwner()&&st.exTab==='config')st.exTab='status';
+  const seg=`<div class="bar"><div class="seg" role="group">${EXTABS.filter(([k])=>isOwner()||k!=='config').map(([k,l])=>`<button type="button" data-act="exTab" data-k="${k}" aria-pressed="${st.exTab===k}">${l}</button>`).join('')}</div></div>`;
   return seg+({status:vExStatus,bank:vBank,practical:vPrac,certs:vCerts,config:vExConfig}[st.exTab]||vExStatus)();
 };
 X.act.exTab=b=>{st.exTab=b.dataset.k;render()};
@@ -408,6 +409,7 @@ X.change.sig=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadI
   if(u.length>45000)return toast('รูปลายเซ็นใหญ่เกินไป');
   await commit([{action:'upsert',table:'settings',row:{id:'logo:'+(t.dataset.k||'sig'),data:u}},auditOp('ตั้งลายเซ็น '+(t.dataset.k||'sig'))]);toast('บันทึกลายเซ็นแล้ว')}catch(e){toast(e.message)}t.value=''};
 X.act.rmSig=async b=>{const k=(b&&b.dataset.k)||'sig';if(confirm('ลบลายเซ็นนี้?'))await commit([{action:'delete',table:'settings',id:'logo:'+k},auditOp('ลบลายเซ็น '+k)])};
+X.act.rmAdminKey=async()=>{if(!confirm('ยกเลิกรหัสแอดมิน? ทุกคนที่ใช้รหัสแอดมินจะเข้าระบบไม่ได้ทันที'))return;try{await apiPost({key:conn.apiKey,action:'setadminkey',newKey:''})}catch(e){return toast('ทำไม่สำเร็จ: '+e.message)}await commit([auditOp('ยกเลิกรหัสแอดมิน')]);toast('ยกเลิกรหัสแอดมินแล้ว')};
 X.act.rmLogo=async b=>{if(confirm('ลบโลโก้?'))await commit([{action:'delete',table:'settings',id:'logo:'+b.dataset.co},auditOp('ลบโลโก้ '+b.dataset.co)])};
 
 /* ---------- practical evaluation ---------- */

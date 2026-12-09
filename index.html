@@ -255,6 +255,8 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let db={settings:clone(DEFAULT_SETTINGS)};TABLES.forEach(t=>db[t]=[]);
 let conn=Object.assign({apiUrl:API_URL,apiKey:'',user:''},lsGet(LS_CONN)||{});
+conn.apiUrl=API_URL; /* always the company sheet: the address cannot be changed from the app */
+const isOwner=()=>conn.role!=='admin';
 if(!conn.apiUrl||OLD_API_URLS.includes(conn.apiUrl))conn.apiUrl=API_URL; // devices that saved the old Sheet's link move to the new one
 const SS_KEY='leaveLedger_key';
 const ssGet=()=>{try{return sessionStorage.getItem(SS_KEY)||''}catch(e){return ''}};
@@ -373,6 +375,7 @@ async function load(){
     try{
       const r=await fetch(conn.apiUrl+(conn.apiUrl.includes('?')?'&':'?')+'key='+encodeURIComponent(conn.apiKey));
       const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');
+      conn.role=j.role==='admin'?'admin':'owner';document.body.classList.toggle('role-admin',conn.role==='admin');
       TABLES.forEach(t=>db[t]=j.data[t]||[]);
       const s=(j.data.settings||[]).find(x=>x.id==='main');
       db.settings=mergeSettings(s&&s.json?JSON.parse(s.json):null);
@@ -724,6 +727,7 @@ function skStateText(){if(!skState&&conn.apiUrl&&conn.apiKey){skState='checking'
   return skState==='set'?'สถานะ: ✅ ตั้งรหัสแอปพนักงานแล้ว':skState==='unset'?'<span style="color:var(--c-warn,#d00)">สถานะ: ⚠️ ยังไม่ได้ตั้งรหัสแอปพนักงาน พนักงานยังเข้าแอปไม่ได้</span>':skState==='checking'?'สถานะ: กำลังตรวจสอบ…':''}
 function vSettings(){
   const s=db.settings;
+  if(!isOwner())return vSettingsAdmin();
   return `<form class="panel" data-form="settings"><h2>ตั้งค่าองค์กร สิทธิ์การลา และงานบุคคล</h2><p class="sub">ปรับให้ตรงกับระเบียบบริษัท ค่าเริ่มต้นอิงขั้นต่ำตามกฎหมายแรงงาน</p>
   <div class="grid2">
     <label class="f full">ชื่อกลุ่ม (แสดงเมื่อเลือกดูทุกบริษัท)<input class="inp" name="org" value="${esc(s.org)}"></label>
@@ -758,18 +762,26 @@ function vSettings(){
   <label class="f">พิมพ์รหัสใหม่อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" required autocomplete="new-password"></label></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">เปลี่ยนรหัส</button></div></form>
 
-  <form class="panel" data-form="conn"><h2>เชื่อมต่อ Google Sheets</h2>
-  <p class="sub">ตอนนี้${conn.apiUrl?'เชื่อมกับชีตอยู่':'ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์ข้อมูลจะหาย'} วาง URL ของ Apps Script ที่ Deploy แล้ว เพื่อเก็บข้อมูลถาวรใน Google Sheets</p>
-  <div class="grid2">
-    <label class="f full">Web App URL<input class="inp" name="apiUrl" value="${esc(conn.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec"><span class="hint">ฝังลิงก์ไว้ในแอปแล้ว ไม่ต้องแก้ · ข้อมูล HR ชุดใหม่ (เอกสาร สุขภาพ ประเมิน อบรม ลงเวลา) และการอัปโหลดไฟล์ ต้องใช้ Apps Script เวอร์ชันในไฟล์ apps-script/Code.gs</span></label>
-    <label class="f">ชื่อผู้บันทึก (แสดงในประวัติ)<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น"></label>
-  </div><div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกและเชื่อมต่อ</button>
-  ${conn.apiUrl&&lsGet(LS)?'<button type="button" class="btn" data-act="pushLocal">ย้ายข้อมูลจากเครื่องนี้ขึ้นชีต</button>':''}</div></form>
+  <form class="panel" data-form="adminkey"><h2>รหัสแอดมิน (สำหรับผู้ช่วย HR)</h2><p class="sub">ให้คนอื่นเข้าแอป HR ด้วยรหัสนี้แทนรหัสของคุณ · ทำงานประจำวันได้ครบ (พนักงาน การลา ลงเวลา ใบสมัคร สอบ ประเมิน ออกเกียรติบัตร) แต่<b>แก้หน้าตั้งค่าทั้งหมด เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ ไม่ได้</b> และลบประวัติการแก้ไขไม่ได้ · ระบบตรวจที่เซิร์ฟเวอร์ ไม่ใช่แค่ซ่อนปุ่ม</p>
+  <div class="grid2"><label class="f">ตั้ง / เปลี่ยนรหัสแอดมิน (อย่างน้อย 6 ตัวอักษร)<input class="inp" name="newKey" type="password" minlength="6" autocomplete="new-password"></label>
+  <label class="f">พิมพ์อีกครั้ง<input class="inp" name="newKey2" type="password" minlength="6" autocomplete="new-password"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกรหัสแอดมิน</button><button type="button" class="btn danger" data-act="rmAdminKey">ยกเลิกรหัสแอดมิน</button></div></form>
 
-  <div class="panel"><h2>สำรองและส่งออก</h2><p class="sub">ไฟล์ CSV เปิดด้วย Excel ได้ภาษาไทยไม่เพี้ยน</p>
+  <form class="panel" data-form="conn"><h2>การเชื่อมต่อและชื่อผู้บันทึก</h2>
+  <p class="sub">${conn.apiUrl?'เชื่อมกับ Google Sheet ของบริษัทอยู่ (ที่อยู่ระบบล็อกไว้ในแอป เปลี่ยนจากหน้านี้ไม่ได้)':'ยังไม่ได้เชื่อมต่อ'} · เข้าใช้ด้วย<b>รหัสเจ้าของระบบ</b></p>
+  <div class="grid2"><label class="f">ชื่อผู้บันทึก (แสดงในประวัติ)<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกชื่อ</button></div></form>
+
+  <div class="panel"><h2>ส่งออกข้อมูล</h2><p class="sub">ไฟล์ CSV เปิดด้วย Excel ได้ภาษาไทยไม่เพี้ยน · ถ้าต้องกู้ข้อมูลย้อนหลัง ใช้ "ประวัติเวอร์ชัน" ของ Google Sheet</p>
   <div class="bar"><button class="btn" data-act="csvAll">ส่งออกทุกรายการ (CSV)</button>
-  <button class="btn" data-act="backup">สำรองข้อมูลทั้งหมด (JSON)</button>
-  <label class="btn" style="display:inline-flex;align-items:center">นำเข้าไฟล์สำรอง<input type="file" accept=".json" data-act="restore" hidden></label></div></div>`;
+  <button class="btn" data-act="backup">สำรองข้อมูลทั้งหมด (JSON)</button></div></div>`;
+}
+function vSettingsAdmin(){
+  return `<div class="panel"><h2>ตั้งค่า</h2><p class="sub">คุณเข้าใช้ด้วย<b>รหัสแอดมิน</b> · ทำงานประจำวันได้ครบ ส่วนการตั้งค่าระบบ เกณฑ์การสอบ กฎระเบียบ โลโก้ ลายเซ็น และรหัสต่าง ๆ แก้ได้เฉพาะเจ้าของระบบ</p></div>
+  <form class="panel" data-form="conn"><h2>ชื่อผู้บันทึก</h2><p class="sub">ชื่อนี้จะแสดงในประวัติการแก้ไขทุกครั้งที่คุณบันทึก</p>
+  <div class="grid2"><label class="f">ชื่อผู้บันทึก<input class="inp" name="user" value="${esc(conn.user)}" placeholder="เช่น คุณต้น" required></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกชื่อ</button></div></form>
+  <div class="panel"><h2>ส่งออกข้อมูล</h2><div class="bar"><button class="btn" data-act="csvAll">ส่งออกทุกรายการ (CSV)</button></div></div>`;
 }
 
 /* ---------- forms ---------- */
@@ -898,6 +910,11 @@ async function submit(f){
     s.companies=cos().map((c,i)=>({code:o['coCode'+i]||c.code,name:o['coName'+i]||c.name,branches:splitLines(o['coBr'+i])}));s.branches=s.companies.flatMap(c=>c.branches);
     s.probationMonths=n(o.probationMonths)||3;s.healthEveryMonths=n(o.healthEveryMonths)||12;s.attGps=!!o.attGps;
     if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp('แก้ไขการตั้งค่า')]))toast('บันทึกการตั้งค่าแล้ว');return}
+  if(k==='adminkey'){const o=readForm(f);
+    if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
+    if(o.newKey===conn.apiKey)return toast('ใช้คนละรหัสกับรหัสเจ้าของระบบ');
+    try{await apiPost({key:conn.apiKey,action:'setadminkey',newKey:o.newKey})}catch(e){return toast('ทำไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ต้อง Deploy Apps Script เวอร์ชันใหม่ก่อน)':''))}
+    f.reset();await commit([auditOp('ตั้งรหัสแอดมิน')]);toast('ตั้งรหัสแอดมินแล้ว ส่งรหัสให้ผู้ช่วยทางช่องทางส่วนตัว');return}
   if(k==='staffkey'){const o=readForm(f);
     if(o.newKey.length<6)return toast('รหัสต้องยาวอย่างน้อย 6 ตัวอักษร');if(o.newKey!==o.newKey2)return toast('รหัสสองช่องไม่ตรงกัน');
     if(o.newKey===conn.apiKey)return toast('ใช้คนละรหัสกับรหัส HR');
@@ -914,7 +931,7 @@ async function submit(f){
     else{f.reset();await commit([auditOp('เปลี่ยนรหัสเข้าใช้งาน')]);toast('เปลี่ยนรหัสแล้ว')}
     return}
   if(k==='key'){const o=readForm(f);conn.apiKey=o.apiKey;conn.user=o.user;conn.remember=!!o.remember;saveConn();await load();if($('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
-  if(k==='conn'){const o=readForm(f);conn.apiUrl=o.apiUrl||API_URL;conn.user=o.user;saveConn();toast(conn.apiUrl?'กำลังเชื่อมต่อ…':'ใช้การเก็บข้อมูลในเครื่องนี้');await load();if(conn.apiUrl&&$('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
+  if(k==='conn'){const o=readForm(f);conn.apiUrl=API_URL;conn.user=o.user;saveConn();toast(conn.apiUrl?'กำลังเชื่อมต่อ…':'ใช้การเก็บข้อมูลในเครื่องนี้');await load();if(conn.apiUrl&&$('#mode').classList.contains('online'))toast('เชื่อมต่อ Google Sheets แล้ว');return}
   if(f.querySelector('[data-up].uploading'))return toast('รออัปโหลดไฟล์ให้เสร็จก่อน');
   const tbl=TBL[k];
   const id=f.dataset.id;const old=id?db[tbl].find(x=>x.id===id):null;
@@ -1104,7 +1121,7 @@ document.addEventListener('change',async ev=>{
     finally{hint.classList.remove('uploading');t.value=''}
   }
   if(X.change[a])X.change[a](t,ev);
-  if(a==='restore'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!confirm('นำเข้าข้อมูลจากไฟล์สำรอง? รายการที่ id ซ้ำจะถูกแทนที่'))return;const ops=[];TABLES.forEach(x=>(d[x]||[]).forEach(r=>ops.push({action:'upsert',table:x,row:r})));if(d.settings)ops.push({action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(d.settings)}});ops.push(auditOp('นำเข้าไฟล์สำรอง '+ops.length+' รายการ'));if(await commit(ops))toast('นำเข้าข้อมูลแล้ว')}catch(e){toast('ไฟล์ไม่ถูกต้อง: '+e.message)}}
+  /* restoring from a backup file was removed: it could overwrite the whole sheet */
 });
 document.addEventListener('submit',ev=>{ev.preventDefault();submit(ev.target)});
 $('#dlg').addEventListener('close',()=>{document.body.classList.remove('printing');if(!$('#dlg').open)ret=null});
