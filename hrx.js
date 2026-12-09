@@ -13,30 +13,35 @@ const DEF_EXAMS=[
   {key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},
   {key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
 const ST=(name,items)=>({name,points:10,items});
-const DEF_PRACTICAL={passScore:80,stations:[
-  ST('การล้างมือและการป้องกันการติดเชื้อ',['ล้างมือครบ 7 ขั้นตอน','สวม-ถอดอุปกรณ์ป้องกันถูกวิธี','ทิ้งขยะติดเชื้อถูกประเภท']),
-  ST('การวัดสัญญาณชีพ',['เตรียมอุปกรณ์ครบ','วัดอุณหภูมิ ชีพจร การหายใจ ถูกวิธี','วัดความดันโลหิตได้ค่าถูกต้อง','บันทึกและรายงานค่าผิดปกติ']),
-  ST('การเคลื่อนย้ายและจัดท่าผู้สูงอายุ',['ประเมินความพร้อมก่อนเคลื่อนย้าย','ใช้หลักการยกที่ปลอดภัย','จัดท่าป้องกันแผลกดทับ']),
-  ST('การดูแลความสะอาดร่างกาย',['เช็ดตัว/อาบน้ำถูกขั้นตอน','ดูแลช่องปากและฟัน','รักษาความเป็นส่วนตัว']),
-  ST('การให้อาหารทางปากและทางสายยาง',['ตรวจสอบตำแหน่งสายก่อนให้อาหาร','จัดท่าศีรษะสูงระหว่างและหลังให้อาหาร','สังเกตอาการสำลัก']),
-  ST('การจัดยาและให้ยาตามแผนการรักษา',['ตรวจสอบหลัก 6R','ให้ยาตรงเวลา','บันทึกการให้ยา']),
-  ST('การดูแลการขับถ่าย',['เปลี่ยนผ้าอ้อมถูกวิธี','สังเกตและบันทึกลักษณะการขับถ่าย','ทำความสะอาดอุปกรณ์']),
-  ST('การช่วยชีวิตขั้นพื้นฐาน (CPR)',['ประเมินการตอบสนองและขอความช่วยเหลือ','กดหน้าอกถูกตำแหน่ง ความลึก อัตรา','ใช้เครื่อง AED ได้']),
-  ST('การบันทึก White Note และการลงชื่อ',['บันทึกครบถ้วน ชัดเจน ตรงเวลา','ลงชื่อ วันที่ เวลา ทุกครั้ง','ไม่ลบหรือแก้ไขผิดวิธี']),
-  ST('การสื่อสารและการส่งเวร',['สื่อสารกับผู้สูงอายุและญาติอย่างสุภาพ','ส่งเวรครบถ้วนตามแบบฟอร์ม','รายงานเหตุการณ์ผิดปกติทันที'])]};
+/* ภาคปฏิบัติ 10 ฐาน ตามที่ประชุม (กระดาน): อุปกรณ์, V/S+GCS, O2, Suction+Feed, เคลื่อนย้าย/จัดท่า, ห้ามเลือด, อาบน้ำ, บริการ, สื่อสาร, ป้องกันการติดเชื้อ */
+const DEF_PRACTICAL={ver:2,passScore:80,stations:[
+  ST('การเตรียมและ set อุปกรณ์ (Foley, NG, IV)',['เตรียมอุปกรณ์ครบตามหัตถการ ตรวจวันหมดอายุ','set อุปกรณ์สวนปัสสาวะ (Foley) ถูกต้อง ปราศจากเชื้อ','set อุปกรณ์ใส่สายให้อาหาร (NG) ถูกต้อง','set อุปกรณ์ให้สารน้ำ (IV) ถูกต้อง','เก็บและทำความสะอาดอุปกรณ์หลังใช้']),
+  ST('V/S + GCS',['เตรียมอุปกรณ์วัดสัญญาณชีพครบ','วัด T, PR, RR, BP, O₂ sat ถูกวิธี','บอกค่าปกติทั้ง 5 ค่าได้ถูกต้อง','ประเมิน GCS (E, V, M) ได้ถูกต้อง','บันทึกและรายงานค่าผิดปกติทันที']),
+  ST('การให้ออกซิเจน (O₂)',['บอกชนิดอุปกรณ์ได้: Cannula, Simple mask, Mask with bag, Collar mask','ต่ออุปกรณ์และเปิดอัตราการไหลตามแผนการรักษา','ใส่อุปกรณ์ให้ผู้ป่วยถูกวิธี','ใช้ Ambu bag ได้ถูกต้อง','ข้อควรระวังและความปลอดภัยในการใช้ O₂']),
+  ST('Suction + Feed',['เตรียมอุปกรณ์ Suction และตั้งแรงดูดเหมาะสม','เทคนิคการดูดเสมหะถูกต้อง ระยะเวลาไม่เกินที่กำหนด','สังเกตอาการและข้อควรระวังระหว่างดูดเสมหะ','ทดสอบตำแหน่งสายก่อนให้อาหาร (Test สาย)','จัดท่าศีรษะสูง ให้อาหารถูกวิธี สังเกตอาการสำลัก']),
+  ST('การเคลื่อนย้ายผู้ป่วย + จัดท่า / ป้องกันแผลกดทับ',['ประเมินความพร้อมก่อนเคลื่อนย้าย','ใช้หลักการยกและอุปกรณ์ช่วยอย่างปลอดภัย','จัดท่าถูกต้อง ป้องกันแผลกดทับ','พลิกตะแคงตัวตามเวลาที่กำหนด','ป้องกันการพลัดตกหกล้ม']),
+  ST('การห้ามเลือด',['ประเมินบาดแผลและความรุนแรง','สวมอุปกรณ์ป้องกันก่อนสัมผัสเลือด','กดห้ามเลือดถูกวิธี','ทำแผล / พันแผลถูกต้อง','รายงานและบันทึกเหตุการณ์']),
+  ST('การอาบน้ำผู้ป่วย',['เตรียมอุปกรณ์และน้ำอุณหภูมิเหมาะสม','อาบน้ำ / เช็ดตัวถูกขั้นตอน','ดูแลช่องปากและผิวหนัง','รักษาความเป็นส่วนตัวของผู้ป่วย','ป้องกันการลื่นล้มและความหนาว']),
+  ST('การบริการ',['ทักทายและแนะนำตัวอย่างสุภาพ','ตอบสนองความต้องการของผู้ป่วยทันท่วงที','ดูแลด้วยความเคารพ รักษาศักดิ์ศรีผู้สูงอายุ','แต่งกายและปฏิบัติตามระเบียบ']),
+  ST('การสื่อสาร',['สื่อสารกับผู้ป่วยและญาติชัดเจน สุภาพ','ส่งเวรครบถ้วนตามแบบฟอร์ม','รายงานอาการผิดปกติต่อหัวหน้าทันที','บันทึก White Note ครบถ้วน ลงชื่อทุกครั้ง']),
+  ST('การป้องกันการติดเชื้อ',['ล้างมือครบ 7 ขั้นตอน ตามจังหวะที่กำหนด','สวม-ถอดอุปกรณ์ป้องกันถูกวิธี','ทิ้งขยะติดเชื้อถูกประเภท','ทำความสะอาดอุปกรณ์และพื้นที่ถูกวิธี'])]};
+/* the earlier example stations; settings still holding exactly these are moved to the stations above */
+const OLD_PRAC=['การล้างมือและการป้องกันการติดเชื้อ','การวัดสัญญาณชีพ','การเคลื่อนย้ายและจัดท่าผู้สูงอายุ','การดูแลความสะอาดร่างกาย','การให้อาหารทางปากและทางสายยาง','การจัดยาและให้ยาตามแผนการรักษา','การดูแลการขับถ่าย','การช่วยชีวิตขั้นพื้นฐาน (CPR)','การบันทึก White Note และการลงชื่อ','การสื่อสารและการส่งเวร'];
 const DEF_RULES={version:'1',updated:'',sections:[
   {title:'วัฒนธรรมองค์กร',body:'- ดูแลผู้รับบริการด้วยความเคารพ ใส่ใจ และรักษาศักดิ์ศรีของผู้สูงอายุทุกคน\n- ทำงานเป็นทีม ช่วยเหลือกัน และส่งเวรให้ครบถ้วนทุกครั้ง\n- ตรงต่อเวลา ถ้ามาสาย ลา หรือแลกเวร ต้องแจ้งหัวหน้าล่วงหน้า'},
   {title:'การใช้อุปกรณ์',body:'- ใช้อุปกรณ์ของหน่วยงานตามวัตถุประสงค์ ดูแลรักษา และทำความสะอาดหลังใช้งาน\n- อุปกรณ์ชำรุดหรือสูญหาย ให้แจ้งหัวหน้าทันที\n- ห้ามนำอุปกรณ์หรือเวชภัณฑ์ออกนอกหน่วยงานโดยไม่ได้รับอนุญาต'},
   {title:'การสื่อสาร',body:'- พูดจาสุภาพกับผู้รับบริการ ญาติ และเพื่อนร่วมงาน\n- ข้อมูลผู้รับบริการเป็นความลับ ห้ามถ่ายรูปหรือเผยแพร่ในโซเชียลมีเดีย\n- เรื่องสำคัญให้สื่อสารผ่านช่องทางที่หน่วยงานกำหนด และบันทึกไว้ทุกครั้ง'},
   {title:'สิ่งที่ห้ามพูดและห้ามทำ',body:'- ห้ามใช้คำพูดหยาบคาย ดูถูก ตะคอก หรือข่มขู่ผู้รับบริการ\n- ห้ามทำร้ายร่างกายหรือจิตใจ และห้ามละทิ้งหน้าที่ระหว่างเวร\n- ห้ามรับเงินหรือสิ่งของจากผู้รับบริการหรือญาติโดยไม่แจ้งหน่วยงาน\n- ห้ามดื่มสุราหรือใช้สารเสพติดระหว่างปฏิบัติงาน'},
   {title:'การแต่งกาย',body:'- แต่งเครื่องแบบตามที่หน่วยงานกำหนด สะอาด เรียบร้อย\n- เล็บสั้น ไม่ทาสีเล็บ ผมยาวต้องรวบให้เรียบร้อย\n- สวมรองเท้าหุ้มส้นที่ไม่ลื่น ไม่ใส่เครื่องประดับที่อาจเป็นอันตรายต่อผู้รับบริการ'}]};
-const DEF_CERT={validYears:1,topics:'ภาคทฤษฎี และภาคปฏิบัติ 10 สถานี',signers:[{name:'',title:'ผู้อำนวยการ'},{name:'',title:'หัวหน้าฝ่ายบุคคล'}]};
+const DEF_CERT={validYears:1,topics:'ภาคทฤษฎี และภาคปฏิบัติ 10 ฐาน',signers:[{name:'',title:'ผู้อำนวยการ'},{name:'',title:'หัวหน้าฝ่ายบุคคล'}]};
 Object.assign(DEFAULT_SETTINGS,{exams:DEF_EXAMS,practical:DEF_PRACTICAL,rules:DEF_RULES,cert:DEF_CERT,
   incidentKinds:['ผิดระเบียบ','อุบัติการณ์ / ความเสี่ยง','ข้อร้องเรียน','ชมเชย / พฤติกรรมดี'],incidentLevels:['เล็กน้อย','ปานกลาง','รุนแรง'],
   positions:['ผู้ช่วยพยาบาล','พยาบาลวิชาชีพ','ผู้ดูแลผู้สูงอายุ','แม่บ้าน / ผู้ช่วยทั่วไป','ธุรการ']});
 const NEW=['absences','incidents','acks','applicants','questions','attempts','practicals','certs'];
 NEW.forEach(t=>{TABLES.push(t);if(!db[t])db[t]=[]});
 HR_TABLES.push('absences','incidents','acks','attempts','practicals','certs');
+{const ms=mergeSettings;mergeSettings=function(x){const o=ms(x),P=o.practical;
+  if(P&&!P.ver&&Array.isArray(P.stations)&&P.stations.map(t=>t.name).join('|')===OLD_PRAC.join('|'))o.practical=Object.assign(JSON.parse(JSON.stringify(DEF_PRACTICAL)),{passScore:P.passScore||80});return o}}
 db.settings=mergeSettings(db.settings);db.logos=db.logos||{};
 REC.push(['absence','ขาด / สาย','absences'],['incident','ผิดระเบียบ / อุบัติการณ์','incidents']);
 Object.assign(TBL,{absence:'absences',incident:'incidents',question:'questions',practical:'practicals',cert:'certs',applicant:'applicants',attempt:'attempts'});
@@ -105,7 +110,8 @@ function evalState(e){
   return {ok,o,th,pr,date,month:date?monthNo(e.startDate,date):''};
 }
 function exCell(s){if(!s)return '<span class="hint">ไม่ต้องสอบ</span>';if(s.pass)return `${tag('ผ่าน','var(--c-vacation)')}<span class="hint">${fd(String(s.pass.at).slice(0,10))} · ${fmt(n(s.pass.pct))}%</span>`;if(s.tries)return `${tag('ยังไม่ผ่าน','var(--c-warn)')}<span class="hint">สอบ ${s.tries} ครั้ง สูงสุด ${fmt(n(s.best.pct))}%</span>`;return '<span class="hint">ยังไม่สอบ</span>'}
-function prCell(p){if(p.pass)return `${tag('ผ่าน','var(--c-vacation)')}<span class="hint">${fd(p.pass.date)} · ${fmt(n(p.pass.score))}/${fmt(n(p.pass.full||100))}</span>`;if(p.last)return `${tag('ยังไม่ผ่าน','var(--c-warn)')}<span class="hint">ล่าสุด ${fmt(n(p.last.score))} คะแนน</span>`;return '<span class="hint">ยังไม่ประเมิน</span>'}
+const yearOld=d=>d&&new Date(String(d).slice(0,10))<new Date(Date.now()-365*864e5);
+function prCell(p){if(p.pass)return `${tag('ผ่าน','var(--c-vacation)')}${yearOld(p.pass.date)?tag('ครบกำหนดสอบประจำปี','var(--c-warn)'):''}<span class="hint">${fd(p.pass.date)} · ${fmt(n(p.pass.score))}/${fmt(n(p.pass.full||100))}</span>`;if(p.last)return `${tag('ยังไม่ผ่าน','var(--c-warn)')}<span class="hint">ล่าสุด ${fmt(n(p.last.score))} คะแนน</span>`;return '<span class="hint">ยังไม่ประเมิน</span>'}
 const rulesVer=()=>String((S().rules||{}).version||'');
 const acked=e=>db.acks.find(a=>a.empId===e.id&&String(a.version)===rulesVer());
 
@@ -156,7 +162,7 @@ X.detail.push((e,sec,mine)=>{
   <table class="mini"><tbody>
   ${es.ok?`<tr><td>${esc(exOf(es.ok).name)}</td><td>${exCell(es.o)}</td></tr>`:''}
   <tr><td>${esc(exOf('theory')?.name||'ภาคทฤษฎี')}</td><td>${exCell(es.th)}</td></tr>
-  <tr><td>ภาคปฏิบัติ 10 สถานี</td><td>${prCell(es.pr)}</td></tr>
+  <tr><td>ภาคปฏิบัติ 10 ฐาน</td><td>${prCell(es.pr)}</td></tr>
   <tr><td><b>ผลการประเมินรวม</b></td><td>${es.date?`${tag('ผ่านทั้งทฤษฎีและปฏิบัติ','var(--c-vacation)')} เมื่อ ${fd(es.date)}${es.month?` · <b>เดือนที่ ${es.month}</b> ของการทำงาน`:''}`:'<span class="hint">ยังไม่ผ่านครบ</span>'}</td></tr>
   <tr><td>รับทราบกฎระเบียบ ฉบับ ${esc(rulesVer())}</td><td>${ack?tag('รับทราบแล้ว','var(--c-vacation)')+fdt(ack.at):tag('ยังไม่รับทราบ','var(--c-warn)')}</td></tr></tbody></table>
   ${A.length?`<div class="list" style="margin-top:10px">${A.map(a=>item(a.passed==='1'?'var(--c-vacation)':'var(--c-warn)',`<div class="t">${esc(exOf(a.exam)?.name||a.exam)} ชุด ${esc(a.set||'-')} · ${fmt(n(a.score))}/${fmt(n(a.total))} (${fmt(n(a.pct))}%) ${a.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}</div><div class="d">${fdt(a.at)}</div>`,`<button class="btn small" data-act="del" data-k="attempt" data-id="${a.id}">ลบ</button>`)).join('')}</div>`:''}
@@ -220,7 +226,7 @@ X.views.exams=function(){
 X.act.exTab=b=>{st.exTab=b.dataset.k;render()};
 function vExStatus(){
   const E=filteredEmps().filter(e=>e.status!=='resigned');
-  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% → เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 สถานี (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ปฐมนิเทศ White Note / Sign ${esc(exOf('orient_intern')?.count||5)} ข้อ ต้องผ่าน ถ้าต้องการใบประกาศจึงสอบทฤษฎีและปฏิบัติต่อ · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
+  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% → เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 ฐาน (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ปฐมนิเทศ White Note / Sign ${esc(exOf('orient_intern')?.count||5)} ข้อ ต้องผ่าน ถ้าต้องการใบประกาศจึงสอบทฤษฎีและปฏิบัติต่อ · ภาคปฏิบัติสอบซ้ำปีละ 1 ครั้ง (ระบบขึ้นป้าย "ครบกำหนดสอบประจำปี" เมื่อผ่านครั้งล่าสุดเกิน 1 ปี) · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
   <div class="bar">${searchBar()}</div>
   <div class="panel scroll" style="padding:0"><table class="mini" style="border:0"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th>เริ่มงาน</th><th>ปฐมนิเทศ</th><th>ทฤษฎี</th><th>ปฏิบัติ</th><th>ผลรวม</th><th></th></tr></thead><tbody>
   ${E.map(e=>{const s=evalState(e),m3=e.startDate?addMonths(e.startDate,2):'';return `<tr><td><button type="button" class="btn small" data-act="detail" data-id="${e.id}" style="box-shadow:none">${esc(e.nick||e.name)}</button><div class="emeta">${esc(e.branch||'')}</div></td><td>${esc(ETYPE[etype(e)])}</td><td>${fd(e.startDate)}${etype(e)==='staff'&&m3&&!s.th.pass?`<div class="hint">เดือนที่ 3 เริ่ม ${fd(m3)}</div>`:''}</td>
@@ -288,9 +294,9 @@ function vExConfig(){
    ${fld('ชื่อแบบทดสอบ',`<input class="inp" name="name${i}" value="${esc(x.name)}">`,'full')}${fld('จำนวนข้อต่อการสอบ',`<input class="inp" type="number" min="1" name="count${i}" value="${esc(x.count)}">`)}${fld('ผ่านเมื่อได้ (%)',`<input class="inp" type="number" min="1" max="100" name="pass${i}" value="${esc(x.passPct)}">`)}
    <div class="f full">ผู้สอบ<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${Object.entries(ETYPE).map(([k,l])=>`<label><input type="checkbox" name="aud${i}" value="${k}" ${(x.audience||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div></div></div>`).join('')}
   <div class="bar" style="margin:10px 0 0"><button class="btn primary">บันทึกเกณฑ์การสอบ</button></div></form>
-  <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นสถานีด้วย # ชื่อสถานี | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · คะแนนสถานีคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
-  <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} สถานี</b></div>
-  ${fld('สถานีและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
+  <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นฐานด้วย # ชื่อฐาน | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · คะแนนฐานคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
+  <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
+  ${fld('ฐานและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบประเมิน</button></div></form>
   <form class="panel" data-form="certcfg"><h2>ใบประกาศนียบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการอบรมและการประเมินภาคทฤษฎีและภาคปฏิบัติของหน่วยงาน" และมีหมายเหตุว่าไม่ใช่การรับรองจากหน่วยงานภายนอก</p>
   <div class="grid2">${fld('อายุใบประกาศ (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
@@ -300,7 +306,7 @@ function vExConfig(){
 }
 X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i)}));
   await saveSettings(s=>s.exams=E,'บันทึกเกณฑ์การสอบ')};
-X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 สถานี');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
+X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
 X.submit.certcfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cert={validYears:n(o.validYears)||1,topics:o.topics,signers:[0,1,2].map(i=>({name:o['sn'+i]||'',title:o['st'+i]||''})).filter(g=>g.name||g.title)},'บันทึกการตั้งค่าใบประกาศ')};
 X.change.logo=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadImg(f);const s=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
   let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.85);if(u.length>45000)return toast('ไฟล์โลโก้ใหญ่เกินไป');
@@ -323,9 +329,9 @@ function pracForm(p,empId){
   d.innerHTML=`<form data-form="practical" data-id="${p?p.id:''}"><div class="mhead"><h2>ประเมินภาคปฏิบัติ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="grid2">${empSel(r)}${fld('วันที่ประเมิน *',`<input class="inp" type="date" name="date" required value="${esc(r.date)}">`)}${fld('ผู้ประเมิน *',`<input class="inp" name="evaluator" required value="${esc(r.evaluator)}">`)}</div>
   <div class="bar" style="margin:14px 0;position:sticky;top:58px;z-index:1;background:var(--surface);padding:6px 0"><b>คะแนนรวม <span id="pScore" class="num">0</span> / <span id="pFull">0</span></b><span id="pRes"></span><button type="button" class="btn small" data-act="pAll">ผ่านทุกข้อที่ยังไม่เลือก</button></div>
-  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}"><h4><span>สถานีที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
+  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}"><h4><span>ฐานที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
    ${s.items.map((it,j)=>`<div class="it ${it.ok==='0'?'bad':''}"><span>${esc(it.t)}<input type="hidden" name="t${i}_${j}" value="${esc(it.t)}"></span><span class="pf"><label><input type="radio" name="r${i}_${j}" value="1" ${it.ok==='1'?'checked':''}>ผ่าน</label><label><input type="radio" name="r${i}_${j}" value="0" ${it.ok==='0'?'checked':''}>ไม่ผ่าน</label></span></div>`).join('')}
-   <div class="it"><input class="inp" name="note${i}" value="${esc(s.note||'')}" placeholder="ข้อสังเกตของสถานีนี้ (ถ้ามี)"></div></div>`).join('')}
+   <div class="it"><input class="inp" name="note${i}" value="${esc(s.note||'')}" placeholder="ข้อสังเกตของฐานนี้ (ถ้ามี)"></div></div>`).join('')}
   ${fld('ความเห็นของผู้ประเมิน / สิ่งที่ต้องพัฒนา',`<textarea class="inp" name="note" rows="3">${esc(r.note)}</textarea>`)}
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="shareNow" value="1" ${r.shared==='1'?'checked':''}> ส่งรายงานให้พนักงานดูในแอปพนักงาน</label></div>
   <div class="mfoot">${p?`<button type="button" class="btn danger" data-act="del" data-k="practical" data-id="${p.id}" style="margin-right:auto">ลบ</button>`:''}<button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">บันทึกผลประเมิน</button></div></form>`;
@@ -344,13 +350,13 @@ X.submit.practical=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.pract
   const row=Object.assign({},old||{createdAt:now},{id:id||uid(),empId:o.empId,date:o.date,evaluator:o.evaluator,note:o.note,results:JSON.stringify(T),score:r.score,full:r.full,passScore:pass,passed:r.score>=pass?'1':'0',failCount:r.fail,
     failed:T.flatMap(s=>s.items.filter(i=>i.ok==='0').map(i=>s.s+': '+i.t)).join(' | '),shared:o.shareNow?'1':'',sharedAt:o.shareNow?(old&&old.sharedAt||now):'',updatedAt:now});
   if(await commit([{action:'upsert',table:'practicals',row},auditOp(`${old?'แก้ไข':'บันทึก'}ผลประเมินภาคปฏิบัติ ${ename(o.empId)} ${fd(o.date)} ${fmt(r.score)}/${r.full} ${row.passed==='1'?'ผ่าน':'ไม่ผ่าน'}`)]))pracView(row.id)};
-function pracView(id){const p=db.practicals.find(x=>x.id===id);if(!p)return;const e=emp(p.empId)||{},T=JSON.parse(p.results||'[]');const failed=T.flatMap((s,i)=>s.items.filter(x=>x.ok==='0').map(x=>`สถานีที่ ${i+1} ${s.s}: ${x.t}`));
+function pracView(id){const p=db.practicals.find(x=>x.id===id);if(!p)return;const e=emp(p.empId)||{},T=JSON.parse(p.results||'[]');const failed=T.flatMap((s,i)=>s.items.filter(x=>x.ok==='0').map(x=>`ฐานที่ ${i+1} ${s.s}: ${x.t}`));
   const d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>รายงานผลประเมินภาคปฏิบัติ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="pg" style="min-height:0"><div class="phead"><div><b>${esc(coFull(empCo(e)))}</b><h2 style="margin:4px 0 0">รายงานผลประเมินภาคปฏิบัติ</h2><div>${esc(e.name||'')}${e.nick?' ('+esc(e.nick)+')':''} · ${esc(e.position||'')} · ${esc(e.branch||'')}</div><div>วันที่ประเมิน ${thLong(p.date)} · ผู้ประเมิน ${esc(p.evaluator||'-')}</div></div>
   <div style="text-align:right"><div class="bigscore">${fmt(n(p.score))}<small style="font-size:18px">/${fmt(n(p.full))}</small></div>${p.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}<div style="font-size:12px">เกณฑ์ผ่าน ${esc(p.passScore)} คะแนน</div></div></div>
   ${failed.length?`<div style="border:2px solid #000;background:#FFD6DD;padding:8px 12px;margin-bottom:12px"><b>ทักษะที่ยังไม่ผ่าน (${failed.length} หัวข้อ)</b><ul style="margin:4px 0 0">${failed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p><b>ผ่านทุกหัวข้อ</b></p>'}
-  <table><thead><tr><th style="width:40px">#</th><th>สถานี / หัวข้อประเมิน</th><th style="width:90px">ผล</th><th style="width:90px">คะแนน</th></tr></thead><tbody>
+  <table><thead><tr><th style="width:40px">#</th><th>ฐาน / หัวข้อประเมิน</th><th style="width:90px">ผล</th><th style="width:90px">คะแนน</th></tr></thead><tbody>
   ${T.map((s,i)=>`<tr style="background:#F2F2F2"><td><b>${i+1}</b></td><td><b>${esc(s.s)}</b>${s.note?`<div style="font-size:13px">ข้อสังเกต: ${esc(s.note)}</div>`:''}</td><td></td><td><b>${fmt(n(s.score))}/${s.points}</b></td></tr>${s.items.map(x=>`<tr class="${x.ok==='0'?'fail-row':''}"><td></td><td>${esc(x.t)}</td><td>${x.ok==='1'?'ผ่าน':'<b>ไม่ผ่าน</b>'}</td><td></td></tr>`).join('')}`).join('')}</tbody></table>
   ${p.note?`<p><b>ความเห็นผู้ประเมิน:</b> ${esc(p.note)}</p>`:''}
   <div style="display:flex;justify-content:space-around;margin-top:40px;text-align:center"><div>ลงชื่อ ...................................<br>ผู้ประเมิน</div><div>ลงชื่อ ...................................<br>ผู้รับการประเมิน</div><div>ลงชื่อ ...................................<br>HR / หัวหน้า</div></div></div></div>
