@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบงานบุคคล (HR)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
@@ -363,6 +366,7 @@ async function load(){
       TABLES.forEach(t=>db[t]=j.data[t]||[]);
       const s=(j.data.settings||[]).find(x=>x.id==='main');
       db.settings=mergeSettings(s&&s.json?JSON.parse(s.json):null);
+      db.logos={};(j.data.settings||[]).forEach(x=>{if(String(x.id).startsWith('logo:'))db.logos[String(x.id).slice(5)]=x.data});
       setMode('online');
     }catch(e){
       if(/API_KEY ใน Script properties/.test(e.message)){gateMode='login';gate='หลังบ้าน (Apps Script) ยังเป็นโค้ดเวอร์ชันเก่า ข้อมูลจึงยังไม่ขึ้น: วางโค้ด Code.gs เวอร์ชันใหม่ แล้วไปที่ Deploy > Manage deployments > ดินสอ > Version: New version > Deploy จากนั้นรีเฟรชหน้านี้';conn.apiKey='';saveConn();lockUI();render();return}
@@ -371,7 +375,7 @@ async function load(){
       setMode('error');toast('เชื่อมต่อ Google Sheets ไม่ได้: '+e.message);
     }
   }else{
-    const d=lsGet(LS);if(d){TABLES.forEach(t=>db[t]=d[t]||[]);db.settings=mergeSettings(d.settings)}
+    const d=lsGet(LS);if(d){TABLES.forEach(t=>db[t]=d[t]||[]);db.settings=mergeSettings(d.settings);db.logos=d.logos||{}}
     setMode('local');
   }
   render();
@@ -444,7 +448,7 @@ function render(){
   $('#yearLabel').textContent='ปี '+be(st.year);
   $('#tabs').innerHTML=gate?'':TABS.map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')+`<button type="button" data-act="logout" style="margin-left:auto">ออกจากระบบ</button>`;
   if(gate){$('#view').innerHTML=vGate();return}
-  const v={dash:vDash,clock:vClock,overview:vOverview,records:vRecords,lookup:vLookup,employees:vEmployees,audit:vAudit,settings:vSettings}[st.view]||vDash;
+  const v=Object.assign({dash:vDash,clock:vClock,overview:vOverview,records:vRecords,lookup:vLookup,employees:vEmployees,audit:vAudit,settings:vSettings},X.views)[st.view]||vDash;
   $('#view').innerHTML=v();tick();
 }
 function branchOpts(sel,all='ทุกสาขา',allCos=false){const C=cos().filter(c=>allCos||!st.co||c.code===st.co);
@@ -562,6 +566,7 @@ function itemDoc(x){const left=x.expire?dayDiff(todayISO(),x.expire):null;const 
   <div class="t">${esc(ename(x.empId))}</div>
   <div class="d">${tag(x.kind||'เอกสาร',c)}${esc(x.title||'')}</div>
   <div class="d">${x.issued?'ออกเมื่อ '+fd(x.issued):''}${x.expire?(x.issued?' · ':'')+'หมดอายุ '+fd(x.expire)+(left<0?' (หมดอายุแล้ว)':left<=60?` (อีก ${left} วัน)`:''):''}${x.note?' · '+esc(x.note):''}</div>`,fileLink(x.fileUrl)+editBtn('doc',x.id))}
+const X={views:{},forms:{},desc:{},labels:{},csv:{},detail:[],settings:[],submit:{},act:{},change:{},empForm:[],multi:['training']}; // extension hooks (hrx.js)
 const ITEM={leave:itemLeave,sale:itemSale,swap:itemSwap,warning:itemWarn,health:itemHealth,eval:itemEval,training:itemTraining,doc:itemDoc};
 function recRows(k){
   const q=st.q.trim().toLowerCase();
@@ -571,7 +576,7 @@ function recRows(k){
   if(k==='sale')return db.sales.filter(x=>inYear(x.date)&&match([x.sellerId,x.buyerId])).sort(by('date'));
   if(k==='swap')return db.swaps.filter(x=>(inYear(x.aDate)||inYear(x.bDate))&&match([x.aId,x.bId])).sort(by('aDate'));
   if(k==='doc')return db.docs.filter(x=>match([x.empId])).sort((a,b)=>String(a.expire||'9999').localeCompare(String(b.expire||'9999')));
-  const t={warning:'warnings',health:'health',eval:'evals',training:'trainings'}[k];
+  const t=TBL[k];
   return db[t].filter(x=>inYear(x.date)&&match([x.empId])).sort(by('date'));
 }
 function vRecords(){
@@ -722,6 +727,7 @@ function vSettings(){
     <label class="f">ประเภทการอบรม<textarea class="inp" name="trainingKinds" rows="4">${lines(s.trainingKinds)}</textarea></label>
   </div><div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกการตั้งค่า</button></div></form>
 
+  ${X.settings.map(f=>f()).join('')}
   <form class="panel" data-form="staffkey"><h2>แอปพนักงาน</h2><p class="sub">ให้พนักงานลงเวลา บันทึกมาแทนเวร / แลกเวร และดูประวัติตัวเอง พนักงานไม่เห็นข้อมูลส่วนตัวของคนอื่น ลิงก์: <a href="staff.html" target="_blank" rel="noopener">${esc(new URL('staff.html',location.href).href)}</a></p>
   <p id="skState" class="sub" style="font-weight:700">${skStateText()}</p>
   <div class="hint" style="margin-bottom:12px">พนักงานใส่ <b>รหัสแอปพนักงาน</b> นี้ครั้งเดียวตอนเปิดแอปในเครื่อง (ทุกคนใช้รหัสเดียวกัน) จากนั้นแตะชื่อตัวเอง แล้วจึงใส่ <b>PIN ส่วนตัว</b> ที่ตั้งในหน้าแก้ไขพนักงาน</div>
@@ -841,7 +847,9 @@ function openForm(k,id,pre){
     body=empSel(r)+fld('ประเภท',`<select class="inp" name="kind"><option value="in">เข้างาน</option><option value="out" ${r.kind==='out'?'selected':''}>ออกงาน</option></select>`)+
     fld('วันที่ *',`<input class="inp" type="date" name="date" required value="${iso(at)}">`)+fld('เวลา *',`<input class="inp" type="time" name="time" required value="${pad(at.getHours())}:${pad(at.getMinutes())}">`)+
     fld('เหตุผลที่ลงแทน / แก้ไข',inp('note',r,'placeholder="เช่น ลืมลงเวลา โทรศัพท์เสีย"'),'full');}
-  const d=$('#dlg');d.className='';
+  if(X.forms[k]){[title,body]=X.forms[k](r,id,t)}
+  if(k==='employee')body+=X.empForm.map(f=>f(r)).join('');
+  const d=$('#dlg');d.className=X.forms[k]&&X.forms[k].wide?'wide':'';
   d.innerHTML=`<form data-form="${k}" data-id="${id||''}"><div class="mhead"><h2>${title}</h2><button type="button" class="btn small" data-act="close">${ret?'กลับ':'ปิด'}</button></div>
   <div class="mbody"><div class="grid2">${body}</div></div>
   <div class="mfoot">${id?'<button type="button" class="btn danger" data-act="del" data-k="'+k+'" data-id="'+id+'" style="margin-right:auto">ลบ</button>':''}<button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">${id?'บันทึกการแก้ไข':'บันทึก'}</button></div></form>`;
@@ -866,6 +874,7 @@ function readForm(f){const o={};new FormData(f).forEach((v,k)=>{if(typeof v==='s
 const splitLines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
 async function submit(f){
   const k=f.dataset.form;
+  if(X.submit[k])return X.submit[k](f);
   if(k==='settings'){const o=readForm(f);const s=clone(db.settings);s.org=o.org;s.quota={sick:n(o.sick),personal:n(o.personal),maternity:n(o.maternity)};
     s.vacationRules=o.vac.split('\n').map(l=>l.split('=')).filter(p=>p.length===2&&p[0].trim()!=='').map(p=>({min:n(p[0]),days:n(p[1])}));
     ['shifts','warnLevels','docTypes','healthTypes','trainingKinds'].forEach(x=>s[x]=splitLines(o[x]));
@@ -913,12 +922,14 @@ async function submit(f){
     desc=`${EVALK[o.kind]} ${ename(o.empId)} ${fd(o.date)}${o.score?' คะแนน '+o.score+(o.full?'/'+o.full:''):''}${o.result?' '+RESULT[o.result]:''}`}
   if(k==='att'){const at=new Date(o.date+'T'+o.time);if(isNaN(at))return toast('วันที่หรือเวลาไม่ถูกต้อง');o.at=at.toISOString();delete o.time;o.src=o.src||'manual';
     desc=`ลงเวลา${o.kind==='in'?'เข้า':'ออก'}งาน ${ename(o.empId)} ${fd(o.date)} ${hm(o.at)}${o.note?' ('+o.note+')':''}`}
+  if(X.desc[k]){const r=X.desc[k](o,old,extra);if(r===false)return;desc=r}
   const back=ret;
-  if(k==='training'&&!id){
+  if(X.multi.includes(k)&&!id){
     const ids=new FormData(f).getAll('empIds');if(!ids.length)return toast('เลือกผู้เข้าอบรมอย่างน้อย 1 คน');delete o.empIds;
-    const ops=ids.map((eid,i)=>({action:'upsert',table:'trainings',row:Object.assign({},o,{id:uid()+i,empId:eid})}));
+    const grp=uid();const ops=ids.map((eid,i)=>({action:'upsert',table:tbl,row:Object.assign({},o,{id:uid()+i,empId:eid,grp})}));
     $('#dlg').close();
-    if(await commit(ops.concat(auditOp(`เพิ่ม: อบรม ${o.course} ${fd(o.date)} ผู้เข้าอบรม ${ids.length} คน (${ids.map(i=>emp(i)?.nick||emp(i)?.name).join(', ')})`)))){toast('บันทึกการอบรมแล้ว '+ids.length+' คน');if(back)openDetail(back)}
+    const who=`${ids.length} คน (${ids.map(i=>emp(i)?.nick||emp(i)?.name).join(', ')})`;
+    if(await commit(ops.concat(auditOp(k==='training'?`เพิ่ม: อบรม ${o.course} ${fd(o.date)} ผู้เข้าอบรม ${who}`:`เพิ่ม: ${desc} ผู้เกี่ยวข้อง ${who}`)))){toast('บันทึกแล้ว '+ids.length+' คน');if(back)openDetail(back)}
     return}
   if(k==='training')desc=`อบรม ${o.course} ${ename(o.empId)} ${fd(o.date)}`;
   $('#dlg').close();
@@ -930,7 +941,7 @@ async function del(k,id){
     if(used)return toast('พนักงานคนนี้มีประวัติอยู่ ลบไม่ได้ ให้เปลี่ยนสถานะเป็นลาออกแล้วแทน')}
   const why=prompt('เหตุผลที่ลบ (จะถูกเก็บในประวัติการแก้ไข)');if(why===null)return;
   const label={leave:()=>`${LEAVE[r.type]} ${ename(r.empId)} ${fd(r.start)} ${fmt(n(r.days))} วัน`,sale:()=>`ขายเวร ${fd(r.date)} ${ename(r.sellerId)} → ${ename(r.buyerId)}`,swap:()=>`แลกเวร ${ename(r.aId)} ⇄ ${ename(r.bId)} ${fd(r.aDate)}`,warning:()=>`ใบเตือน ${ename(r.empId)} ${fd(r.date)}`,employee:()=>`พนักงาน ${r.name}`,
-    doc:()=>`เอกสาร ${r.kind} ${r.title||''} ของ ${ename(r.empId)}`,health:()=>`ตรวจสุขภาพ ${ename(r.empId)} ${fd(r.date)}`,eval:()=>`${EVALK[r.kind]} ${ename(r.empId)} ${fd(r.date)}`,training:()=>`อบรม ${r.course} ${ename(r.empId)} ${fd(r.date)}`,att:()=>`ลงเวลา${r.kind==='in'?'เข้า':'ออก'} ${ename(r.empId)} ${fdt(r.at)}`}[k]();
+    doc:()=>`เอกสาร ${r.kind} ${r.title||''} ของ ${ename(r.empId)}`,health:()=>`ตรวจสุขภาพ ${ename(r.empId)} ${fd(r.date)}`,eval:()=>`${EVALK[r.kind]} ${ename(r.empId)} ${fd(r.date)}`,training:()=>`อบรม ${r.course} ${ename(r.empId)} ${fd(r.date)}`,att:()=>`ลงเวลา${r.kind==='in'?'เข้า':'ออก'} ${ename(r.empId)} ${fdt(r.at)}`,...X.labels}[k](r);
   const back=ret;$('#dlg').close();
   if(await commit([{action:'delete',table:tbl,id},auditOp(`ลบ: ${label}${why?' (เหตุผล: '+why+')':''}`)])){toast('ลบแล้ว');if(back&&k!=='employee')openDetail(back)}
 }
@@ -971,6 +982,7 @@ function openDetail(id){
   <div class="list">${ev.map(x=>x[1]).join('')||'<div class="empty">ไม่มีรายการลาหรือเวรในปีนี้</div>'}</div></div>
   <div class="sec"><div class="sec-h"><h3>ลงเวลาล่าสุด</h3><button type="button" class="btn small" data-act="form" data-k="att" data-emp="${id}">+ ลงเวลาแทน</button></div>
   <table class="mini"><thead><tr><th>วันที่</th><th>เข้า</th><th>ออก</th><th>ชั่วโมง</th></tr></thead><tbody>${att.map(p=>`<tr><td>${fd(p.date)}</td><td class="num">${p.in?hm(p.in.at):'-'}</td><td class="num">${p.out?hm(p.out.at):'-'}</td><td class="num">${p.hrs?fmt(p.hrs):'-'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">ยังไม่มีการลงเวลา</td></tr>'}</tbody></table></div>
+  ${X.detail.map(f=>f(e,sec,mine)).join('')}
   <p class="hint" style="margin-top:12px">พิมพ์เมื่อ ${fdt(new Date().toISOString())}</p></div>
   <div class="mfoot"><button type="button" class="btn" data-act="print">พิมพ์ / บันทึก PDF</button><button type="button" class="btn primary" data-act="closeAll">ปิด</button></div>`;
   if(!d.open)d.showModal();d.scrollTop=0;
@@ -989,6 +1001,7 @@ function csvAtt(){
   csv(`${coFile()}ลงเวลา-${m}.csv`,[['วันที่','บริษัท','รหัส','ชื่อ','สาขา','เวลาเข้า','เวลาออก','ชั่วโมง','หมายเหตุ']].concat(ps.map(p=>{const e=emp(p.empId)||{};return [p.date,empCo(e),e.code,e.name,e.branch,p.in?hm(p.in.at):'',p.out?hm(p.out.at)+(localDate(p.out.at)!==p.date?' (+1)':''):'',p.hrs?fmt(p.hrs):'',[p.in?.note,p.out?.note].filter(Boolean).join(' / ')]})));
 }
 function recCsvRows(k){
+  if(X.csv[k])return X.csv[k]();
   const nm=id=>emp(id)?.name||'',br=id=>{const e=emp(id);return e?[empCo(e),e.branch].filter(Boolean).join(' / '):''};
   if(k==='leave')return [['วันเริ่ม','วันสิ้นสุด','จำนวนวัน','ครึ่งวัน','ประเภท','ชื่อ','สาขา','เหตุผล','เลขที่ใบลา','ผู้อนุมัติ','หมายเหตุ','ไฟล์แนบ','บันทึกเมื่อ']].concat(recRows('leave').map(l=>[l.start,l.end,l.days,l.half,LEAVE[l.type],nm(l.empId),br(l.empId),l.reason,l.docNo,l.approver,l.note,fileCol(l.fileUrl),l.createdAt]));
   if(k==='sale')return [['วันที่เวร','เวร','ผู้ขาย','ผู้รับซื้อ','ราคา','เลขที่เอกสาร','ผู้อนุมัติ','หมายเหตุ','บันทึกเมื่อ']].concat(recRows('sale').map(x=>[x.date,x.shift,nm(x.sellerId),nm(x.buyerId),x.price,x.docNo,x.approver,x.note,x.createdAt]));
@@ -1045,6 +1058,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='csvAll')REC.forEach(([k,l],i)=>setTimeout(()=>csv(`${coFile()}${l}-${k==='doc'?todayISO():be(st.year)}.csv`,recCsvRows(k)),i*400));
   else if(a==='backup'){const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=`สำรองข้อมูลHR-${todayISO()}.json`;x.click()}
   else if(a==='sample')sample();
+  else if(X.act[a])X.act[a](b,ev);
   else if(a==='pushLocal'){const d=lsGet(LS);if(!d||!confirm('ส่งข้อมูลที่เก็บในเครื่องนี้ขึ้น Google Sheets ทั้งหมด?'))return;const ops=[];TABLES.forEach(t=>(d[t]||[]).forEach(r=>ops.push({action:'upsert',table:t,row:r})));ops.push(auditOp('ย้ายข้อมูลจากเครื่องขึ้น Google Sheets '+ops.length+' รายการ'));if(await commit(ops))toast('ย้ายข้อมูลขึ้นชีตแล้ว')}
 });
 document.addEventListener('input',ev=>{
@@ -1072,11 +1086,13 @@ document.addEventListener('change',async ev=>{
     catch(err){hint.textContent='อัปโหลดไม่สำเร็จ: '+err.message+' · วางลิงก์ Google Drive แทนได้'}
     finally{hint.classList.remove('uploading');t.value=''}
   }
+  if(X.change[a])X.change[a](t,ev);
   if(a==='restore'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!confirm('นำเข้าข้อมูลจากไฟล์สำรอง? รายการที่ id ซ้ำจะถูกแทนที่'))return;const ops=[];TABLES.forEach(x=>(d[x]||[]).forEach(r=>ops.push({action:'upsert',table:x,row:r})));if(d.settings)ops.push({action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(d.settings)}});ops.push(auditOp('นำเข้าไฟล์สำรอง '+ops.length+' รายการ'));if(await commit(ops))toast('นำเข้าข้อมูลแล้ว')}catch(e){toast('ไฟล์ไม่ถูกต้อง: '+e.message)}}
 });
 document.addEventListener('submit',ev=>{ev.preventDefault();submit(ev.target)});
 $('#dlg').addEventListener('close',()=>{document.body.classList.remove('printing');if(!$('#dlg').open)ret=null});
-load();
 </script>
+<script src="hrx.js"></script>
+<script>load();</script>
 </body>
 </html>

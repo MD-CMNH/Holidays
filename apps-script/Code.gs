@@ -18,11 +18,13 @@
  * แชร์โฟลเดอร์ให้ทีม HR เพื่อให้เปิดไฟล์จากแอปได้
  */
 
-const TABLES = ['employees', 'leaves', 'sales', 'swaps', 'warnings', 'docs', 'health', 'evals', 'trainings', 'attendance', 'audit', 'settings'];
+const TABLES = ['employees', 'leaves', 'sales', 'swaps', 'warnings', 'docs', 'health', 'evals', 'trainings', 'attendance', 'audit', 'settings',
+  'absences', 'incidents', 'acks', 'applicants', 'questions', 'attempts', 'practicals', 'certs'];
 
 function doGet(e) {
   return respond(function () {
     if (e.parameter.action === 'status') return { ok: true, setup: !hasKey() };
+    if (e.parameter.action === 'applyInfo') return applyInfo();
     checkKey(e.parameter.key);
     const ss = SpreadsheetApp.getActive();
     const data = {};
@@ -39,12 +41,15 @@ function doPost(e) {
   return respond(function () {
     const body = JSON.parse(e.postData.contents);
     if (body.action === 'setup') return setupKey(body.newKey);
+    if (body.action === 'apply') return applyForm(body);
     if (String(body.action || '').indexOf('staff') === 0) return staff(body);
     checkKey(body.key);
     if (body.action === 'setkey') return { ok: true, changed: storeKey(body.newKey) };
     if (body.action === 'setstaffkey') return { ok: true, changed: storeKey(body.newKey, 'STAFF_KEY') };
     if (body.action === 'bulk') return bulk(body.ops || []);
     if (body.action === 'upload') return upload(body);
+    if (body.action === 'file') return fileData(body.id);
+    if (body.action === 'nextNo') return { ok: true, no: nextNo(body.prefix) };
     throw new Error('ไม่รู้จักคำสั่ง ' + body.action);
   });
 }
@@ -223,7 +228,10 @@ function staff(body) {
   if (!me) throw new Error('ไม่พบพนักงาน');
   checkPin(me, body.pin);
   const tz = 'Asia/Bangkok', now = new Date(), nowIso = now.toISOString();
+  const clean = function (v) { return String(v || '').slice(0, 200); };
   const who = me.nick || me.name;
+  const base = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), src: 'staff', by: who, createdAt: nowIso, updatedAt: nowIso };
+  const audit = function (text) { return { action: 'upsert', table: 'audit', row: { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), at: nowIso, by: who + ' (แอปพนักงาน)', text: text } }; };
   if (body.action === 'staffMe') {
     const year = Utilities.formatDate(now, tz, 'yyyy'), since = new Date(now.getTime() - 40 * 864e5).toISOString();
     const mine = function (r, keys) { return keys.some(function (k) { return r[k] === me.id; }); };
@@ -232,18 +240,36 @@ function staff(body) {
       attendance: read('attendance').filter(function (r) { return r.empId === me.id && String(r.at) >= since; }),
       leaves: read('leaves').filter(function (r) { return r.empId === me.id && String(r.start).slice(0, 4) === year; }),
       sales: read('sales').filter(function (r) { return mine(r, ['sellerId', 'buyerId']) && String(r.date).slice(0, 4) === year; }),
-      swaps: read('swaps').filter(function (r) { return mine(r, ['aId', 'bId']) && (String(r.aDate).slice(0, 4) === year || String(r.bDate).slice(0, 4) === year); })
+      swaps: read('swaps').filter(function (r) { return mine(r, ['aId', 'bId']) && (String(r.aDate).slice(0, 4) === year || String(r.bDate).slice(0, 4) === year); }),
+      absences: read('absences').filter(function (r) { return r.empId === me.id && String(r.date).slice(0, 4) === year; }),
+      warnings: read('warnings').filter(function (r) { return r.empId === me.id && String(r.date).slice(0, 4) === year; }),
+      incidents: read('incidents').filter(function (r) { return r.empId === me.id && r.hide !== '1' && String(r.date).slice(0, 4) === year; })
+        .map(function (r) { return { date: r.date, kind: r.kind, level: r.level, title: r.title, detail: r.detail, action: r.action, owner: r.owner }; }),
+      vacation: vacInfo(me, settingsMain(read)),
+      acks: read('acks').filter(function (r) { return r.empId === me.id; }).map(function (r) { return { version: r.version, at: r.at }; }),
+      attempts: read('attempts').filter(function (r) { return r.empId === me.id; }).map(function (r) { return { exam: r.exam, set: r.set, score: r.score, total: r.total, pct: r.pct, passed: r.passed, at: r.at }; }),
+      practicals: read('practicals').filter(function (r) { return r.empId === me.id && r.shared === '1'; }),
+      certs: read('certs').filter(function (r) { return r.empId === me.id; }),
+      etype: me.etype || 'staff', startDate: me.startDate || ''
     };
   }
-  const base = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), src: 'staff', by: who, createdAt: nowIso, updatedAt: nowIso };
-  const audit = function (text) { return { action: 'upsert', table: 'audit', row: { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), at: nowIso, by: who + ' (แอปพนักงาน)', text: text } }; };
+  if (body.action === 'staffAck') {
+    const ver = clean(body.version);
+    bulk([{ action: 'upsert', table: 'acks', row: Object.assign({}, base, { empId: me.id, version: ver, at: nowIso }) }, audit('รับทราบกฎระเบียบ ฉบับ ' + ver + ': ' + who)]);
+    return { ok: true, at: nowIso };
+  }
+  if (body.action === 'staffExamStart') return examStart(me, body.exam, read);
+  if (body.action === 'staffExamSubmit') {
+    const r = examSubmit(me, body, read, base);
+    bulk([{ action: 'upsert', table: 'attempts', row: r.row }, audit('ทำแบบทดสอบ ' + r.name + ': ' + who + ' ได้ ' + r.row.score + '/' + r.row.total + (r.row.passed === '1' ? ' ผ่าน' : ' ไม่ผ่าน'))]);
+    return { ok: true, score: r.row.score, total: r.row.total, pct: r.row.pct, passed: r.row.passed === '1', passPct: r.passPct };
+  }
   const other = function (id) {
     const o = emps.filter(function (e) { return e.id === id && e.status !== 'resigned'; })[0];
     if (!o || o.id === me.id) throw new Error('เลือกเพื่อนร่วมงานให้ถูกต้อง');
     return o;
   };
   const day = function (v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) throw new Error('วันที่ไม่ถูกต้อง'); return String(v); };
-  const clean = function (v) { return String(v || '').slice(0, 200); };
   if (body.action === 'staffPunch') {
     if (body.kind !== 'in' && body.kind !== 'out') throw new Error('ประเภทไม่ถูกต้อง');
     const row = Object.assign({}, base, { empId: me.id, kind: body.kind, at: nowIso, date: Utilities.formatDate(now, tz, 'yyyy-MM-dd') });
@@ -297,4 +323,183 @@ function upload(body) {
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HHmm');
   const file = folder().createFile(Utilities.newBlob(bytes, body.mime, stamp + ' ' + name));
   return { ok: true, url: file.getUrl(), id: file.getId() };
+}
+
+
+/* ---------- settings helpers ---------- */
+function settingsMain(read) {
+  const st = read('settings').filter(function (r) { return r.id === 'main'; })[0];
+  try { return st && st.json ? JSON.parse(st.json) : {}; } catch (e) { return {}; }
+}
+
+function vacInfo(me, s) {
+  const tz = 'Asia/Bangkok', now = new Date();
+  let ent = 0;
+  if (String(me.vacOverride === undefined ? '' : me.vacOverride).trim() !== '') ent = Number(me.vacOverride) || 0;
+  else if (me.startDate) {
+    const st = new Date(String(me.startDate).slice(0, 10) + 'T00:00:00+07:00');
+    let y = now.getFullYear() - st.getFullYear();
+    const md = (now.getMonth() - st.getMonth()) * 100 + (now.getDate() - st.getDate());
+    if (md < 0) y--;
+    const rules = (s.vacationRules || [{ min: 0, days: 0 }, { min: 1, days: 6 }, { min: 3, days: 8 }, { min: 5, days: 10 }]).slice().sort(function (a, b) { return a.min - b.min; });
+    rules.forEach(function (r) { if (y >= Number(r.min)) ent = Number(r.days); });
+  }
+  const q = s.quota || {};
+  return { vacEnt: ent, sick: q.sick === undefined ? 30 : q.sick, personal: q.personal === undefined ? 3 : q.personal, year: Utilities.formatDate(now, tz, 'yyyy') };
+}
+
+const DEFAULT_EXAMS = [
+  { key: 'orient_intern', name: 'ปฐมนิเทศ White Note / Sign (นักศึกษาฝึกงาน)', audience: ['intern'], count: 5, passPct: 100, after: [] },
+  { key: 'orient_staff', name: 'ปฐมนิเทศพนักงานใหม่', audience: ['staff'], count: 20, passPct: 100, after: [] },
+  { key: 'theory', name: 'ภาคทฤษฎี', audience: ['staff', 'intern', 'external'], count: 100, passPct: 80, after: ['orient_staff', 'orient_intern'] }
+];
+function examsOf(s) { return (s.exams && s.exams.length) ? s.exams : DEFAULT_EXAMS; }
+
+function passedExam(attempts, empId, key) {
+  return attempts.some(function (a) { return a.empId === empId && a.exam === key && a.passed === '1'; });
+}
+
+function examStart(me, key, read) {
+  const s = settingsMain(read), type = me.etype || 'staff';
+  const ex = examsOf(s).filter(function (x) { return x.key === key; })[0];
+  if (!ex) throw new Error('ไม่พบแบบทดสอบ');
+  if ((ex.audience || []).indexOf(type) < 0) throw new Error('แบบทดสอบนี้ไม่ใช่สำหรับคุณ');
+  const attempts = read('attempts');
+  if (passedExam(attempts, me.id, key)) throw new Error('คุณสอบผ่านแบบทดสอบนี้แล้ว');
+  const exams = examsOf(s);
+  const need = (ex.after || []).filter(function (k) { const o = exams.filter(function (x) { return x.key === k; })[0]; return o && (o.audience || []).indexOf(type) >= 0; });
+  const miss = need.filter(function (k) { return !passedExam(attempts, me.id, k); });
+  if (miss.length) throw new Error('ต้องสอบผ่าน "' + exams.filter(function (x) { return x.key === miss[0]; })[0].name + '" ก่อน');
+  const tries = attempts.filter(function (a) { return a.empId === me.id && a.exam === key; }).length;
+  const setName = tries % 2 === 0 ? 'A' : 'B';
+  const year = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy');
+  let bank = read('questions').filter(function (q) { return q.bank === key && q.active !== '0' && (!q.year || String(q.year) === year || String(q.year) === String(Number(year) + 543)); });
+  let inSet = bank.filter(function (q) { return !q.set || String(q.set).toUpperCase().indexOf(setName) >= 0; });
+  if (!inSet.length) inSet = bank;
+  if (!inSet.length) throw new Error('ยังไม่มีข้อสอบในคลัง แจ้ง HR');
+  const qs = shuffle(inSet).slice(0, Math.min(Number(ex.count) || inSet.length, inSet.length));
+  const pack = qs.map(function (q) {
+    const ch = [q.c1, q.c2, q.c3, q.c4, q.c5].map(function (c, i) { return { t: c, i: i + 1 }; }).filter(function (c) { return c.t !== undefined && String(c.t) !== ''; });
+    return { q: q, ch: shuffle(ch) };
+  });
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('exam_' + token, JSON.stringify({ empId: me.id, exam: key, set: setName, at: new Date().toISOString(), items: pack.map(function (p) { return { id: p.q.id, ans: Number(p.q.ans), map: p.ch.map(function (c) { return c.i; }) }; }) }), 6 * 3600);
+  return { ok: true, token: token, name: ex.name, set: setName, passPct: ex.passPct, questions: pack.map(function (p) { return { t: String(p.q.text || ''), img: p.q.img || '', c: p.ch.map(function (c) { return String(c.t); }) }; }) };
+}
+
+function examSubmit(me, body, read, base) {
+  const cache = CacheService.getScriptCache(), k = 'exam_' + String(body.token || '');
+  const raw = cache.get(k);
+  if (!raw) throw new Error('หมดเวลาทำแบบทดสอบ (เกิน 6 ชั่วโมง) หรือส่งไปแล้ว เริ่มใหม่อีกครั้ง');
+  const p = JSON.parse(raw);
+  if (p.empId !== me.id) throw new Error('แบบทดสอบนี้ไม่ใช่ของคุณ');
+  const s = settingsMain(read), ex = examsOf(s).filter(function (x) { return x.key === p.exam; })[0] || { name: p.exam, passPct: 100 };
+  const ans = body.answers || [];
+  let score = 0;
+  const detail = p.items.map(function (it, i) {
+    const pick = Number(ans[i]);
+    const orig = pick >= 0 && pick < it.map.length ? it.map[pick] : 0;
+    const ok = orig === it.ans;
+    if (ok) score++;
+    return [it.id, orig, ok ? 1 : 0];
+  });
+  const total = p.items.length, pct = total ? Math.round(score * 1000 / total) / 10 : 0;
+  const passPct = Number(ex.passPct) || 100;
+  cache.remove(k);
+  const now = new Date().toISOString();
+  const row = Object.assign({}, base, { empId: me.id, exam: p.exam, set: p.set, score: score, total: total, pct: pct, passed: pct >= passPct ? '1' : '0', startedAt: p.at, at: now, detail: JSON.stringify(detail) });
+  return { row: row, name: ex.name, passPct: passPct };
+}
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+/* ---------- running numbers (applications, certificates) ---------- */
+function nextNo(prefix) {
+  prefix = String(prefix || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 30);
+  if (!prefix) throw new Error('ไม่มีรหัสนำหน้าเลขที่');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const p = PropertiesService.getScriptProperties(), k = 'SEQ_' + prefix;
+    const n = Number(p.getProperty(k) || 0) + 1;
+    p.setProperty(k, String(n));
+    return prefix + '-' + ('000' + n).slice(-4);
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- public application form ---------- */
+function applyInfo() {
+  const ss = SpreadsheetApp.getActive();
+  const read = function (t) { const sh = ss.getSheetByName(t); return sh ? readSheet(sh) : []; };
+  const s = settingsMain(read);
+  const cos = (s.companies || []).map(function (c) { return { code: c.code, name: c.name }; });
+  return { ok: true, org: s.org || '', companies: cos, rules: s.rules || null, positions: s.positions || [], apply: s.apply || {} };
+}
+
+function applyForm(body) {
+  const cache = CacheService.getScriptCache();
+  const hits = Number(cache.get('apply_hits') || 0);
+  if (hits >= 40) throw new Error('มีผู้ส่งใบสมัครจำนวนมากในช่วงนี้ ลองใหม่ในอีกสักครู่');
+  cache.put('apply_hits', String(hits + 1), 900);
+  const f = body.form || {};
+  const txt = function (k, max) { return String(f[k] === undefined ? '' : f[k]).trim().slice(0, max || 300); };
+  if (!txt('name') || !txt('phone')) throw new Error('กรอกชื่อและเบอร์โทรให้ครบ');
+  if (f.consentRules !== true || f.consentPdpa !== true) throw new Error('ต้องยืนยันการรับทราบกฎระเบียบและยินยอมให้เก็บข้อมูล');
+  const ss = SpreadsheetApp.getActive();
+  const read = function (t) { const sh = ss.getSheetByName(t); return sh ? readSheet(sh) : []; };
+  const s = settingsMain(read);
+  const co = (s.companies || []).filter(function (c) { return c.code === f.company; })[0];
+  const coCode = co ? co.code : 'CMNH';
+  const type = ['staff', 'intern', 'external'].indexOf(f.type) >= 0 ? f.type : 'staff';
+  const files = body.files || [];
+  if (files.length > 8) throw new Error('แนบไฟล์ได้ไม่เกิน 8 ไฟล์');
+  let size = 0;
+  files.forEach(function (x) { size += String(x.data || '').length * 0.75; });
+  if (size > 25 * 1024 * 1024) throw new Error('ไฟล์รวมใหญ่เกิน 25 MB');
+  const be = Number(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy')) + 543;
+  const code = nextNo('APP-' + coCode + '-' + be);
+  const dir = subFolder('ใบสมัคร ' + be).createFolder(code + ' ' + txt('name', 80).replace(/[\\/:*?"<>|]/g, ' '));
+  const saved = files.map(function (x) {
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(x.mime || '')) throw new Error('รับเฉพาะไฟล์รูปภาพหรือ PDF');
+    const kind = ['photo', 'idcard', 'education', 'other'].indexOf(x.kind) >= 0 ? x.kind : 'other';
+    const bytes = Utilities.base64Decode(x.data || '');
+    const nm = code + ' ' + kind + ' ' + String(x.name || '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 80);
+    const file = dir.createFile(Utilities.newBlob(bytes, x.mime, nm));
+    return { kind: kind, name: String(x.name || '').slice(0, 80), id: file.getId(), url: file.getUrl(), mime: x.mime };
+  });
+  const thumb = String(body.thumb || '');
+  const now = new Date().toISOString();
+  const keys = ['prefix', 'name', 'nameEn', 'nick', 'birthDate', 'idNo', 'phone', 'contact', 'address', 'emergency', 'eduLevel', 'eduSchool', 'eduMajor', 'eduYear', 'workHistory', 'license', 'position', 'startWish', 'school', 'internFrom', 'internTo', 'note', 'signName'];
+  const row = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), code: code, company: coCode, type: type, status: 'new', createdAt: now, updatedAt: now, rulesVersion: txt('rulesVersion', 20), consentAt: now, files: JSON.stringify(saved), folderUrl: dir.getUrl() };
+  keys.forEach(function (k) { row[k] = txt(k, k === 'workHistory' || k === 'address' ? 1500 : 300); });
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(thumb) && thumb.length < 40000) row.photo = thumb;
+  if (s.rules) { const snap = JSON.stringify(s.rules); if (snap.length < 45000) { row.rulesSnapshot = snap; row.rulesVersion = String(s.rules.version || row.rulesVersion); } }
+  bulk([{ action: 'upsert', table: 'applicants', row: row }, { action: 'upsert', table: 'audit', row: { id: Utilities.getUuid().replace(/-/g, '').slice(0, 14), at: now, by: 'ใบสมัครออนไลน์', text: 'ใบสมัครใหม่ ' + code + ' ' + row.name } }]);
+  return { ok: true, code: code };
+}
+
+function subFolder(name) {
+  const root = folder(), it = root.getFoldersByName(name);
+  return it.hasNext() ? it.next() : root.createFolder(name);
+}
+
+// HR reads an attached file (to build the printable document set); only files under the app's own folder
+function fileData(id) {
+  const file = DriveApp.getFileById(String(id || ''));
+  const rootId = folder().getId();
+  let ok = false, guard = 0;
+  let parents = file.getParents();
+  while (parents.hasNext() && !ok && guard++ < 6) {
+    const p = parents.next();
+    if (p.getId() === rootId) { ok = true; break; }
+    parents = p.getParents();
+  }
+  if (!ok) throw new Error('ไฟล์นี้ไม่ได้อยู่ในโฟลเดอร์ของระบบ');
+  const blob = file.getBlob();
+  if (blob.getBytes().length > 15 * 1024 * 1024) throw new Error('ไฟล์ใหญ่เกินไป');
+  return { ok: true, mime: blob.getContentType(), name: file.getName(), data: Utilities.base64Encode(blob.getBytes()) };
 }

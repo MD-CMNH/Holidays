@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<title>ใบสมัครงาน / ลงทะเบียน · CMNH & Tranquila</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header><div><span class="org" id="org">CMNH & Tranquila</span><h1 style="font-size:24px;margin-top:6px"><a href="home.html" style="color:inherit;text-decoration:none" aria-label="หน้าแรก">‹</a> ใบสมัครงาน / ลงทะเบียน</h1></div></header>
+  <main id="view"><div class="panel center">กำลังโหลด…</div></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwM2_3rVNY2xS0Qdug65XUf6r6rJoorX4bFTpk2jA7rh11WAW4mGJ9fJ3gicUQwczHc/exec';
+const DEF_COS=[{code:'CMNH',name:'บริษัทซีเอ็มเอ็นเอช 2012 จำกัด'},{code:'TQL',name:'บริษัทแทรงควิลา จำกัด'}];
+const TYPES={staff:'พนักงานใหม่',intern:'นักศึกษาฝึกงาน',external:'บุคคลภายนอก (สมัครสอบ / อบรม)'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),4200)}
+const lines2html=t=>{let h='',ul=false;String(t||'').split('\n').forEach(l=>{const m=/^\s*[-•]\s*(.*)$/.exec(l);if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${esc(l)}</p>`}});if(ul)h+='</ul>';return h};
+let INFO={companies:DEF_COS,rules:null,positions:[]},FILES={photo:[],idcard:[],education:[],other:[]},TYPE='staff',busy=false;
+const KIND={photo:['รูปถ่ายหน้าตรง',1,true],idcard:['สำเนาบัตรประชาชน (หน้า-หลัง)',2,true],education:['สำเนาวุฒิการศึกษา / ใบรับรองการเป็นนักศึกษา',3,false],other:['เอกสารอื่นๆ เช่น ใบประกอบวิชาชีพ ทะเบียนบ้าน ใบรับรองแพทย์',3,false]};
+
+async function load(){
+  try{const j=await (await fetch(API_URL+'?action=applyInfo')).json();if(j.ok){INFO=Object.assign(INFO,j);if(!INFO.companies.length)INFO.companies=DEF_COS}}catch(e){}
+  render();
+}
+const fld=(label,html,req)=>`<label class="f">${label}${req?' <span class="req">*</span>':''}${html}</label>`;
+const inp=(name,extra='')=>`<input class="inp" name="${name}" ${extra}>`;
+function fileBox(k){const [label,max,req]=KIND[k];const L=FILES[k];
+  return `<div class="f"><span>${label}${req?' <span class="req">*</span>':''} <span class="sub" style="font-weight:500">(รูปภาพหรือ PDF สูงสุด ${max} ไฟล์)</span></span><div class="files">
+  ${L.map((f,i)=>`<div class="file">${f.preview?`<img src="${f.preview}" alt="">`:'<span style="font-size:30px">📄</span>'}<span class="nm">${esc(f.name)}</span><button type="button" class="btn small" data-act="rm" data-k="${k}" data-i="${i}">ลบ</button></div>`).join('')}
+  ${L.length<max?`<label class="btn" style="display:flex;align-items:center;justify-content:center">📷 ถ่ายรูป / เลือกไฟล์<input type="file" accept="image/*,application/pdf" data-act="file" data-k="${k}" hidden ${k==='photo'?'':'multiple'}></label>`:''}</div></div>`}
+function render(){
+  const R=INFO.rules;
+  $('#view').innerHTML=`<form class="stack" data-form="apply" novalidate>
+  <div class="panel stack"><h2 class="sec-t">1. สมัครในฐานะ</h2>
+    <div class="seg">${Object.entries(TYPES).map(([k,l])=>`<button type="button" data-act="type" data-k="${k}" aria-pressed="${TYPE===k}">${esc(l.split(' (')[0])}</button>`).join('')}</div>
+    ${TYPE==='external'?'<div class="note">บุคคลภายนอกสมัครสอบภาคทฤษฎีและภาคปฏิบัติเพื่อรับใบประกาศของหน่วยงานได้ (ค่าธรรมเนียมแจ้งภายหลัง)</div>':''}
+    ${fld('หน่วยงาน',`<select class="inp" name="company">${INFO.companies.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select>`,1)}
+    ${TYPE==='staff'?fld('ตำแหน่งที่สมัคร',INFO.positions.length?`<select class="inp" name="position"><option value="">เลือกตำแหน่ง</option>${INFO.positions.map(p=>`<option>${esc(p)}</option>`).join('')}<option>อื่นๆ</option></select>`:inp('position'),1)+fld('วันที่พร้อมเริ่มงาน',inp('startWish','type="date"')):''}
+    ${TYPE==='intern'?fld('สถานศึกษา / คณะ',inp('school'),1)+`<div class="two">${fld('ฝึกงานตั้งแต่',inp('internFrom','type="date"'))}${fld('ถึง',inp('internTo','type="date"'))}</div>`:''}</div>
+  <div class="panel stack"><h2 class="sec-t">2. ข้อมูลส่วนตัว</h2>
+    <div class="two">${fld('คำนำหน้า',`<select class="inp" name="prefix"><option>นางสาว</option><option>นาง</option><option>นาย</option><option value="">อื่นๆ</option></select>`)}${fld('ชื่อเล่น',inp('nick'))}</div>
+    ${fld('ชื่อ-นามสกุล (ภาษาไทย)',inp('name','required autocomplete="name"'),1)}${fld('ชื่อ-นามสกุล (ภาษาอังกฤษ)',inp('nameEn'))}
+    <div class="two">${fld('วันเกิด',inp('birthDate','type="date"'),1)}${fld('เลขบัตรประชาชน',inp('idNo','inputmode="numeric" maxlength="17"'),1)}</div>
+    <div class="two">${fld('เบอร์โทร',inp('phone','type="tel" required autocomplete="tel"'),1)}${fld('อีเมล / LINE ID',inp('contact'))}</div>
+    ${fld('ที่อยู่ปัจจุบัน',`<textarea class="inp" name="address" rows="2"></textarea>`,1)}
+    ${fld('ผู้ติดต่อกรณีฉุกเฉิน (ชื่อ / ความสัมพันธ์ / เบอร์)',inp('emergency'),1)}</div>
+  <div class="panel stack"><h2 class="sec-t">3. การศึกษาและประสบการณ์</h2>
+    <div class="two">${fld('วุฒิสูงสุด',`<select class="inp" name="eduLevel"><option value="">เลือก</option>${['ต่ำกว่า ม.3','ม.3','ม.6 / ปวช.','ปวส. / อนุปริญญา','ประกาศนียบัตรผู้ช่วยพยาบาล / ผู้ดูแล','ปริญญาตรี','สูงกว่าปริญญาตรี','กำลังศึกษา'].map(x=>`<option>${x}</option>`).join('')}</select>`)}${fld('ปีที่จบ',inp('eduYear','inputmode="numeric" placeholder="เช่น 2565"'))}</div>
+    ${fld('สถาบัน',inp('eduSchool'))}${fld('สาขา / หลักสูตร',inp('eduMajor'))}
+    ${fld('เลขที่ใบประกอบวิชาชีพ / ใบรับรอง (ถ้ามี)',inp('license'))}
+    ${TYPE!=='intern'?fld('ประวัติการทำงาน (ที่ทำงาน ตำแหน่ง ช่วงเวลา)',`<textarea class="inp" name="workHistory" rows="3"></textarea>`):''}
+    ${fld('หมายเหตุถึง HR',inp('note'))}</div>
+  <div class="panel stack"><h2 class="sec-t">4. แนบเอกสาร</h2><p class="sub" style="margin-top:-8px">ถ่ายรูปเอกสารให้ชัด เห็นครบทั้งใบ ระบบย่อขนาดรูปให้อัตโนมัติ</p>
+    ${Object.keys(KIND).map(fileBox).join('')}</div>
+  <div class="panel stack"><h2 class="sec-t">5. กฎระเบียบและการยินยอม</h2>
+    ${R&&R.sections&&R.sections.length?`<p class="sub" style="margin-top:-8px">อ่านกฎระเบียบและวัฒนธรรมองค์กร ฉบับที่ ${esc(R.version)}</p><div class="rulesbox rules">${R.sections.map((s,i)=>`<h3>${i+1}. ${esc(s.title)}</h3>${lines2html(s.body)}`).join('')}</div>`:''}
+    <label class="chk"><input type="checkbox" name="consentRules"> ข้าพเจ้าได้อ่านและรับทราบกฎระเบียบ และจะปฏิบัติตามข้อตกลง/สัญญาของหน่วยงาน</label>
+    <label class="chk"><input type="checkbox" name="consentPdpa"> ข้าพเจ้ายินยอมให้หน่วยงานเก็บและใช้ข้อมูลส่วนบุคคลและเอกสารที่แนบ เพื่อพิจารณารับเข้าทำงาน/ฝึกงาน การบริหารงานบุคคล และการประเมินผล</label>
+    <label class="chk"><input type="checkbox" name="consentTrue"> ข้อมูลและเอกสารทั้งหมดเป็นความจริง</label>
+    ${fld('พิมพ์ชื่อ-นามสกุล เพื่อยืนยัน (แทนลายเซ็นออนไลน์)',inp('signName'),1)}
+    <div class="note">หลังส่งแล้ว จะได้รับ <b>รหัสใบสมัคร</b> ให้นำรหัสนี้ไปติดต่อฝ่ายบุคคล เพื่อเซ็นแบบฟอร์มกระดาษตามระเบียบของหน่วยงาน</div>
+    <button class="btn primary big" ${busy?'disabled':''}>${busy?'กำลังส่ง…':'ส่งใบสมัคร'}</button></div></form>`;
+  $('#org').textContent=INFO.org||'CMNH & Tranquila';
+}
+function snapshot(){const f=$('form[data-form=apply]');if(!f)return {};const o={};[...f.elements].forEach(el=>{if(!el.name)return;o[el.name]=el.type==='checkbox'?el.checked:el.value});return o}
+function restore(o){const f=$('form[data-form=apply]');[...f.elements].forEach(el=>{if(!el.name||!(el.name in o))return;if(el.type==='checkbox')el.checked=o[el.name];else el.value=o[el.name]})}
+function rerender(){const o=snapshot();render();restore(o)}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('เปิดรูปไม่ได้: '+file.name))};img.src=u})}
+function draw(img,max,q,square){const c=document.createElement('canvas');let sx=0,sy=0,sw=img.width,sh=img.height;if(square){const s=Math.min(sw,sh);sx=(sw-s)/2;sy=(sh-s)/2;sw=sh=s}const k=Math.min(1,max/Math.max(sw,sh));c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
+async function addFile(k,file){
+  if(/^image\//.test(file.type)){const img=await loadImg(file);const data=draw(img,1600,.85);return {kind:k,name:file.name.replace(/\.[^.]+$/,'')+'.jpg',mime:'image/jpeg',data,preview:draw(img,160,.7,true),thumb:k==='photo'?draw(img,240,.75,true):''}}
+  if(file.type==='application/pdf'){if(file.size>8*1024*1024)throw new Error('PDF ใหญ่เกิน 8 MB: '+file.name);return {kind:k,name:file.name,mime:'application/pdf',data:await b64(file)}}
+  throw new Error('รับเฉพาะรูปภาพหรือ PDF: '+file.name);
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='type'){const o=snapshot();TYPE=b.dataset.k;render();restore(o)}
+  if(a==='rm'){FILES[b.dataset.k].splice(+b.dataset.i,1);rerender()}
+  if(a==='again'){FILES={photo:[],idcard:[],education:[],other:[]};render();scrollTo(0,0)}
+});
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.dataset.act!=='file')return;const k=t.dataset.k,max=KIND[k][1];
+  for(const f of [...t.files]){if(FILES[k].length>=max){toast(`แนบได้สูงสุด ${max} ไฟล์`);break}try{FILES[k].push(await addFile(k,f))}catch(e){toast(e.message)}}
+  t.value='';rerender()});
+document.addEventListener('submit',async ev=>{ev.preventDefault();if(busy)return;const o=snapshot();
+  const need=[['name','ชื่อ-นามสกุล'],['birthDate','วันเกิด'],['idNo','เลขบัตรประชาชน'],['phone','เบอร์โทร'],['address','ที่อยู่'],['emergency','ผู้ติดต่อกรณีฉุกเฉิน'],['signName','ชื่อยืนยัน']].concat(TYPE==='staff'?[['position','ตำแหน่งที่สมัคร']]:TYPE==='intern'?[['school','สถานศึกษา']]:[]);
+  const miss=need.filter(([k])=>!String(o[k]||'').trim());if(miss.length)return toast('กรอกให้ครบ: '+miss.map(x=>x[1]).join(', '));
+  const id=String(o.idNo).replace(/\D/g,'');if(id.length!==13)return toast('เลขบัตรประชาชนต้องมี 13 หลัก');
+  if(!/^0\d{8,9}$/.test(String(o.phone).replace(/[\s-]/g,'')))return toast('เบอร์โทรไม่ถูกต้อง');
+  if(!FILES.photo.length||!FILES.idcard.length)return toast('แนบรูปถ่ายและสำเนาบัตรประชาชนด้วย');
+  if(!o.consentRules||!o.consentPdpa||!o.consentTrue)return toast('ติ๊กยืนยันให้ครบทั้ง 3 ข้อ');
+  const all=Object.values(FILES).flat();const size=all.reduce((a,f)=>a+f.data.length*.75,0);if(size>24*1024*1024)return toast('ไฟล์รวมใหญ่เกินไป ลดจำนวนหรือขนาดไฟล์');
+  busy=true;rerender();
+  const form=Object.assign({},o,{type:TYPE,idNo:id,rulesVersion:INFO.rules?String(INFO.rules.version||''):'',consentRules:!!o.consentRules,consentPdpa:!!o.consentPdpa});
+  delete form.consentTrue;
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'apply',form,thumb:(FILES.photo[0]||{}).thumb||'',files:all.map(f=>({kind:f.kind,name:f.name,mime:f.mime,data:f.data.split(',')[1]}))})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');
+    busy=false;$('#view').innerHTML=`<div class="panel center stack" style="padding:28px 16px"><div class="ok">✅</div><h2>ส่งใบสมัครแล้ว</h2><p class="sub" style="font-size:16px">รหัสใบสมัครของคุณ</p><div class="clock" style="font-size:30px">${esc(j.code)}</div>
+    <p>ถ่ายภาพหน้าจอนี้ไว้ แล้วนำรหัสไปติดต่อฝ่ายบุคคล เพื่อเซ็นแบบฟอร์มกระดาษ</p><button type="button" class="btn big" data-act="again">กรอกใบสมัครใหม่</button></div>`;scrollTo(0,0)}
+  catch(e){busy=false;rerender();toast('ส่งไม่สำเร็จ: '+e.message+(/ไม่รู้จักคำสั่ง/.test(e.message)?' (ระบบยังไม่เปิดรับใบสมัคร แจ้ง HR)':''))}
+});
+addEventListener('beforeunload',e=>{if(Object.values(FILES).flat().length&&$('form[data-form=apply]')){e.preventDefault();e.returnValue=''}});
+load();
+</script>
+</body>
+</html>

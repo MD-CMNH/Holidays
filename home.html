@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<title>CMNH & Tranquila · ระบบบุคลากร</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header><div><span class="org">บริษัทซีเอ็มเอ็นเอช 2012 จำกัด · บริษัทแทรงควิลา จำกัด</span><h1 style="font-size:26px;margin-top:8px">ระบบบุคลากร CMNH & Tranquila</h1><p class="sub">แอปเดียวสำหรับทุกคน เลือกว่าคุณคือใคร</p></div></header>
+  <div class="roles">
+    <a class="btn big role" href="staff.html" style="justify-content:flex-start;text-align:left;background:var(--green);color:#000"><span class="ic">🧑‍⚕️</span><span><b>พนักงาน / นักศึกษาฝึกงาน</b><span style="color:#000">ลงเวลา แลกเวร ประวัติของฉัน กฎระเบียบ แบบทดสอบ ผลประเมิน</span></span></a>
+    <a class="btn big role" href="index.html" style="justify-content:flex-start;text-align:left;background:var(--accent);color:#000"><span class="ic">🗂️</span><span><b>หัวหน้า / ฝ่ายบุคคล (HR)</b><span style="color:#000">แฟ้มพนักงาน KPI ขาด/สาย อุบัติการณ์ ประเมินภาคปฏิบัติ ใบสมัคร ใบประกาศ</span></span></a>
+    <a class="btn big role" href="apply.html" style="justify-content:flex-start;text-align:left"><span class="ic">📝</span><span><b>สมัครงาน / ลงทะเบียน / สมัครสอบ</b><span>พนักงานใหม่ นักศึกษาฝึกงาน และบุคคลภายนอก กรอกข้อมูลและแนบเอกสาร</span></span></a>
+  </div>
+  <div class="panel" id="install" style="margin-top:22px;display:none"><b>ติดตั้งเป็นแอปบนมือถือ</b><p class="sub" id="installTxt"></p><button type="button" class="btn primary" id="installBtn" hidden>ติดตั้งแอป</button></div>
+</div>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+if(!standalone){const box=document.getElementById('install'),t=document.getElementById('installTxt');box.style.display='block';
+  t.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'iPhone: เปิดหน้านี้ใน Safari กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศร) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"':'Android: กดปุ่ม "ติดตั้งแอป" ด้านล่าง หรือเมนู ⋮ ของ Chrome แล้วเลือก "ติดตั้งแอป / เพิ่มลงในหน้าจอหลัก"'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').hidden=false});
+document.getElementById('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('installBtn').hidden=true};
+</script>
+</body>
+</html>
