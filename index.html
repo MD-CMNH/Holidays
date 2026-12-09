@@ -45,13 +45,19 @@ h1{font-size:32px;line-height:1.15;margin:10px 0 0;font-weight:600;letter-spacin
 .mode i{width:10px;height:10px;border-radius:50%;background:var(--c-unpaid);border:2px solid #000;display:inline-block}
 .mode.online i{background:var(--c-vacation)}.mode.error i{background:var(--c-warn)}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--surface);border-top:var(--bw) solid var(--border);border-bottom:var(--bw) solid var(--border);padding-top:env(safe-area-inset-top,0px);margin-top:12px}
-nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+nav.tabs .wrap{padding-top:8px;padding-bottom:8px}
+nav.tabs .tg,nav.tabs .ts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .tg button{font-size:16px;padding:8px 14px}
+nav.tabs .tg .out{margin-left:auto;font-weight:500;color:var(--muted)}
+nav.tabs .ts{margin-top:8px;padding-top:8px;border-top:2px dashed var(--border)}
+nav.tabs .ts button{font-size:14px;font-weight:500;padding:4px 12px;border:2px solid var(--border);border-radius:999px}
+nav.tabs .ts button[aria-current="true"]{background:var(--accent);color:#000;border-color:#000;font-weight:700}
 nav.tabs button{border:2px solid transparent;background:none;padding:6px 14px;white-space:nowrap;cursor:pointer;font-weight:600;border-radius:var(--radius-s)}
 nav.tabs button:hover{border-color:var(--border)}
 nav.tabs button[aria-current="true"]{background:#000;color:var(--accent);border-color:#000}
 main{padding:20px 0 80px}
 h2{font-size:21px;margin:0 0 4px;font-weight:600}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .inp,select.inp,textarea.inp{border:var(--bw) solid var(--border);background:var(--surface);border-radius:var(--radius-s);padding:8px 10px;min-height:42px;width:100%;box-shadow:var(--sh-s)}
 .inp:focus{outline:none;box-shadow:var(--sh);background:var(--hover)}
@@ -60,15 +66,17 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .btn{border:var(--bw) solid var(--border);background:var(--surface);border-radius:var(--radius-s);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:700;white-space:nowrap;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
 .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
-.btn.primary{background:var(--accent);color:#000}
+.btn.primary{background:var(--accent);color:#000;font-weight:700}
+.btn:not(.primary):not(.danger){font-weight:600}
+.btn.small:not(.primary){font-weight:500}
 .btn.danger{background:var(--c-warn);color:#000}
-.btn.small{min-height:32px;padding:3px 10px;font-size:13px;box-shadow:var(--sh-s)}
+.btn.small{min-height:34px;padding:3px 10px;font-size:14px;box-shadow:var(--sh-s)}
 .btn.small:active{transform:translate(2px,2px)}
 .panel{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--radius-m);padding:18px;margin-bottom:20px;box-shadow:var(--sh)}
-.totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
 .totals div{padding:10px 14px;border:var(--bw) solid var(--border);border-radius:var(--radius-m);background:var(--surface);box-shadow:var(--sh)}
 .totals b{display:block;font-family:"Mitr",sans-serif;font-size:26px;font-weight:600;line-height:1.2}
-.totals span{font-size:12px;font-weight:600}
+.totals span{font-size:14px;font-weight:600;line-height:1.35;display:block}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid #000;margin-right:6px;vertical-align:-1px}
 /* Employee ledger rows */
 .ledger{border:var(--bw) solid var(--border);border-radius:var(--radius-m);background:var(--surface);overflow:hidden;box-shadow:6px 6px 0 var(--shadow)}
@@ -79,7 +87,7 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .lrow:hover{background:var(--hover)}
 .ename{font-weight:700;line-height:1.3}
 .c-name .ename,.c-name .emeta{display:block}
-.emeta{font-size:12px;color:var(--muted)}
+.emeta{font-size:13.5px;color:var(--muted)}
 .num{font-variant-numeric:tabular-nums;font-weight:600}
 .frac small{color:var(--muted);font-weight:500}
 .over{color:#000;background:var(--c-warn);padding:0 6px;border-radius:4px;border:2px solid #000;font-weight:700}
@@ -89,7 +97,7 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .tile.half{background:linear-gradient(90deg,var(--c-vacation) 50%,var(--surface) 50%)}
 .tile.over{background:var(--c-warn);padding:0}
 .tiles em{font-style:normal;font-size:12px;font-weight:600;margin-left:4px}
-.lbl-m{display:none;font-size:11px;font-weight:600;color:var(--muted)}
+.lbl-m{display:none;font-size:12.5px;font-weight:600;color:var(--muted)}
 @media (max-width:760px){
   .lhead{display:none}
   .lrow{grid-template-columns:repeat(3,1fr);row-gap:8px}
@@ -107,7 +115,7 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .item:last-child{border-bottom:0}
 .item .stripe{border-right:2px solid var(--border);margin:-12px 0}
 .item .t{font-weight:700;line-height:1.35}
-.item .d{font-size:13px;color:var(--muted)}
+.item .d{font-size:14.5px;color:var(--muted)}
 .item .acts{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
 .tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:20px;border:2px solid #000;background:var(--tc,var(--accent));color:#000;font-weight:700;margin-right:6px}
 .empty{padding:28px 16px;text-align:center;color:var(--muted);font-weight:500}
@@ -116,7 +124,7 @@ h2{font-size:21px;margin:0 0 4px;font-weight:600}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:330px;overflow-y:auto;padding:4px 8px 8px 4px;margin:0 -8px 0 -4px}
 .person{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;border:var(--bw) solid var(--border);background:var(--surface);border-radius:var(--radius-s);padding:8px 12px;box-shadow:var(--sh-s);cursor:pointer;min-height:56px;transition:transform .08s,box-shadow .08s}
 .person b{font-size:15px;line-height:1.3}
-.person span{font-size:12px;color:var(--muted);line-height:1.35}
+.person span{font-size:13.5px;color:var(--muted);line-height:1.35}
 .person:hover{background:var(--accent);color:#000;transform:translate(-1px,-1px);box-shadow:var(--sh)}
 .person:hover span{color:#000}
 .person:active{transform:translate(2px,2px);box-shadow:none}
@@ -135,12 +143,12 @@ dialog::backdrop{background:rgba(20,20,40,.55)}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}}
 .f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
 .f > .inp{font-size:15px;font-weight:400}
-.hint{font-size:12px;color:var(--muted);font-weight:500}
+.hint{font-size:13.5px;color:var(--muted);font-weight:500}
 .box{border:var(--bw) dashed var(--border);border-radius:var(--radius-s);padding:12px;background:var(--hover)}
 .box h4{margin:0 0 8px;font-size:15px;font-weight:500}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{font-weight:700}.kv dd{margin:0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#000;border:var(--bw) solid #000;box-shadow:4px 4px 0 #000;padding:10px 16px;border-radius:var(--radius-s);font-size:14px;font-weight:700;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));background:var(--accent);color:#000;border:var(--bw) solid #000;box-shadow:4px 4px 0 #000;padding:10px 16px;border-radius:var(--radius-s);font-size:14px;font-weight:700;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
 .toast.on{opacity:1}
 .busy{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:12px;font-size:12px;font-weight:700;background:var(--c-swap);color:#000;border:2px solid #000;box-shadow:var(--sh-s);padding:3px 10px;border-radius:20px;display:none;z-index:40}
 .busy.on{display:block}
@@ -235,6 +243,7 @@ const RESULT={pass:'ผ่าน',fail:'ไม่ผ่าน',extend:'ขยา
 const HRES=['ปกติ','ผิดปกติ ต้องติดตาม','ไม่พร้อมปฏิบัติงาน'];
 const TABLES=['employees','leaves','sales','swaps','warnings','docs','health','evals','trainings','attendance','audit'];
 const HR_TABLES=['docs','health','evals','trainings','attendance'];
+const TGROUPS=[['g_home','📊 ภาพรวม',['dash']],['g_people','👥 พนักงาน',['employees','apps','rules']],['g_time','🕒 เวลาและการลา',['clock','records','overview','lookup']],['g_eval','📝 สอบและประเมิน',['exams','kpi']],['g_sys','⚙️ ระบบ',['settings','audit']]];
 const TABS=[['dash','ภาพรวม HR'],['employees','พนักงาน'],['clock','ลงเวลา'],['records','บันทึกรายการ'],['overview','สรุปการลา/เวร'],['lookup','ใครลาวันไหน'],['audit','ประวัติการแก้ไข'],['settings','ตั้งค่า']];
 const REC=[['leave','การลา','leaves'],['sale','ขาย / แทนเวร','sales'],['swap','แลกเวร','swaps'],['warning','ใบเตือน','warnings'],['health','ตรวจสุขภาพ','health'],['eval','ประเมิน / ทดสอบ','evals'],['training','ฝึกอบรม','trainings'],['doc','เอกสาร','docs']];
 const TBL={leave:'leaves',sale:'sales',swap:'swaps',warning:'warnings',employee:'employees',doc:'docs',health:'health',eval:'evals',training:'trainings',att:'attendance'};
@@ -279,7 +288,7 @@ const fmt=v=>{v=Math.round(v*10)/10;return Number.isInteger(v)?String(v):v.toFix
 const emp=id=>db.employees.find(e=>e.id===id);
 const ename=id=>{const e=emp(id);return e?(e.name+(e.nick?' ('+e.nick+')':'')):'(ไม่พบพนักงาน)'};
 const inYear=d=>String(d||'').slice(0,4)===String(st.year);
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3600)}
+function toast(m){const t=$('#toast'),d=$('#dlg'),host=d&&d.open?d:document.body;if(t.parentNode!==host)host.appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3600)}
 function dayDiff(a,b){return Math.round((pd(b)-pd(a))/86400000)}
 function addMonths(s,m){const d=pd(s);if(isNaN(d))return '';d.setMonth(d.getMonth()+m);return iso(d)}
 function tenure(start,ref){if(!start)return null;const s=pd(start);if(isNaN(s))return null;let y=ref.getFullYear()-s.getFullYear(),m=ref.getMonth()-s.getMonth();if(ref.getDate()<s.getDate())m--;if(m<0){y--;m+=12}if(y<0)return {y:0,m:0};return {y,m}}
@@ -443,11 +452,18 @@ function tiles(used,total){
 const frac=(u,q)=>`<span class="num frac ${u>q?'over':''}">${fmt(u)}<small>/${q}</small></span>`;
 
 /* ---------- render ---------- */
+function tabGroups(){const lab=Object.fromEntries(TABS),seen=new Set();
+  const G=TGROUPS.map(([g,l,ks])=>[g,l,ks.filter(k=>lab[k]&&!seen.has(k)&&seen.add(k))]).filter(x=>x[2].length);
+  const rest=TABS.map(t=>t[0]).filter(k=>!seen.has(k));if(rest.length)G[G.length-1][2].push(...rest);
+  return G.map(([g,l,ks])=>[g,l,ks.map(k=>[k,lab[k]])])}
+function tabsHtml(){const G=tabGroups(),cur=G.find(g=>g[2].some(t=>t[0]===st.view))||G[0];
+  return `<div class="tg">${G.map(([g,l,ks])=>`<button type="button" data-act="tab" data-k="${(st.lastTab||{})[g]||ks[0][0]}" aria-current="${g===cur[0]}">${l}</button>`).join('')}<button type="button" data-act="logout" class="out">ออกจากระบบ</button></div>`+
+  (cur[2].length>1?`<div class="ts">${cur[2].map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')}</div>`:'')}
 function render(){
   $('#orgName').textContent=st.co?coName(st.co):(db.settings.org||'');
   $('#coSw').innerHTML=gate?'':[['','ทุกบริษัท']].concat(cos().map(c=>[c.code,c.code])).map(([k,l])=>`<button type="button" data-act="co" data-k="${esc(k)}" aria-pressed="${st.co===k}" title="${esc(k?coName(k):'ทุกบริษัท')}">${esc(l)}</button>`).join('');
   $('#yearLabel').textContent='ปี '+be(st.year);
-  $('#tabs').innerHTML=gate?'':TABS.map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')+`<button type="button" data-act="logout" style="margin-left:auto">ออกจากระบบ</button>`;
+  $('#tabs').innerHTML=gate?'':tabsHtml();
   if(gate){$('#view').innerHTML=vGate();return}
   const v=Object.assign({dash:vDash,clock:vClock,overview:vOverview,records:vRecords,lookup:vLookup,employees:vEmployees,audit:vAudit,settings:vSettings},X.views)[st.view]||vDash;
   $('#view').innerHTML=v();tick();
@@ -1038,7 +1054,7 @@ async function sample(){
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='tab'){st.view=b.dataset.k;render();try{window.scrollTo(0,0)}catch(e){}}
+  if(a==='tab'){st.view=b.dataset.k;{const g=tabGroups().find(g=>g[2].some(t=>t[0]===st.view));if(g)(st.lastTab=st.lastTab||{})[g[0]]=st.view}render();try{window.scrollTo(0,0)}catch(e){}}
   else if(a==='yr'){st.year+=+b.dataset.d;render()}
   else if(a==='co'){st.co=b.dataset.k;st.branch='';lsSet('hr_co',st.co);render()}
   else if(a==='rec'){st.rec=b.dataset.k;render()}
