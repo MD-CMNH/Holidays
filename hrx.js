@@ -655,11 +655,11 @@ function appView(id){const a=db.applicants.find(x=>x.id===id);if(!a)return;const
   d.innerHTML=`<div class="mhead"><h2>ใบสมัคร ${esc(a.code)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="prof">${av({name:a.name,photo:a.photo},'lg')}<div><h3>${esc([a.prefix,a.name].filter(Boolean).join(''))}${a.nick?' ('+esc(a.nick)+')':''}</h3><div class="sub">${esc(coFull(a.company))} · ${esc(ETYPE[a.type]||a.type)}${a.position?' · สมัครตำแหน่ง '+esc(a.position):''}</div>${tag(APPST[a.status]||a.status,APPC[a.status])}${a.empId?tag('มีแฟ้มพนักงานแล้ว','var(--c-vacation)'):''}</div></div>
   <dl class="kv">${kv('ชื่อภาษาอังกฤษ',a.nameEn)}${kv('วันเกิด',a.birthDate)}${kv('เลขบัตรประชาชน',a.idNo)}${kv('เบอร์โทร',a.phone)}${kv('อีเมล / LINE',a.contact)}${kv('อีเมล',a.email)}${kv('ที่อยู่',a.address)}${kv('ที่อยู่ตามบัตร',a.idAddress&&a.idAddress!==a.address?a.idAddress:'')}${kv('บัตรประชาชนออกให้ ณ',[a.idIssueAmphoe,a.idIssueProvince].filter(Boolean).join(' '))}${kv('วันออกบัตร / หมดอายุ',[a.idIssueDate,a.idExpire].filter(Boolean).join(' / '))}${kv('ติดต่อฉุกเฉิน',a.emergency)}${kv('เคยป่วยหนัก / โรคติดต่อร้ายแรง',a.illness==='yes'?'เคย: '+(a.illnessName||'-'):a.illness==='no'?'ไม่เคย':'')}
-  ${kv('การศึกษา',[a.eduLevel,a.eduSchool,a.eduMajor,a.eduYear&&('ปีที่จบ '+a.eduYear)].filter(Boolean).join(' · '))}${kv('ใบประกอบวิชาชีพ',a.license)}${kv('ประวัติการทำงาน',a.workHistory)}${kv('สถานศึกษา (ฝึกงาน)',a.school)}${kv('ช่วงฝึกงาน',[a.internFrom,a.internTo].filter(Boolean).join(' ถึง '))}${kv('วันที่พร้อมเริ่มงาน',a.startWish)}${kv('หมายเหตุ',a.note)}
+  ${kv('การศึกษา',[a.eduLevel,a.eduSchool,a.eduMajor,a.eduYear&&('ปีที่จบ '+a.eduYear)].filter(Boolean).join(' · '))}${kv('ใบประกอบวิชาชีพ',a.license)}${kv('ประวัติการทำงาน',a.workHistory)}${kv('สถานศึกษา (ฝึกงาน)',a.school)}${kv('ช่วงฝึกงาน',[a.internFrom,a.internTo].filter(Boolean).join(' ถึง '))}${kv('วันที่พร้อมเริ่มงาน',a.startWish)}${extraKv(a,kv)}${kv('หมายเหตุ',a.note)}
   ${kv('รับทราบกฎระเบียบ','ฉบับ '+(a.rulesVersion||'-')+' · ยินยอมให้เก็บข้อมูล · ลงชื่อ '+(a.signName||'-')+' · '+String(a.consentAt||'').slice(0,10))}</dl>
   <div class="sec"><h3>เอกสารแนบ</h3><div class="bar">${F.map(x=>`<a class="btn small" href="${esc(x.url)}" target="_blank" rel="noopener">📎 ${esc(FILEK[x.kind]||x.kind)}: ${esc(x.name)}</a>`).join('')||'<span class="hint">ไม่มีไฟล์แนบ</span>'}${a.folderUrl?`<a class="btn small" href="${esc(a.folderUrl)}" target="_blank" rel="noopener">📁 โฟลเดอร์ใน Drive</a>`:''}</div></div>
   <div class="sec"><h3>สถานะ</h3><div class="bar"><select class="inp" data-act="appStatus" data-id="${a.id}" style="max-width:260px">${kvOpts(APPST,a.status)}</select></div></div></div>
-  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="applicant" data-id="${a.id}" style="margin-right:auto">ลบ</button>${a.empId?`<button type="button" class="btn" data-act="detail" data-id="${esc(a.empId)}">เปิดแฟ้มพนักงาน</button>`:`<button type="button" class="btn" data-act="appHire" data-id="${a.id}">รับเข้าเป็นพนักงาน</button>`}${tpl(a.company)?`<button type="button" class="btn" data-act="appForm" data-id="${a.id}">ใบสมัคร (แบบ ${esc(tpl(a.company).name)})</button>`:''}${ctrBtns('app',a.id,a.company,a)}<button type="button" class="btn primary" data-act="appSet" data-id="${a.id}">ชุดเอกสาร (PDF)</button></div>`;
+  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="applicant" data-id="${a.id}" style="margin-right:auto">ลบ</button>${a.empId?`<button type="button" class="btn" data-act="detail" data-id="${esc(a.empId)}">เปิดแฟ้มพนักงาน</button>`:`<button type="button" class="btn" data-act="appHire" data-id="${a.id}">รับเข้าเป็นพนักงาน</button>`}${tpl(a.company)?`<button type="button" class="btn" data-act="appForm" data-id="${a.id}">ใบสมัคร (แบบ ${esc(tpl(a.company).name)})</button>`:''}${ctrBtns('app',a.id,a.company,a)}${pdpaBtn('app',a.id,a.company)}<button type="button" class="btn primary" data-act="appSet" data-id="${a.id}">ชุดเอกสาร (PDF)</button></div>`;
   if(!d.open)d.showModal();d.scrollTop=0}
 X.act.appView=b=>appView(b.dataset.id);
 X.change.appStatus=async t=>{const a=db.applicants.find(x=>x.id===t.dataset.id);const row=Object.assign({},a,{status:t.value,updatedAt:new Date().toISOString()});if(await commit([{action:'upsert',table:'applicants',row},auditOp(`ใบสมัคร ${a.code} เปลี่ยนสถานะเป็น ${APPST[t.value]}`)])){toast('บันทึกสถานะแล้ว');appView(a.id)}};
@@ -729,12 +729,12 @@ const ctrJ=r=>{try{return JSON.parse(r.contract||'')||null}catch(e){return null}
 X.act.contract=b=>{const s=ctrSource(b.dataset.src,b.dataset.id);if(!s)return;const T=tpl(s.co);if(!T||!T.contract)return toast('ยังไม่มีแบบสัญญาของ '+s.co);
   const U=FM().util,a=s.a||{},old=ctrJ(s.row)||{},today=todayISO();
   const v=Object.assign({no:'',date:today,name:s.name,idNo:s.idNo,idAmphoe:a.idIssueAmphoe||'',idProvince:a.idIssueProvince||'',idIssue:a.idIssueDate||'',idExpire:a.idExpire||'',idAddress:a.idAddress||s.addr||'',
-    pos:U.guessPos(s.pos),posOther:s.pos||'',salary:'',days:'26',start:s.start||'',w1:'',w2:''},old);
+    pos:U.guessPos(s.pos),posOther:s.pos||'',salary:'',sal1:'',sal2:'',sal3:'',days:'26',start:s.start||'',w1:'',w2:''},old);
   if(!v.probEnd&&v.start)v.probEnd=U.addDays(v.start,89);
   const i=(k,t='text',x='')=>`<input class="inp" name="${k}" type="${t}" value="${esc(v[k]||'')}" ${x}>`;
   const d=$('#dlg');d.className='';ret=null;
   d.innerHTML=`<form data-form="contract" data-src="${esc(b.dataset.src)}" data-id="${esc(b.dataset.id)}"><div class="mhead"><h2>สัญญาว่าจ้างทำงาน (${esc(T.name)})</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
-  <p class="hint">ข้อมูลผู้สมัครเติมให้แล้ว ตรวจและกรอกส่วนที่เหลือ ระบบเก็บค่าที่กรอกไว้ พิมพ์ซ้ำได้ · ข้อสัญญาข้อ 2–16 เป็นข้อความตามต้นฉบับของบริษัท</p><div class="grid2">
+  <p class="hint">ข้อมูลผู้สมัครเติมให้แล้ว ตรวจและกรอกส่วนที่เหลือ ระบบเก็บค่าที่กรอกไว้ พิมพ์ซ้ำได้ · ข้อสัญญาเป็นข้อความตามต้นฉบับของบริษัท</p><div class="grid2">
   ${fld('สัญญาเลขที่',i('no'))}${fld('วันที่ทำสัญญา',i('date','date'))}
   ${fld('ชื่อ-นามสกุลพนักงาน',i('name','text','required'),'full')}
   ${fld('เลขบัตรประชาชน',i('idNo','text','inputmode="numeric"'))}${fld('อายุ (ปี) คำนวณจากวันเกิด',`<input class="inp" value="${esc(U.ageAt(s.birth,v.date)||'-')}" disabled>`)}
@@ -742,7 +742,8 @@ X.act.contract=b=>{const s=ctrSource(b.dataset.src,b.dataset.id);if(!s)return;co
   ${fld('วันออกบัตร',i('idIssue','date'))}${fld('วันบัตรหมดอายุ',i('idExpire','date'))}
   ${fld('ที่อยู่ตามบัตรประชาชน',`<textarea class="inp" name="idAddress" rows="2">${esc(v.idAddress)}</textarea>`,'full')}
   ${fld('ข้อ 1. ตำแหน่ง',`<select class="inp" name="pos"><option value="">ยังไม่เลือก</option>${T.positions.map(([k,l])=>`<option value="${k}" ${v.pos===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`)}${fld('ถ้าเลือก "อื่นๆ" ระบุตำแหน่ง',i('posOther'))}
-  ${fld('ข้อ 2.1 ค่าจ้างเดือนละ (บาท)',i('salary','text','inputmode="decimal" data-act="ctrSal"'))}${fld('ตัวอักษร',`<input class="inp" data-out="sal" value="${esc(v.salary?U.bahtText(v.salary):'')}" disabled>`)}
+  ${T.wageTiers?`${fld('ข้อ 2.1 ค่าจ้าง เดือนที่ 1-3 (บาท)',i('sal1','text','inputmode="decimal"'))}${fld('เดือนที่ 4-12 (บาท)',i('sal2','text','inputmode="decimal"'))}${fld('ครบ 1 ปีขึ้นไป (บาท)',i('sal3','text','inputmode="decimal"'))}<div></div>`
+   :`${fld('ข้อ 2.1 ค่าจ้างเดือนละ (บาท)',i('salary','text','inputmode="decimal" data-act="ctrSal"'))}${fld('ตัวอักษร',`<input class="inp" data-out="sal" value="${esc(v.salary?U.bahtText(v.salary):'')}" disabled>`)}`}
   ${fld('ข้อ 3. เริ่มงาน / เริ่มทดลองงาน',i('start','date','data-act="ctrStart"'))}${fld('ครบกำหนดทดลองงาน (90 วัน)',i('probEnd','date'))}
   ${fld('ข้อ 5.1 ทำงานเดือนละ (วัน)',i('days','text','inputmode="numeric"'))}<div></div>
   ${fld('พยานคนที่ 1 (ถ้ามี)',i('w1'))}${fld('พยานคนที่ 2 (ถ้ามี)',i('w2'))}</div></div>
@@ -758,8 +759,21 @@ function ctrView(src,id){const s=ctrSource(src,id);if(!s)return;const T=tpl(s.co
   <div class="mfoot"><button type="button" class="btn" data-act="contract" data-src="${esc(src)}" data-id="${esc(id)}">แก้ไขข้อมูลสัญญา</button><button type="button" class="btn primary" data-act="a4Print">พิมพ์ / บันทึก PDF</button></div>`;if(!d.open)d.showModal();d.scrollTop=0}
 X.act.ctrView=b=>ctrView(b.dataset.src,b.dataset.id);
 const ctrBtns=(src,id,co,row)=>tpl(co)&&tpl(co).contract?(ctrJ(row)?`<button type="button" class="btn" data-act="ctrView" data-src="${src}" data-id="${esc(id)}">สัญญาจ้าง</button>`:`<button type="button" class="btn" data-act="contract" data-src="${src}" data-id="${esc(id)}">ทำสัญญาจ้าง</button>`):'';
+/* หนังสือยินยอม PDPA ของบริษัท (ถ้ามีแบบฟอร์ม) */
+const pdpaBtn=(src,id,co)=>tpl(co)&&tpl(co).consent?`<button type="button" class="btn" data-act="pdpaDoc" data-src="${src}" data-id="${esc(id)}">หนังสือยินยอม PDPA</button>`:'';
+X.act.pdpaDoc=b=>{const s=ctrSource(b.dataset.src,b.dataset.id);if(!s)return;const T=tpl(s.co);if(!T||!T.consent)return;
+  const at=String((s.a&&s.a.consentAt)||'').slice(0,10)||todayISO();const d=$('#dlg');d.className='wide';
+  d.innerHTML=`<div class="mhead"><h2>หนังสือยินยอม PDPA · ${esc(s.name||'')}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><p class="hint noprint">พิมพ์ให้พนักงานเซ็น 1 ฉบับ เก็บเข้าแฟ้ม · วันที่ใช้วันที่ยืนยันในใบสมัครออนไลน์ (ถ้ามี)</p>${T.consent({name:s.name,date:at},{logo:logoOf(s.co)}).join('')}</div>
+  <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ปิด</button><button type="button" class="btn primary" data-act="a4Print">พิมพ์ / บันทึก PDF</button></div>`;if(!d.open)d.showModal();d.scrollTop=0};
+/* ข้อมูลเพิ่มเติมตามใบสมัคร CMNH (เก็บเป็น JSON ในคอลัมน์ extra) */
+const XL={pos2:'ตำแหน่งลำดับที่ 2',salaryWish:'เงินเดือนที่ต้องการ',nickEn:'ชื่อเล่นภาษาอังกฤษ',blood:'กรุ๊ปเลือด',military:['สถานภาพทางทหาร',{exempt:'ได้รับยกเว้น',not:'ยังไม่ผ่านการเกณฑ์ทหาร',rd:'เรียนรักษาดินแดน',done:'รับราชการทหารแล้ว'}],
+  marital:['สถานภาพการสมรส',{single:'โสด',married:'สมรส',sep:'แยกกันอยู่',widow:'หม้าย',div:'หย่า'}],fatherPhone:'เบอร์บิดา',motherPhone:'เบอร์มารดา',spouseAddr:'ที่อยู่คู่สมรส',spousePhone:'เบอร์คู่สมรส',childAges:'อายุบุตร',
+  studyLevel:'กำลังศึกษาต่อระดับ',studySchool:'สถาบันที่กำลังศึกษา',health:['สุขภาพโดยทั่วไป',{ex:'ดีเลิศ',good:'ดี',fair:'พอใช้',poor:'ไม่ดี'}],upcountry:['ไปทำงานต่างจังหวัด',{yes:'ได้',no:'ไม่ได้'}],
+  disabNote:'ความบกพร่อง / โรคเรื้อรัง',hospNote:'เคยเข้ารักษาในโรงพยาบาล',relativeNote:'เพื่อน/ญาติในบริษัท'};
+function extraKv(a,kv){let X;try{X=JSON.parse(a.extra||'{}')||{}}catch(e){X={}}
+  return Object.entries(XL).map(([k,l])=>{const v=X[k];if(!v)return '';return Array.isArray(l)?kv(l[0],l[1][v]||v):kv(l,v)}).join('')}
 X.detail.push(e=>{const co=empCo(e);if(!tpl(co))return '';const a=e.appCode?db.applicants.find(x=>x.code===e.appCode):null;
-  return `<div class="sec"><div class="sec-h"><h3>แบบฟอร์มของบริษัท (${esc(co)})</h3></div><div class="bar" style="margin:0">${a?`<button type="button" class="btn small" data-act="appForm" data-id="${a.id}">ใบสมัครงาน ${esc(a.code)}</button>`:''}${ctrBtns('emp',e.id,co,e).replace('class="btn"','class="btn small"')}</div></div>`});
+  return `<div class="sec"><div class="sec-h"><h3>แบบฟอร์มของบริษัท (${esc(co)})</h3></div><div class="bar" style="margin:0">${a?`<button type="button" class="btn small" data-act="appForm" data-id="${a.id}">ใบสมัครงาน ${esc(a.code)}</button>`:''}${ctrBtns('emp',e.id,co,e).replace('class="btn"','class="btn small"')}${pdpaBtn('emp',e.id,co).replace('class="btn"','class="btn small"')}</div></div>`});
 
 /* ---------- extra settings ---------- */
 X.settings.push(()=>`<form class="panel" data-form="xsettings"><h2>ตัวเลือกเพิ่มเติม</h2><div class="grid2">

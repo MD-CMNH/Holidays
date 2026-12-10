@@ -1,6 +1,6 @@
 /* แบบฟอร์มสำเร็จรูปของแต่ละบริษัท สำหรับพิมพ์ (ใช้ตัวแปร esc จาก index.html)
    TQL: ใบสมัครงาน 2 หน้า และสัญญาว่าจ้างทำงาน 8 หน้า ตามต้นฉบับของบริษัท
-   CMNH: ยังไม่มีแบบฟอร์ม (ใช้ชุดเอกสารทั่วไป) */
+   CMNH: ใบสมัครงาน (HR-01-02) 3 หน้า, หนังสือยินยอม PDPA (HR-04-03) 2 หน้า, สัญญาจ้างรายเดือน (HR-04-04) 8 หน้า */
 (function(){
 const TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const thDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?`${+m[3]} ${TH_M[m[2]-1]} ${+m[1]+543}`:''};
@@ -37,6 +37,11 @@ const CSS=`<style id="formsCss">
 .tf.ctr{display:flex;flex-direction:column}
 .tf .lines div{border-bottom:1px dotted #000;min-height:1.75em;color:#0a2a7a;font-weight:500}
 .tf .code{position:absolute;left:30px;top:26px;font-size:12px}
+.tf .bh{background:#000;color:#fff;font-weight:700;padding:0 8px;margin:6px 0 3px;font-size:13.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tf.app{font-size:13.5px;line-height:1.45}.tf.app .ph{width:92px;height:116px}.tf.app table{font-size:13px;line-height:1.25}.tf.app td,.tf.app th{padding:2px 5px}
+.tf table.wk{margin-bottom:5px}.tf table.wk td{padding:1px 6px}.tf .v{color:#0a2a7a;font-weight:500}
+.tf .hrbox{margin-top:12px;border:1px solid #000;padding:0 8px 8px}.tf .hrbox .bh{margin-left:-8px;margin-right:-8px;margin-top:0}
+.tf.pd{font-size:13.5px;line-height:1.45}.tf.pd h4{margin:5px 0 1px}
 @media screen{.tf.ctr{min-height:1080px}}
 @media print{body.printing .tf.ctr{height:268mm;overflow:hidden}body.printing .tf .ph{right:0;top:0}body.printing .tf .code{left:0;top:0}}
 </style>`;
@@ -174,31 +179,197 @@ const TQL_CONTRACT_PAGES=[
 ]
 ];
 const TQL_CO={name:'บริษัท แทรงควิลา จำกัด',signer:'นางกรรณิการ์ วิฑูรย์',office:'เลขที่ 112 หมู่ที่ 5 ตำบลสันทรายน้อย อำเภอสันทราย จังหวัดเชียงใหม่ 50210'};
-function tqlContract(d,o){o=o||{};
+/* สัญญาจ้าง 8 หน้า: CO = ข้อมูลบริษัท, PAGES = ข้อสัญญาหน้า 2-8 */
+function makeContract(CO,PAGES){return function(d,o){o=o||{};
   const sig=`<div class="sigfoot"><span>ลงชื่อ....................................................บริษัท</span><span>ลงชื่อ....................................................พนักงาน</span></div>`;
   const pn=i=>`<div class="pnum">หน้าที่ ${i} / 8</div>`;
-  const V={salary:f(money(d.salary),8),salaryText:f(d.salary?bahtText(d.salary):'',22),start:f(thDate(d.start),10),probEnd:f(thDate(d.probEnd),10),days:f(d.days,3)};
+  const V={salary:f(money(d.salary),8),salaryText:f(d.salary?bahtText(d.salary):'',22),sal1:f(money(d.sal1),9),sal2:f(money(d.sal2),9),sal3:f(money(d.sal3),9),start:f(thDate(d.start),10),probEnd:f(thDate(d.probEnd),10),days:f(d.days,3)};
   const para=s=>{const t=esc(s).replace(/\{(\w+)\}/g,(m,k)=>V[k]||m);
     if(/^ข้อ \d+\./.test(s)){const m=/^(ข้อ \d+\.)(.*)$/.exec(t);return /^ข้อ \d+\. \S+[^ ]*$/.test(s)&&s.length<60?`<p class="i1"><b>${t}</b></p>`:`<p class="ind"><b>${m[1]}</b>${m[2]}</p>`}
     if(/^\d+\.\d+\.\d+ /.test(s))return `<p class="i3" style="text-indent:-2.2em;padding-left:9.6em">${t}</p>`;
-    if(/^\d+\.\d+ /.test(s))return `<p class="ind">${t}</p>`;
-    if(/^\(\d\)/.test(s))return `<p class="ind">${t}</p>`;
+    if(/^เดือนที่|^ครบ 1 ปี/.test(s))return `<p class="i2">${t}</p>`;
     return `<p class="ind">${t}</p>`};
-  const pk=d.pos||'';
-  const p1=`<div class="pg tf ctr">${pn(1)}<img class="logo" src="${esc(o.logo||'forms/tql-logo.jpg')}" alt="Tranquila"><h1>สัญญาว่าจ้างทำงาน</h1>
-  <div style="margin-left:auto;width:290px"><p>สัญญาเลขที่ ${f(d.no,9)}</p><p>ทำที่ ${TQL_CO.name}</p></div>
-  <p class="ind" style="text-align:justify">สัญญานี้ทำขึ้นเมื่อวันที่ ${f(thDate(d.date),12)} ${TQL_CO.name} โดย ${TQL_CO.signer} ผู้รับมอบอำนาจของบริษัท มีสำนักงานตั้งอยู่ที่${TQL_CO.office} ต่อไปนี้ในสัญญาเรียกว่า “บริษัท” ฝ่ายหนึ่งกับ
+  const pk=d.pos||'',logo=esc(o.logo||CO.logo);
+  const p1=`<div class="pg tf ctr">${pn(1)}<img class="logo" src="${logo}" alt="${esc(CO.short)}"><h1>สัญญาว่าจ้างทำงาน</h1>
+  <div style="margin-left:auto;width:290px"><p>สัญญาเลขที่ ${f(d.no,9)}</p><p>ทำที่ ${CO.name}</p></div>
+  <p class="ind" style="text-align:justify">สัญญานี้ทำขึ้นเมื่อวันที่ ${f(thDate(d.date),12)} ${CO.name} โดย ${CO.signer} ผู้รับมอบอำนาจของบริษัท ${CO.officeLead}${CO.office} ${CO.officeTail}เรียกว่า “บริษัท” ฝ่ายหนึ่งกับ
   ${d.name?f(d.name,18):'นาย/นางสาว'+f('',18)} อายุ ${f(d.age,3)} ปี ผู้ถือบัตรประจำตัวประชาชนเลขที่ ${f(d.idNo,12)} ออกให้ ณ อำเภอ/เขต ${f(d.idAmphoe,9)} จังหวัด ${f(d.idProvince,9)} เมื่อวันที่ ${f(thDate(d.idIssue)||d.idIssue,10)} บัตรหมดอายุวันที่ ${f(thDate(d.idExpire)||d.idExpire,10)} ที่อยู่ตามบัตรประชาชน เลขที่ บ้านเลขที่ ${f(d.idAddress,26)} ซึ่งต่อไปในสัญญานี้เรียกว่า “พนักงาน” อีกฝ่ายหนึ่ง</p>
   <p class="i1"><b>ข้อ 1. ตำแหน่งงาน</b></p><p class="i1">บริษัทตกลงว่าจ้างและพนักงานตกลงรับจ้างทำงานในตำแหน่ง</p>
   ${TQL_POS.map(([k,l])=>`<p class="i1" style="padding-left:4em">${cb(pk===k,l)}${k==='other'?' '+f(pk==='other'?d.posOther:'',20):''}</p>`).join('')}
   ${sig}</div>`;
-  const mid=TQL_CONTRACT_PAGES.slice(0,6).map((P,i)=>`<div class="pg tf ctr">${pn(i+2)}<div style="text-align:justify">${P.map(para).join('')}</div>${sig}</div>`);
+  const mid=PAGES.slice(0,6).map((P,i)=>`<div class="pg tf ctr">${pn(i+2)}<div style="text-align:justify">${P.map(para).join('')}</div>${sig}</div>`);
   const w=(n)=>`<div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พยาน</div><div>( ${f(n,12)} )</div></div>`;
-  const p8=`<div class="pg tf ctr">${pn(8)}<div style="text-align:justify">${TQL_CONTRACT_PAGES[6].map(para).join('')}</div>
-  <div style="display:flex;justify-content:space-between;margin-top:46px"><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................บริษัท</div><div>(${TQL_CO.name})</div><div>โดย ${TQL_CO.signer}</div></div><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พนักงาน</div><div>( ${f(d.name,12)} )</div></div></div>
+  const p8=`<div class="pg tf ctr">${pn(8)}<div style="text-align:justify">${PAGES[6].map(para).join('')}</div>
+  <div style="display:flex;justify-content:space-between;margin-top:46px"><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................บริษัท</div><div>(${CO.name})</div><div>โดย ${CO.signer}</div></div><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พนักงาน</div><div>( ${f(d.name,12)} )</div></div></div>
   <div style="display:flex;justify-content:space-between;margin-top:46px">${w(d.w1)}${w(d.w2)}</div></div>`;
   return [p1,...mid,p8];
+}}
+TQL_CO.logo='forms/tql-logo.jpg';TQL_CO.short='Tranquila';TQL_CO.officeLead='มีสำนักงานตั้งอยู่ที่';TQL_CO.officeTail='ต่อไปนี้ในสัญญา';
+const tqlContract=makeContract(TQL_CO,TQL_CONTRACT_PAGES);
+
+/* ---------------- CMNH (บริษัท ซีเอ็มเอ็นเอช 2012 จำกัด) ---------------- */
+const CMNH_CO={name:'บริษัท ซีเอ็มเอ็นเอช 2012 จำกัด',short:'CMNH',signer:'นางกรรณิการ์ วิฑูรย์',logo:'forms/cmnh-logo.png',
+  office:'เลขที่ 199/414 หมู่ที่ 2 ตำบลหนองจ๊อม อำเภอสันทราย จังหวัดเชียงใหม่',zip:'50210',officeLead:'สำนักงานตั้งอยู่',officeTail:'ซึ่งต่อไปในสัญญานี้',hrPhone:'080-124-8695'};
+/* ข้อสัญญาของ CMNH ตรงกับฉบับ Tranquila ทุกข้อ ยกเว้นข้อ 2.1 (ค่าจ้าง 3 ช่วง) และ 2.2 (นับระยะเวลาทำงาน 30 วัน) */
+const CMNH_CONTRACT_PAGES=TQL_CONTRACT_PAGES.map(P=>P.flatMap(s=>{
+  if(/^2\.1 /.test(s))return ['2.1 บริษัทตกลงจ่ายค่าจ้างให้แก่พนักงาน ในอัตราดังนี้','เดือนที่ 1-3 = {sal1} บาท เดือนที่ 4-12 = {sal2} บาท','ครบ 1 ปี ขึ้นไป {sal3} บาท'];
+  if(/^2\.2 /.test(s))return [s.replace('ทุกวันสิ้นเดือนของทุกเดือน ','ทุกวันสิ้นเดือนของทุกเดือน นับระยะเวลาทำงาน 30 วัน ')];
+  return [s]}));
+const cmnhContract=makeContract(CMNH_CO,CMNH_CONTRACT_PAGES);
+/* ---------------- ใบสมัครงาน CMNH (HR-01-02) ---------------- */
+const yrs=(a,b)=>{const p=s=>{const m=/(\d{1,2})\s*\/\s*(\d{4})/.exec(String(s||''));return m?(+m[2]>2400?+m[2]-543:+m[2])*12+(+m[1]-1):null};const x=p(a),y=/ปัจจุบัน/.test(b||'')?(()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()})():p(b);if(x==null||y==null||y<x)return '';const n=(y-x)/12;return n<1?(Math.round(n*12)+' เดือน'):String(Math.round(n*10)/10)};
+function cmnhApplication(a,o){o=o||{};
+  const E=J(a.eduTable),W=Array.isArray(J(a.workTable))?J(a.workTable):[],L=J(a.langTable),X=J(a.extra);
+  const nm=[a.prefix,a.name].filter(Boolean).join(''),day=String(a.createdAt||'').slice(0,10);
+  const ck=(x,k,v)=>`<td class="v">${x&&x[k]===v?'✓':''}</td>`;
+  const one=(v,opts)=>opts.map(([k,l])=>cb(v===k,l)).join(' &nbsp; ');
+  const curAddr=a.address||[a.addrNo,a.addrMoo&&'หมู่ '+a.addrMoo,a.addrRoad,a.addrTambon,a.addrAmphoe,a.addrProvince,a.addrZip].filter(Boolean).join(' ');
+  const H=t=>`<div class="bh">${t}</div>`;
+  const p1=`<div class="pg tf app">${o.code?`<div class="code">${esc(o.code)}</div>`:''}<div class="ph">${a.photo?`<img src="${esc(a.photo)}" alt="">`:'ติดรูปถ่าย'}</div>
+  <img class="logo" src="${esc(o.logo||CMNH_CO.logo)}" alt="CMNH" style="max-height:64px"><p style="text-align:center;font-weight:700">${CMNH_CO.name}</p><p style="text-align:center;font-size:13.5px">${CMNH_CO.office} ${CMNH_CO.zip}</p>
+  <h1 style="margin-top:6px">ใบสมัครงาน</h1>
+  <p>วันที่ ${f(thDate(day),11)} <span style="font-size:13px;margin-left:1em">โปรดเขียนข้อความลงในใบสมัครให้ครบถ้วน</span></p>
+  ${H('ตำแหน่งงานที่ต้องการสมัคร')}
+  <p>ลำดับที่ 1 ตำแหน่ง ${f(a.position,13)} ลำดับที่ 2 ตำแหน่ง ${f(X.pos2,13)}</p>
+  <p>เงินเดือนที่ต้องการ ${f(money(X.salaryWish)||X.salaryWish,9)} บาท &nbsp; วันที่พร้อมจะเริ่มงานได้ ${f(thDate(a.startWish),10)}</p>
+  ${H('ประวัติส่วนตัว')}
+  <p>ชื่อ-สกุล ภาษาไทย ${f(nm,20)} ชื่อเล่น ${f(a.nick,6)}</p>
+  <p>ภาษาอังกฤษ ${f(a.nameEn,22)} ชื่อเล่น ${f(X.nickEn,6)}</p>
+  <p>ที่อยู่ปัจจุบัน ${f(curAddr,38)}</p>
+  <p>โทรศัพท์ ${f(a.phone,11)} อีเมล ${f(a.email,20)}</p>
+  <p>ที่อยู่ถาวร (ตามทะเบียนบ้าน) ${f(a.idAddress,31)}</p>
+  <p>วัน/เดือน/ปีเกิด ${f(thDate(a.birthDate),10)} อายุ ${f(ageAt(a.birthDate,day),3)} ปี น้ำหนัก ${f(a.weight,3)} กก. ส่วนสูง ${f(a.height,3)} ซม.</p>
+  <p>เชื้อชาติ ${f(a.race,4)} สัญชาติ ${f(a.nationality,4)} ศาสนา ${f(a.religion,4)} กรุ๊ปเลือด ${f(X.blood,2)} บัตรประชาชนเลขที่ ${f(a.idNo,9)}</p>
+  <p>สถานภาพทางทหาร &nbsp; ${one(X.military,[['exempt','ได้รับยกเว้น'],['not','ยังไม่ผ่านการเกณฑ์ทหาร'],['rd','เรียนรักษาดินแดน'],['done','รับราชการทหารแล้ว']])}</p>
+  <p>สถานภาพการสมรส &nbsp; ${one(X.marital,[['single','โสด'],['married','สมรส'],['sep','แยกกันอยู่'],['widow','หม้าย'],['div','หย่า']])}</p>
+  ${H('รายละเอียดครอบครัว')}
+  <p>ชื่อ-สกุล บิดา ${f(a.fatherName,16)} อายุ ${f(a.fatherAge,3)} ปี &nbsp; ${cb(X.fatherAlive==='dead','ถึงแก่กรรม')} ${cb(X.fatherAlive==='alive','มีชีวิตอยู่')}</p>
+  <p class="i1">อาชีพ ${f(a.fatherJob,14)} เบอร์โทรศัพท์ ${f(X.fatherPhone,11)}</p>
+  <p>ชื่อ-สกุล มารดา ${f(a.motherName,16)} อายุ ${f(a.motherAge,3)} ปี &nbsp; ${cb(X.motherAlive==='dead','ถึงแก่กรรม')} ${cb(X.motherAlive==='alive','มีชีวิตอยู่')}</p>
+  <p class="i1">อาชีพ ${f(a.motherJob,14)} เบอร์โทรศัพท์ ${f(X.motherPhone,11)}</p>
+  <p>ชื่อ-สกุล สามี/ภรรยา ${f(a.spouseName,16)} สถานที่ทำงาน ${f([a.spouseWork,a.spousePos].filter(Boolean).join(' · '),12)}</p>
+  <p class="i1">ที่อยู่ปัจจุบัน ${f(X.spouseAddr,24)} มือถือ ${f(X.spousePhone,10)}</p>
+  <p>จำนวนบุตร ${f(a.children,3)} คน &nbsp; อายุของบุตร ${f(X.childAges,16)} ปี</p>
+  </div>`;
+  const lv=[['hs','มัธยมศึกษา'],['voc','ปวช.'],['dip','ปวท./ปวส.'],['ba','ปริญญาตรี'],['post','ปริญญาโท'],['phd','ปริญญาเอก'],['other','อื่น ๆ']];
+  const langs=[['th','ภาษาไทย'],['en','ภาษาอังกฤษ'],['cn','ภาษาจีน'],['jp','ภาษาญี่ปุ่น'],['ot','อื่นๆ ระบุ']];
+  const tr=[0,1,2,3].map(i=>({course:X[`tr_${i}_course`],inst:X[`tr_${i}_inst`],cert:X[`tr_${i}_cert`],dur:X[`tr_${i}_dur`]}));
+  const yn=(v,y,n)=>`${cb(v==='yes',y)} ${cb(v==='no',n)}`;
+  const p2=`<div class="pg tf app">
+  ${H('ประวัติการศึกษา')}
+  <table><tr><th style="width:17%">ระดับการศึกษา</th><th>ชื่อสถาบันการศึกษา</th><th style="width:24%">สาขา</th><th style="width:9%">ตั้งแต่</th><th style="width:9%">ถึง</th></tr>
+  ${lv.map(([k,l])=>{const r=E[k]||{};return `<tr><td class="l">${l}${k==='other'&&r.name?` (${esc(r.name)})`:''}</td><td class="l v">${esc(r.school||'')}</td><td class="l v">${esc(r.major||'')}</td><td class="v">${esc(r.from||'')}</td><td class="v">${esc(r.to||'')}</td></tr>`}).join('')}</table>
+  <p style="margin-top:4px">ปัจจุบันกำลังศึกษาต่อในระดับ ${f(X.studyLevel,8)} ชื่อสถาบันการศึกษา ${f(X.studySchool,10)} สาขา ${f(X.studyMajor,6)}</p>
+  <p>${one(X.studyType,[['day','ภาคปกติ'],['night','ภาคค่ำ'],['other','อื่น ๆ']])} &nbsp; คาดว่าจะจบปี พ.ศ. ${f(X.studyGrad,4)}</p>
+  ${H('ประวัติการฝึกอบรม/ดูงาน/ฝึกงาน')}
+  <table><tr><th>ชื่อหลักสูตร</th><th style="width:28%">สถาบัน</th><th style="width:18%">วุฒิที่ได้รับ</th><th style="width:14%">ระยะเวลา</th></tr>
+  ${tr.map(r=>`<tr style="height:1.8em"><td class="l v">${esc(r.course||'')}</td><td class="l v">${esc(r.inst||'')}</td><td class="l v">${esc(r.cert||'')}</td><td class="v">${esc(r.dur||'')}</td></tr>`).join('')}</table>
+  ${H('ความสามารถทางภาษา')}
+  <table><tr><th rowspan="2" style="width:20%">ภาษาต่างประเทศ</th><th colspan="3">การพูด</th><th colspan="3">การอ่าน</th><th colspan="3">การเขียน</th></tr>
+  <tr>${'<th>ดี</th><th>พอใช้</th><th>เล็กน้อย</th>'.repeat(3)}</tr>
+  ${langs.map(([k,l])=>{const x=L[k]||{};return `<tr><td class="l">${l}${k==='ot'&&x.name?` ${esc(x.name)}`:''}</td>${['s','r','w'].map(s=>ck(x,s,'g')+ck(x,s,'f')+ck(x,s,'p')).join('')}</tr>`}).join('')}</table>
+  ${H('ยานพาหนะ')}
+  <table><tr><td class="l">ขับรถยนต์<br>${yn(X.carDrive,'ได้','ไม่ได้')}</td><td class="l">มีรถยนต์ส่วนตัว<br>${yn(X.carOwn,'มี','ไม่มี')}</td><td class="l">ใบอนุญาตขับขี่ ${yn(X.carLic,'มี','ไม่มี')}<br>เลขที่ ${f(X.carLic==='yes'?X.carLicNo:'',12)}</td></tr>
+  <tr><td class="l">ขับรถจักรยานยนต์<br>${yn(X.motoDrive,'ได้','ไม่ได้')}</td><td class="l">มีรถจักรยานยนต์<br>${yn(X.motoOwn,'มี','ไม่มี')}</td><td class="l">ใบอนุญาตขับขี่ ${yn(X.motoLic,'มี','ไม่มี')}<br>เลขที่ ${f(X.motoLic==='yes'?X.motoLicNo:'',12)}</td></tr></table>
+  ${H('ข้อมูลอื่น ๆ')}
+  <p>1. ท่านมีความบกพร่องของร่างกาย หรือเป็นโรคติดต่อเรื้อรังที่เป็นอุปสรรคต่อการทำงานหรือไม่</p>
+  <p class="i1">${cb(X.disab==='no','ไม่มี')} ${cb(X.disab==='yes','มี')} ระบุ ${f(X.disab==='yes'?X.disabNote:'',22)}</p>
+  <p>2. ท่านเคยเจ็บป่วยหรือได้รับอุบัติเหตุจนต้องเข้ารับการรักษาในโรงพยาบาลหรือไม่</p>
+  <p class="i1">${cb(X.hosp==='no','ไม่เคย')} ${cb(X.hosp==='yes','เคย')} ระบุ ${f(X.hosp==='yes'?X.hospNote:'',22)}</p>
+  <p>3. สุขภาพโดยทั่วไปของท่าน &nbsp; ${one(X.health,[['ex','ดีเลิศ'],['good','ดี'],['fair','พอใช้'],['poor','ไม่ดี']])}</p>
+  <p>4. ท่านสามารถเดินทางไปปฏิบัติงานที่ต่างจังหวัดได้หรือไม่ &nbsp; ${yn(X.upcountry,'ได้','ไม่ได้')}</p>
+  <p>5. ท่านมีเพื่อนหรือญาติที่ทำงานที่สถาบันฯ นี้หรือไม่ &nbsp; ${cb(X.relative==='no','ไม่มี')} ${cb(X.relative==='yes','มี')} ระบุ ${f(X.relative==='yes'?X.relativeNote:'',16)}</p>
+  </div>`;
+  const work=W.slice(0,3);while(work.length<3)work.push({});
+  const wb=(r,i)=>`<table class="wk"><tr><td class="l" colspan="3"><b>${i+1}.</b> ชื่อบริษัท <span class="v">${esc(r.place||'')}</span></td><td class="l" style="width:30%">ประเภทธุรกิจ <span class="v">${esc(r.biz||'')}</span></td></tr>
+  <tr><td class="l" colspan="4">ที่อยู่บริษัทฯ <span class="v">${esc(r.addr||'')}</span></td></tr>
+  <tr><td class="l" colspan="4">ลักษณะงานที่รับผิดชอบโดยย่อ <span class="v">${esc(r.duty||'')}</span></td></tr>
+  <tr><td class="l" style="width:25%">วันเริ่มงาน <span class="v">${esc(r.from||'')}</span><br>อายุงาน <span class="v">${esc(yrs(r.from,r.to))}</span> ปี</td><td class="l" style="width:25%">ตำแหน่งแรกเข้า<br><span class="v">${esc(r.posFirst||'')}</span></td><td class="l" style="width:20%">ตำแหน่งสุดท้าย<br><span class="v">${esc(r.pos||'')}</span></td><td class="l">ถึง <span class="v">${esc(r.to||'')}</span></td></tr>
+  <tr><td class="l">เงินเดือนแรกเข้า<br><span class="v">${esc(money(r.wageFirst)||'')}</span> บาท</td><td class="l">เงินเดือนสุดท้าย<br><span class="v">${esc(money(r.wage)||r.wage||'')}</span> บาท</td><td class="l" colspan="2">รายได้อื่น ๆ ระบุ <span class="v">${esc(r.other||'')}</span></td></tr>
+  <tr><td class="l" colspan="4">เหตุผลที่ออกจากงาน <span class="v">${esc(r.reason||'')}</span></td></tr></table>`;
+  const refs=[0,1].map(i=>({name:X[`ref_${i}_name`],pos:X[`ref_${i}_pos`],addr:X[`ref_${i}_addr`],phone:X[`ref_${i}_phone`]}));
+  const p3=`<div class="pg tf app">
+  ${H('ประสบการณ์การทำงาน (เริ่มจากงานปัจจุบันแล้วย้อนหลังไปตามลำดับ)')}
+  ${work.map(wb).join('')}
+  ${H('โปรดให้ชื่อและที่อยู่ของบุคคลที่สามารถอ้างอิงถึงความสามารถของท่านได้')}
+  <table><tr><th style="width:26%">ชื่อ-นามสกุล</th><th style="width:16%">ตำแหน่ง</th><th>ที่อยู่/สถานที่ทำงาน</th><th style="width:16%">โทรศัพท์</th></tr>
+  ${refs.map(r=>`<tr style="height:1.8em"><td class="l v">${esc(r.name||'')}</td><td class="l v">${esc(r.pos||'')}</td><td class="l v">${esc(r.addr||'')}</td><td class="v">${esc(r.phone||'')}</td></tr>`).join('')}</table>
+  <p class="ind" style="margin-top:8px;text-align:justify">ข้าพเจ้าขอรับรองว่าข้อความข้างต้นและหลักฐานต่างๆ ถูกต้องและเป็นความจริงทุกประการ ข้าพเจ้ายินดีให้บริษัท สอบประวัติเกี่ยวกับตัวข้าพเจ้าได้ และหากข้าพเจ้าได้รับการพิจารณาเข้าทำงาน ตรวจสอบว่าข้อความที่ให้ไว้ไม่ตรงกับความจริงข้าพเจ้ายินดีให้บริษัทฯ ยกเลิกสัญญาจ้างของข้าพเจ้าทันที โดยข้าพเจ้าจะไม่เรียกร้องค่าสินไหมทดแทนหรือเงินชดเชยใด ๆ ทั้งสิ้นจากบริษัทฯ</p>
+  <div style="margin:14px 0 0 auto;width:300px;text-align:center;line-height:1.5"><div>ลงชื่อ ........................................................ ผู้สมัคร</div><div>( ${f(nm,14)} )</div><div>วันที่ ${f(thDate(day),11)}</div></div>
+  <div class="hrbox">${H('การพิจารณาว่าจ้าง (สำหรับเจ้าหน้าที่)')}
+  <p>ตำแหน่ง ${f('',12)} แผนก ${f('',10)} เงินเดือน ${f('',7)} บาท/ต่อเดือน/ต่อวัน</p>
+  <p>วันที่เริ่มงาน ${f('',9)} ค่าใช้จ่ายอื่น ๆ ระบุ</p>
+  ${[1,2,3].map(i=>`<p class="i1">${i}. ${f('',22)} จำนวน ${f('',7)} บาท</p>`).join('')}
+  <div style="display:flex;justify-content:space-between;margin-top:22px;text-align:center">${['ฝ่ายทรัพยากรบุคคล','ผู้อนุมัติ','ผู้สมัคร'].map(t=>`<div style="width:31%"><div>.......................................</div><div>${t}</div><div>วันที่ ........./........./.........</div></div>`).join('')}</div></div>
+  </div>`;
+  return [p1,p2,p3];
+}
+
+/* ---------------- หนังสือให้ความยินยอม PDPA (HR-04-03) ---------------- */
+const CMNH_PDPA=[
+['1. ประเภทข้อมูลส่วนตัว',
+ 'ข้อมูลทั่วไป หมายความว่า ข้อมูลเกี่ยวกับบุคคลซึ่งทำให้สามารถระบุตัวบุคคลนั้นได้ ไม่ว่าจะทางตรงหรือทางอ้อม แต่ไม่รวมถึงข้อมูลของผู้เสียชีวิตแล้ว',
+ 'ตัวอย่างข้อมูลที่เป็นข้อมูลส่วนบุคคล เช่น',
+ '(1) ชื่อ-นามสกุล หรือชื่อเล่น',
+ '(2) เลขประจำตัวประชาชน เลขหนังสือเดินทาง เลขบัตรประกันสังคม เลขใบอนุญาตขับขี่ เลขประจำตัวผู้เสียภาษี เลขบัญชีธนาคาร (การเก็บเป็นภาพสำเนาบัตรประชาชนหรือสำเนาบัตรอื่นๆ ที่มีข้อมูลส่วนบุคคลที่กล่าวมาย่อมสามารถใช้ระบุตัวบุคคลได้โดยตัวมันเอง จึงถือเป็นข้อมูลส่วนบุคคล)',
+ '(3) ที่อยู่ อีเมล หมายเลขโทรศัพท์',
+ '(4) ข้อมูลอุปกรณ์หรือเครื่องมือ เช่น IP address, MAC address, Cookie ID',
+ '(5) ข้อมูลทางชีวมิติ (Biometric) เช่น รูปภาพใบหน้า ลายนิ้วมือ ฟิล์มเอกซเรย์ ข้อมูลสแกนม่านตา ข้อมูลอัตลักษณ์เสียง ข้อมูลพันธุกรรม',
+ '(6) ข้อมูลระบุทรัพย์สินของบุคคล เช่น ทะเบียนรถยนต์ โฉนดที่ดิน',
+ '(7) ข้อมูลที่สามารถเชื่อมโยงไปยังข้อมูลข้างต้นได้ เช่น วันเกิดและสถานที่เกิด เชื้อชาติ สัญชาติ น้ำหนัก ส่วนสูง ข้อมูลตำแหน่งที่อยู่ (location) ข้อมูลการแพทย์ ข้อมูลการศึกษา ข้อมูลทางการเงิน ข้อมูลการจ้างงาน',
+ '(8) ข้อมูลการประเมินผลการทำงานหรือความเห็นของนายจ้างต่อการทำงานของลูกจ้าง',
+ '(9) ข้อมูลบันทึกต่างๆ ที่ใช้ติดตามตรวจสอบกิจกรรมต่างๆ ของบุคคล',
+ '(10) ข้อมูลที่สามารถใช้ในการค้นหาข้อมูลส่วนบุคคลอื่นในอินเทอร์เน็ต'],
+['2. วัตถุประสงค์การเก็บรวบรวม ใช้หรือเปิดเผยข้อมูลส่วนบุคคล',
+ '1. เพื่อการคัดเลือกผู้สมัครงานให้ตรงกับคุณสมบัติที่กำหนด และตรงกับความสามารถ และความต้องการของบริษัทฯ',
+ '2. เพื่อปฏิบัติตามสัญญา หรือพันธกรณีที่มีต่อกันระหว่างบริษัทฯ กับท่าน หรือบุคคลภายนอกที่มีส่วนได้เสียในเรื่องนั้นๆ เช่น การรักษาความปลอดภัย การคัดกรองผู้มาติดต่อ และผู้ผ่านเข้าออกภายในบริษัทฯ',
+ '3. เพื่อปฏิบัติตามกฎหมาย เช่น กฎหมายคุ้มครองแรงงาน กฎหมายประกันสังคม กฎหมายรัษฎากรภาษี กฎหมายความปลอดภัย และอาชีวอนามัย กฎหมายโรงงาน กฎหมายพลังงาน กฎหมายสาธารณสุข กฎหมายสิ่งแวดล้อม กฎหมายการนำเข้าและการส่งออก เป็นต้น',
+ '4. เพื่อดำเนินการตามความยินยอมหรือความประสงค์ ตามที่ท่านได้ยินยอมไว้นั้น',
+ '5. เพื่อผลประโยชน์สำคัญอันจำเป็นต่อสุขภาพ อนามัย หรือชีวิตของท่าน',
+ '6. เพื่อการดำเนินการตามภารกิจของรัฐ หรือสวัสดิการของพนักงานเอง'],
+['3. แหล่งที่มาของข้อมูลส่วนบุคคล',
+ '@ข้อมูลจากเจ้าของข้อมูลโดยตรง',
+ 'ข้อมูลส่วนบุคคล ข้อมูลด้านประวัติส่วนตัวและครอบครัว ประวัติการศึกษาและการอบรม ประวัติการทำงาน ที่ผู้สมัครงานหรือพนักงานได้ให้ไว้ขณะที่สมัครงาน ทำสัญญาจ้างงาน หรือภายหลัง โดยให้ข้อมูลในใบสมัครงาน สัญญาจ้างรวมถึงเอกสารประกอบและข้อมูลการสื่อสารต่างๆ เช่น สำเนาบัตรประจำตัวประชาชน สำเนาทะเบียนบ้าน ฯลฯ ที่ท่านได้มอบให้กับบริษัทฯ หรือเจ้าหน้าที่ของบริษัทฯ ในรูปแบบหนังสือ เอกสาร หรือวิธีการทางอิเล็กทรอนิกส์',
+ '@ข้อมูลจากแหล่งอื่น',
+ 'ข้อมูลที่ได้รับจากบริษัทในเครือกิจการหรือเครือธุรกิจเดียวกัน หรือพันธมิตรทางธุรกิจ ข้อมูลส่วนบุคคลที่พนักงาน หรือบุคคลที่เกี่ยวข้อง ที่ทำธุรกรรมต่างๆ กับบริษัท เช่น การเบิกสิทธิสวัสดิการต่างๆ กับบริษัทฯ เป็นต้น'],
+['4. ระยะเวลาในการเก็บรวบรวมข้อมูลส่วนบุคคล',
+ 'บริษัทฯ จะไม่เก็บข้อมูลส่วนบุคคลของผู้สมัครงาน พนักงานหรือบุคคลที่เกี่ยวข้อง เกินกว่าระยะเวลาที่บริษัทฯ เห็นว่าจำเป็นตามวัตถุประสงค์ที่ได้จัดเก็บ ยกเว้นกรณีที่กฎหมายกำหนดให้เก็บข้อมูลดังกล่าวในระยะเวลาที่นานกว่านั้น'],
+['5. การเปิดเผยข้อมูลส่วนบุคคล',
+ 'ข้อมูลส่วนบุคคลจะถูกเก็บรักษาไว้เป็นความลับตามที่กฎหมายกำหนด และตามวัตถุประสงค์ที่กำหนดไว้ข้างต้น ทั้งนี้ บริษัทฯ จะเปิดเผยข้อมูลส่วนบุคคลให้แก่เจ้าหน้าที่ของบริษัทฯ ซึ่งมีหน้าที่รับผิดชอบในเรื่องนั้นโดยตรง หรือบริษัทฯ ในเครือกิจการหรือเครือธุรกิจเดียวกัน บุคคลภายนอกซึ่งเป็นผู้ให้บริการ หรือบุคคลอื่นที่เกี่ยวข้อง รวมถึงการเปิดเผยข้อมูลส่วนบุคคลให้แก่หน่วยงานของรัฐ เช่น สวัสดิการและคุ้มครองแรงงาน ประกันสังคม สรรพากร กรมโรงงานอุตสาหกรรมและหน่วยงานอื่นๆ ที่เกี่ยวข้อง'],
+['6. การส่งหรือโอนข้อมูลส่วนบุคคลไปยังต่างประเทศ',
+ 'บริษัทฯ อาจจะส่งหรือโอนข้อมูลส่วนบุคคล ที่บริษัทเก็บรวบรวม ใช้หรือเปิดเผยไปยังต่างประเทศ เช่น เพื่อการขอเปิดอีเมลในการทำงาน ซึ่งประเทศปลายทางที่รับข้อมูลส่วนบุคคลต้องมีมาตรฐานการคุ้มครองข้อมูลส่วนบุคคลที่เพียงพอตามหลักเกณฑ์ที่กฎหมายกำหนด'],
+['7. สิทธิของเจ้าของข้อมูลส่วนบุคคล',
+ 'เจ้าของข้อมูลส่วนบุคคลมีสิทธิดังนี้',
+ '7.1 ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลที่เกี่ยวกับตน ซึ่งอยู่ในความรับผิดชอบของผู้ควบคุมข้อมูลส่วนบุคคล หรือขอให้เปิดเผยถึงการได้มาซึ่งข้อมูลส่วนบุคคลดังกล่าวที่ตนไม่ได้ให้ความยินยอม',
+ '7.2 แจ้งให้ผู้ควบคุมข้อมูลส่วนบุคคลต้องดำเนินการให้ข้อมูลส่วนบุคคลนั้นถูกต้องเป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด',
+ '7.3 ขอรับข้อมูลส่วนบุคคลที่เกี่ยวกับตนจากผู้ควบคุมข้อมูลส่วนบุคคลได้ ในกรณีที่ผู้ควบคุมข้อมูลส่วนบุคคลได้ทำให้ข้อมูลส่วนบุคคลนั้นอยู่ในรูปแบบที่สามารถอ่านหรือใช้งานโดยทั่วไป',
+ '7.4 คัดค้านการเก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลส่วนบุคคลของตน ตามที่กฎหมายอนุญาตให้บริษัทฯ เก็บรวบรวม ใช้หรือเปิดเผยได้โดยไม่ต้องได้รับความยินยอมจากเจ้าของข้อมูลนั้น',
+ '7.5 ขอให้ผู้ควบคุมข้อมูลส่วนบุคคลดำเนินการลบหรือทำลาย หรือทำให้ข้อมูลส่วนบุคคลเป็นข้อมูลที่ไม่สามารถระบุตัวบุคคลที่เป็นเจ้าของข้อมูลส่วนบุคคลได้ ในกรณีตามที่กฎหมายกำหนด',
+ '7.6 ขอให้ผู้ควบคุมข้อมูลส่วนบุคคลระงับการใช้ข้อมูลส่วนบุคคลได้ ในกรณีตามที่กฎหมายกำหนด',
+ '7.7 ถอนความยินยอมเสียเมื่อใดก็ได้ ภายใต้ข้อกำหนดใน ข้อ 7.6',
+ '7.8 ร้องเรียนในกรณีที่ผู้ควบคุมข้อมูลส่วนบุคคลหรือผู้ประมวลผลข้อมูลส่วนบุคคล รวมทั้งลูกจ้างหรือผู้รับจ้างของผู้ควบคุมข้อมูลส่วนบุคคลหรือผู้ประมวลผลข้อมูลส่วนบุคคล ฝ่าฝืนหรือไม่ปฏิบัติตามกฎหมายคุ้มครองข้อมูลส่วนบุคคล'],
+['8. ผลการเพิกถอนความยินยอม',
+ 'เจ้าของข้อมูลส่วนบุคคลอาจเพิกถอนความยินยอมให้บริษัทฯ เก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลส่วนบุคคล ดังกล่าวข้างต้น โดยแจ้งให้บริษัททราบ และบริษัทฯ อาจขอทราบถึงเหตุผลแห่งการนั้น',
+ 'การเพิกถอนความยินยอมของเจ้าของข้อมูลส่วนบุคคล จะไม่ส่งผลกระทบต่อการเก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลส่วนบุคคล ที่เจ้าของข้อมูลส่วนบุคคลได้ให้ความยินยอมไปแล้วก่อนหน้านั้น',
+ 'ในกรณีที่เจ้าของข้อมูลส่วนบุคคลประสงค์ที่จะเพิกถอนความยินยอม ให้บริษัทฯ เก็บรวบรวม ใช้ หรือเปิดเผย ข้อมูลส่วนบุคคล จะมีผลกระทบต่อผู้เพิกถอนการให้ความยินยอมเกี่ยวกับการปฏิบัติตามสัญญาจ้าง การจ่ายค่าจ้างหรือสวัสดิการต่างๆ ได้'],
+['9. ช่องทางติดต่อ',
+ 'เจ้าของข้อมูลส่วนบุคคลสามารถติดต่อบริษัทฯ ตามช่องทาง ดังนี้',
+ '@เจ้าหน้าที่ฝ่ายทรัพยากรบุคคล','เบอร์โทรศัพท์ : {hrPhone}',
+ '(หมายเหตุ : ชื่อ-สกุลอาจมีการเปลี่ยนแปลงได้ เพราะเป็นการทำหน้าที่ตามตำแหน่ง)']];
+function cmnhConsent(d,o){o=o||{};
+  const P=s=>{const t=esc(s.replace(/^@/,'')).replace('{hrPhone}',esc(CMNH_CO.hrPhone));
+    if(s[0]==='@')return `<p class="i1"><u>${t}</u></p>`;if(/^\(\d+\)|^\d\.\d /.test(s))return `<p class="i2" style="text-indent:-2em">${t}</p>`;if(/^\d\. /.test(s))return `<p class="i1" style="padding-left:3em">${t}</p>`;return `<p class="ind">${t}</p>`};
+  const sec=([h,...b])=>`<h4>${esc(h)}</h4>${b.map(P).join('')}`;
+  const intro=`<img class="logo" src="${esc(o.logo||CMNH_CO.logo)}" alt="CMNH" style="max-height:64px"><h1 style="font-size:18px">หนังสือให้ความยินยอมให้เก็บรวบรวม การใช้หรือเปิดเผยข้อมูลส่วนบุคคล</h1>
+  <p class="ind" style="text-align:justify">ข้าพเจ้า ${d.name?f(d.name,18):'นาย/นาง/นางสาว '+f('',16)} ซึ่งเป็นพนักงาน (ลูกจ้าง) ของ ${CMNH_CO.name} ยินยอมให้ ${CMNH_CO.name} เก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลส่วนบุคคลของข้าพเจ้าที่มีอยู่กับ${CMNH_CO.name} ภายใต้ข้อกำหนดและเงื่อนไข ดังต่อไปนี้</p>
+  <h4 style="text-align:center">ข้อกำหนดและเงื่อนไข</h4>`;
+  const sign=`<p class="ind" style="margin-top:10px;text-align:justify">อนึ่ง ก่อนให้ความยินยอมข้าพเจ้าได้อ่านและเข้าใจข้อกำหนดและเงื่อนไขในการเปิดเผยข้อมูลส่วนบุคคล ซึ่งระบุไว้ด้านบนของความยินยอมนี้อย่างชัดเจนแล้ว</p>
+  <div style="margin:18px 0 0 auto;width:330px;text-align:center;line-height:1.6"><div>ลงชื่อ ................................................ ผู้ให้ความยินยอม</div><div>( ${f(d.name,14)} )</div><div>วันที่ ${f(thDate(d.date),11)}</div></div>`;
+  const pn=i=>`<div class="pnum">หน้าที่ ${i} / 2</div>`;
+  return [`<div class="pg tf ctr pd">${pn(1)}${intro}<div style="text-align:justify">${CMNH_PDPA.slice(0,4).map(sec).join('')}</div></div>`,
+    `<div class="pg tf ctr pd">${pn(2)}<div style="text-align:justify">${CMNH_PDPA.slice(4).map(sec).join('')}</div>${sign}</div>`];
 }
 window.FORMS={css:CSS,util:{thDate,addDays,ageAt,bahtText,money,guessPos},
-  TQL:{name:'Tranquila',application:tqlApplication,contract:tqlContract,positions:TQL_POS,co:TQL_CO}};
+  TQL:{name:'Tranquila',application:tqlApplication,contract:tqlContract,positions:TQL_POS,co:TQL_CO},
+  CMNH:{name:'CMNH',application:cmnhApplication,contract:cmnhContract,consent:cmnhConsent,positions:TQL_POS,co:CMNH_CO,wageTiers:true}};
 })();

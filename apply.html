@@ -27,15 +27,20 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),4200)}
 const lines2html=t=>{let h='',ul=false;String(t||'').split('\n').forEach(l=>{const m=/^\s*[-•]\s*(.*)$/.exec(l);if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${esc(l)}</p>`}});if(ul)h+='</ul>';return h};
-let INFO={companies:DEF_COS,rules:null,positions:[]},FILES={photo:[],idcard:[],education:[],other:[]},TYPE='staff',busy=false,SAME=true,WORKN=2,STEP=0,MAXSTEP=0,DRAFT=false;
+let INFO={companies:DEF_COS,rules:null,positions:[]},FILES={photo:[],idcard:[],education:[],other:[]},TYPE='staff',busy=false,SAME=true,WORKN=2,STEP=0,MAXSTEP=0,DRAFT=false,CO='';
+/* CMNH ใช้ใบสมัครแบบ HR-01-02 ซึ่งถามข้อมูลมากกว่า: แสดงช่องเพิ่ม (ชื่อ x_…) เฉพาะผู้สมัครงานของ CMNH */
+const isC=()=>TYPE==='staff'&&(CO||INFO.companies[0]?.code)==='CMNH';
+const rad=(name,opts)=>`<select class="inp" name="${name}"><option value="">-</option>${opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
 const EDU=[['hs','มัธยมศึกษาตอนปลาย'],['voc','ปวช.'],['dip','ปวท. / ปวส.'],['ba','ปริญญาตรี'],['post','สูงกว่าปริญญาตรี'],['other','อื่นๆ (เช่น หลักสูตรผู้ช่วยพยาบาล)']];
 const LANGS=[['th','ภาษาไทย'],['en','ภาษาอังกฤษ'],['jp','ภาษาญี่ปุ่น'],['ot','ภาษาอื่นๆ']];
+const LANGS_C=[['th','ภาษาไทย'],['en','ภาษาอังกฤษ'],['cn','ภาษาจีน'],['jp','ภาษาญี่ปุ่น'],['ot','ภาษาอื่นๆ']];
+const EDU_C=[['hs','มัธยมศึกษา'],['voc','ปวช.'],['dip','ปวท. / ปวส.'],['ba','ปริญญาตรี'],['post','ปริญญาโท'],['phd','ปริญญาเอก'],['other','อื่นๆ (เช่น หลักสูตรผู้ช่วยพยาบาล)']];
 const KIND={photo:['รูปถ่ายหน้าตรง',1,true],idcard:['สำเนาบัตรประชาชน (หน้า-หลัง)',2,true],education:['สำเนาวุฒิการศึกษา / ใบรับรองการเป็นนักศึกษา',3,false],other:['เอกสารอื่นๆ เช่น ใบประกอบวิชาชีพ ทะเบียนบ้าน ใบรับรองแพทย์',3,false]};
 
 async function load(){
   try{const j=await (await fetch(API_URL+'?action=applyInfo')).json();if(j.ok){INFO=Object.assign(INFO,j);if(!INFO.companies.length)INFO.companies=DEF_COS}}catch(e){}
   const d=loadDraft();
-  if(d){TYPE=d.TYPE||'staff';SAME=d.SAME!==false;WORKN=d.WORKN||2;STEP=d.STEP||0;MAXSTEP=d.MAXSTEP||0;DRAFT=true;render();restore(d.o);showStep(STEP,false)}else render();
+  if(d){TYPE=d.TYPE||'staff';CO=(d.o&&d.o.company)||'';SAME=d.SAME!==false;WORKN=d.WORKN||2;STEP=d.STEP||0;MAXSTEP=d.MAXSTEP||0;DRAFT=true;render();restore(d.o);showStep(STEP,false)}else render();
 }
 const fld=(label,html,req)=>`<label class="f"><span>${label}${req?' <span class="req">*</span>':''}</span>${html}</label>`;
 const inp=(name,extra='')=>`<input class="inp" name="${name}" ${extra}>`;
@@ -51,12 +56,13 @@ function render(){
   <div class="panel stack step" data-step="type"><h2 class="sec-t" data-t="สมัครในฐานะ">สมัครในฐานะ</h2>
     <div class="seg">${Object.entries(TYPES).map(([k,l])=>`<button type="button" data-act="type" data-k="${k}" aria-pressed="${TYPE===k}">${esc(l.split(' (')[0])}</button>`).join('')}</div>
     ${TYPE==='external'?'<div class="note">บุคคลภายนอกสมัครสอบภาคทฤษฎีและภาคปฏิบัติเพื่อรับเกียรติบัตรของหน่วยงานได้ (ค่าธรรมเนียมแจ้งภายหลัง)</div>':''}
-    ${fld('หน่วยงาน',`<select class="inp" name="company">${INFO.companies.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select>`,1)}
+    ${fld('หน่วยงาน',`<select class="inp" name="company" data-act="co">${INFO.companies.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('')}</select>`,1)}
     ${TYPE==='staff'?fld('ตำแหน่งที่สมัคร',INFO.positions.length?`<select class="inp" name="position"><option value="">เลือกตำแหน่ง</option>${INFO.positions.map(p=>`<option>${esc(p)}</option>`).join('')}<option>อื่นๆ</option></select>`:inp('position'),1)+fld('วันที่พร้อมเริ่มงาน',inp('startWish','type="date"')):''}
+    ${isC()?`<div class="two">${fld('ตำแหน่งที่สมัคร ลำดับที่ 2',INFO.positions.length?`<select class="inp" name="x_pos2"><option value="">ไม่มี</option>${INFO.positions.map(p=>`<option>${esc(p)}</option>`).join('')}<option>อื่นๆ</option></select>`:inp('x_pos2'))}${fld('เงินเดือนที่ต้องการ (บาท)',inp('x_salaryWish','inputmode="numeric"'))}</div>`:''}
     ${TYPE==='intern'?fld('สถานศึกษา / คณะ',inp('school'),1)+`<div class="two">${fld('ฝึกงานตั้งแต่',inp('internFrom','type="date"'))}${fld('ถึง',inp('internTo','type="date"'))}</div>`:''}</div>
   <div class="panel stack step" data-step="personal"><h2 class="sec-t" data-t="ข้อมูลส่วนตัวและที่อยู่">ข้อมูลส่วนตัวและที่อยู่</h2>
     <div class="two">${fld('คำนำหน้า',`<select class="inp" name="prefix"><option>นางสาว</option><option>นาง</option><option>นาย</option><option value="">อื่นๆ</option></select>`)}${fld('ชื่อเล่น',inp('nick'))}</div>
-    ${fld('ชื่อ-นามสกุล (ภาษาไทย)',inp('name','required autocomplete="name"'),1)}${fld('ชื่อ-นามสกุล (ภาษาอังกฤษ)',inp('nameEn'))}
+    ${fld('ชื่อ-นามสกุล (ภาษาไทย)',inp('name','required autocomplete="name"'),1)}${isC()?`<div class="two">${fld('ชื่อ-นามสกุล (ภาษาอังกฤษ)',inp('nameEn'))}${fld('ชื่อเล่น (ภาษาอังกฤษ)',inp('x_nickEn'))}</div>`:fld('ชื่อ-นามสกุล (ภาษาอังกฤษ)',inp('nameEn'))}
     <div class="two">${fld('วันเกิด',inp('birthDate','type="date"'),1)}${fld('เลขบัตรประชาชน',inp('idNo','inputmode="numeric" maxlength="17"'),1)}</div>
     <div class="two">${fld('เบอร์โทร',inp('phone','type="tel" required autocomplete="tel"'),1)}${fld('อีเมล',inp('email','type="email" autocomplete="email"'))}</div>
     ${fld('LINE ID',inp('contact'))}
@@ -66,34 +72,46 @@ function render(){
     <div class="two">${fld('จังหวัด',inp('addrProvince'),1)}${fld('รหัสไปรษณีย์',inp('addrZip','inputmode="numeric" maxlength="5"'))}</div>
     ${fld('ลักษณะที่พัก',`<select class="inp" name="living"><option value="">เลือก</option><option value="family">อาศัยกับครอบครัว</option><option value="own">บ้านตัวเอง</option><option value="rent">บ้านเช่า</option><option value="dorm">หอพัก</option></select>`)}
     <div class="three">${fld('เชื้อชาติ',inp('race','value="ไทย"'))}${fld('สัญชาติ',inp('nationality','value="ไทย"'))}${fld('ศาสนา',inp('religion'))}</div>
-    <div class="two">${fld('ส่วนสูง (ซม.)',inp('height','inputmode="numeric"'))}${fld('น้ำหนัก (กก.)',inp('weight','inputmode="numeric"'))}</div>
+    <div class="${isC()?'three':'two'}">${fld('ส่วนสูง (ซม.)',inp('height','inputmode="numeric"'))}${fld('น้ำหนัก (กก.)',inp('weight','inputmode="numeric"'))}${isC()?fld('กรุ๊ปเลือด',rad('x_blood',[['A','A'],['B','B'],['AB','AB'],['O','O']])):''}</div>
     ${TYPE==='staff'?`</div><div class="panel stack step" data-step="family"><h2 class="sec-t" data-t="บัตรประชาชนและครอบครัว">บัตรประชาชนและครอบครัว</h2><p class="sub" style="margin-top:-8px">ข้อมูลบัตรใช้ทำสัญญาจ้าง</p>
     <div class="two">${fld('ออกให้ ณ อำเภอ / เขต',inp('idIssueAmphoe'))}${fld('จังหวัด',inp('idIssueProvince'))}</div>
     <div class="two">${fld('วันออกบัตร',inp('idIssueDate','type="date"'))}${fld('วันบัตรหมดอายุ',inp('idExpire','type="date"'))}</div>
     <label class="chk"><input type="checkbox" name="idSame" data-act="idSame" ${SAME?'checked':''}> ที่อยู่ตามบัตรประชาชน เหมือนที่อยู่ปัจจุบัน</label>
     ${SAME?'':fld('ที่อยู่ตามบัตรประชาชน',`<textarea class="inp" name="idAddress" rows="2"></textarea>`)}
     <h3 class="sub-t">ครอบครัว</h3>
+    ${isC()?`<div class="two">${fld('สถานภาพทางทหาร',rad('x_military',[['exempt','ได้รับยกเว้น'],['not','ยังไม่ผ่านการเกณฑ์ทหาร'],['rd','เรียนรักษาดินแดน'],['done','รับราชการทหารแล้ว']]))}${fld('สถานภาพการสมรส',rad('x_marital',[['single','โสด'],['married','สมรส'],['sep','แยกกันอยู่'],['widow','หม้าย'],['div','หย่า']]))}</div>`:''}
     ${fld('บิดา ชื่อ-สกุล',inp('fatherName'))}<div class="two">${fld('อายุบิดา (ปี)',inp('fatherAge','inputmode="numeric"'))}${fld('อาชีพบิดา',inp('fatherJob'))}</div>
+    ${isC()?`<div class="two">${fld('บิดา',rad('x_fatherAlive',[['alive','มีชีวิตอยู่'],['dead','ถึงแก่กรรม']]))}${fld('เบอร์โทรบิดา',inp('x_fatherPhone','type="tel"'))}</div>`:''}
     ${fld('มารดา ชื่อ-สกุล',inp('motherName'))}<div class="two">${fld('อายุมารดา (ปี)',inp('motherAge','inputmode="numeric"'))}${fld('อาชีพมารดา',inp('motherJob'))}</div>
+    ${isC()?`<div class="two">${fld('มารดา',rad('x_motherAlive',[['alive','มีชีวิตอยู่'],['dead','ถึงแก่กรรม']]))}${fld('เบอร์โทรมารดา',inp('x_motherPhone','type="tel"'))}</div>`:''}
     ${fld('ชื่อภรรยา / สามี (ถ้ามี)',inp('spouseName'))}<div class="two">${fld('สถานที่ทำงานของภรรยา / สามี',inp('spouseWork'))}${fld('ตำแหน่ง',inp('spousePos'))}</div>
-    ${fld('จำนวนบุตร (คน)',inp('children','inputmode="numeric"'))}`:''}
+    ${isC()?`${fld('ที่อยู่ปัจจุบันของภรรยา / สามี',inp('x_spouseAddr'))}${fld('มือถือภรรยา / สามี',inp('x_spousePhone','type="tel"'))}`:''}
+    ${isC()?`<div class="two">${fld('จำนวนบุตร (คน)',inp('children','inputmode="numeric"'))}${fld('อายุของบุตร (ปี)',inp('x_childAges','placeholder="เช่น 5, 9"'))}</div>`:fld('จำนวนบุตร (คน)',inp('children','inputmode="numeric"'))}`:''}
   </div><div class="panel stack step" data-step="emerg"><h2 class="sec-t" data-t="ผู้ติดต่อฉุกเฉินและสุขภาพ">ผู้ติดต่อฉุกเฉินและสุขภาพ</h2>
     <div class="two">${fld('ชื่อ-นามสกุล',inp('emName'),1)}${fld('เกี่ยวข้องเป็น',inp('emRel','placeholder="เช่น มารดา"'))}</div>
     ${fld('เบอร์โทร',inp('emPhone','type="tel"'),1)}${fld('ที่อยู่',`<textarea class="inp" name="emAddr" rows="2"></textarea>`)}
     <h3 class="sub-t">สุขภาพ</h3>
     ${fld('ท่านเคยป่วยหนักและเป็นโรคติดต่อร้ายแรงมาก่อนหรือไม่',`<select class="inp" name="illness"><option value="no">ไม่เคย</option><option value="yes">เคย</option></select>`)}
-    ${fld('ถ้าเคย โปรดระบุชื่อโรค',inp('illnessName'))}</div>
+    ${fld('ถ้าเคย โปรดระบุชื่อโรค',inp('illnessName'))}
+    ${isC()?`${fld('มีความบกพร่องของร่างกาย หรือเป็นโรคติดต่อเรื้อรังที่เป็นอุปสรรคต่อการทำงานหรือไม่',rad('x_disab',[['no','ไม่มี'],['yes','มี']]))}${fld('ถ้ามี โปรดระบุ',inp('x_disabNote'))}
+    ${fld('เคยเจ็บป่วยหรือได้รับอุบัติเหตุจนต้องเข้ารับการรักษาในโรงพยาบาลหรือไม่',rad('x_hosp',[['no','ไม่เคย'],['yes','เคย']]))}${fld('ถ้าเคย โปรดระบุ',inp('x_hospNote'))}
+    <div class="two">${fld('สุขภาพโดยทั่วไป',rad('x_health',[['ex','ดีเลิศ'],['good','ดี'],['fair','พอใช้'],['poor','ไม่ดี']]))}${fld('ไปปฏิบัติงานต่างจังหวัดได้หรือไม่',rad('x_upcountry',[['yes','ได้'],['no','ไม่ได้']]))}</div>
+    ${fld('มีเพื่อนหรือญาติที่ทำงานที่นี่หรือไม่',rad('x_relative',[['no','ไม่มี'],['yes','มี']]))}${fld('ถ้ามี โปรดระบุชื่อ',inp('x_relativeNote'))}`:''}</div>
   <div class="panel stack step" data-step="edu"><h2 class="sec-t" data-t="การศึกษา">การศึกษา</h2>
     ${fld('วุฒิสูงสุด',`<select class="inp" name="eduLevel"><option value="">เลือก</option>${['ต่ำกว่า ม.3','ม.3','ม.6 / ปวช.','ปวส. / อนุปริญญา','ประกาศนียบัตรผู้ช่วยพยาบาล / ผู้ดูแล','ปริญญาตรี','สูงกว่าปริญญาตรี','กำลังศึกษา'].map(x=>`<option>${x}</option>`).join('')}</select>`)}
     <p class="sub" style="margin:0">กรอกเฉพาะระดับที่เรียน (ปีเป็น พ.ศ.)</p>
-    ${EDU.map(([k,l])=>`<fieldset class="grp"><legend>${l}</legend>${k==='other'?fld('ชื่อหลักสูตร',inp('edu_other_name')):''}${fld('สถาบันการศึกษา',inp(`edu_${k}_school`))}${fld('สาขาวิชา',inp(`edu_${k}_major`))}<div class="two">${fld('ตั้งแต่ปี',inp(`edu_${k}_from`,'inputmode="numeric" maxlength="4"'))}${fld('ถึงปี',inp(`edu_${k}_to`,'inputmode="numeric" maxlength="4"'))}</div></fieldset>`).join('')}
+    ${(isC()?EDU_C:EDU).map(([k,l])=>`<fieldset class="grp"><legend>${l}</legend>${k==='other'?fld('ชื่อหลักสูตร',inp('edu_other_name')):''}${fld('สถาบันการศึกษา',inp(`edu_${k}_school`))}${fld('สาขาวิชา',inp(`edu_${k}_major`))}<div class="two">${fld('ตั้งแต่ปี',inp(`edu_${k}_from`,'inputmode="numeric" maxlength="4"'))}${fld('ถึงปี',inp(`edu_${k}_to`,'inputmode="numeric" maxlength="4"'))}</div></fieldset>`).join('')}
     ${fld('เลขที่ใบประกอบวิชาชีพ / ใบรับรอง (ถ้ามี)',inp('license'))}
+    ${isC()?`<h3 class="sub-t">ปัจจุบันกำลังศึกษาต่อ (ถ้ามี)</h3><div class="two">${fld('ระดับ',inp('x_studyLevel'))}${fld('สถาบันการศึกษา',inp('x_studySchool'))}</div><div class="three">${fld('สาขา',inp('x_studyMajor'))}${fld('ภาค',rad('x_studyType',[['day','ภาคปกติ'],['night','ภาคค่ำ'],['other','อื่น ๆ']]))}${fld('คาดว่าจะจบปี พ.ศ.',inp('x_studyGrad','inputmode="numeric" maxlength="4"'))}</div>
+    <h3 class="sub-t">ประวัติการฝึกอบรม / ดูงาน / ฝึกงาน</h3>${[0,1,2].map(i=>`<fieldset class="grp"><legend>หลักสูตรที่ ${i+1}</legend>${fld('ชื่อหลักสูตร',inp(`x_tr_${i}_course`))}${fld('สถาบัน',inp(`x_tr_${i}_inst`))}<div class="two">${fld('วุฒิที่ได้รับ',inp(`x_tr_${i}_cert`))}${fld('ระยะเวลา',inp(`x_tr_${i}_dur`))}</div></fieldset>`).join('')}`:''}
   </div><div class="panel stack step" data-step="exp"><h2 class="sec-t" data-t="ประสบการณ์และความสามารถ">ประสบการณ์และความสามารถ</h2>
     ${TYPE!=='intern'?`<h3 class="sub-t" style="border:0;padding-top:0;margin-top:0">งานที่ผ่านมา (เรียงจากก่อนไปหลัง)</h3>
-    ${[0,1,2,3].slice(0,WORKN).map(i=>`<fieldset class="grp"><legend>งานที่ ${i+1}</legend>${fld('สถานที่ทำงาน',inp(`work_${i}_place`))}<div class="two">${fld('เริ่ม (เดือน/ปี)',inp(`work_${i}_from`,'placeholder="เช่น 05/2565"'))}${fld('ถึง (เดือน/ปี)',inp(`work_${i}_to`))}</div><div class="two">${fld('ตำแหน่งงาน',inp(`work_${i}_pos`))}${fld('ค่าจ้าง (บาท/เดือน)',inp(`work_${i}_wage`,'inputmode="numeric"'))}</div>${fld('ลักษณะงาน',inp(`work_${i}_duty`))}${fld('เหตุที่ออก',inp(`work_${i}_reason`))}</fieldset>`).join('')}
+    ${[0,1,2,3].slice(0,WORKN).map(i=>`<fieldset class="grp"><legend>งานที่ ${i+1}</legend>${fld('สถานที่ทำงาน',inp(`work_${i}_place`))}<div class="two">${fld('เริ่ม (เดือน/ปี)',inp(`work_${i}_from`,'placeholder="เช่น 05/2565"'))}${fld('ถึง (เดือน/ปี)',inp(`work_${i}_to`))}</div><div class="two">${fld('ตำแหน่งงาน',inp(`work_${i}_pos`))}${fld('ค่าจ้าง (บาท/เดือน)',inp(`work_${i}_wage`,'inputmode="numeric"'))}</div>${isC()?`${fld('ประเภทธุรกิจ',inp(`work_${i}_biz`))}${fld('ที่อยู่บริษัท',inp(`work_${i}_addr`))}<div class="two">${fld('ตำแหน่งแรกเข้า',inp(`work_${i}_posFirst`))}${fld('เงินเดือนแรกเข้า (บาท)',inp(`work_${i}_wageFirst`,'inputmode="numeric"'))}</div>${fld('รายได้อื่น ๆ',inp(`work_${i}_other`))}`:''}${fld('ลักษณะงาน',inp(`work_${i}_duty`))}${fld('เหตุที่ออก',inp(`work_${i}_reason`))}</fieldset>`).join('')}
     ${WORKN<4?'<button type="button" class="btn" data-act="moreWork">+ เพิ่มงานที่ผ่านมา</button>':''}`:''}
     <h3 class="sub-t">ความสามารถทางภาษา</h3>
-    ${LANGS.map(([k,l])=>`<fieldset class="grp"><legend>${l}</legend>${k==='ot'?fld('ภาษา',inp('lang_ot_name')):''}<div class="three">${[['s','พูด'],['w','เขียน'],['r','อ่าน']].map(([x,xl])=>fld(xl,`<select class="inp" name="lang_${k}_${x}"><option value="">-</option><option value="g">ดี</option><option value="f">ปานกลาง</option><option value="p">พอใช้</option></select>`)).join('')}</div></fieldset>`).join('')}
+    ${(isC()?LANGS_C:LANGS).map(([k,l])=>`<fieldset class="grp"><legend>${l}</legend>${k==='ot'?fld('ภาษา',inp('lang_ot_name')):''}<div class="three">${[['s','พูด'],['w','เขียน'],['r','อ่าน']].map(([x,xl])=>fld(xl,`<select class="inp" name="lang_${k}_${x}"><option value="">-</option>${isC()?'<option value="g">ดี</option><option value="f">พอใช้</option><option value="p">เล็กน้อย</option>':'<option value="g">ดี</option><option value="f">ปานกลาง</option><option value="p">พอใช้</option>'}</select>`)).join('')}</div></fieldset>`).join('')}
+    ${isC()?`<h3 class="sub-t">ยานพาหนะ</h3>${[['car','รถยนต์'],['moto','รถจักรยานยนต์']].map(([k,l])=>`<fieldset class="grp"><legend>${l}</legend><div class="three">${fld('ขับ'+l,rad(`x_${k}Drive`,[['yes','ได้'],['no','ไม่ได้']]))}${fld('มี'+l+'ส่วนตัว',rad(`x_${k}Own`,[['yes','มี'],['no','ไม่มี']]))}${fld('ใบอนุญาตขับขี่',rad(`x_${k}Lic`,[['yes','มี'],['no','ไม่มี']]))}</div>${fld('เลขที่ใบอนุญาตขับขี่',inp(`x_${k}LicNo`))}</fieldset>`).join('')}
+    <h3 class="sub-t">บุคคลอ้างอิงที่รู้จักความสามารถของท่าน</h3>${[0,1].map(i=>`<fieldset class="grp"><legend>บุคคลอ้างอิง ${i+1}</legend><div class="two">${fld('ชื่อ-นามสกุล',inp(`x_ref_${i}_name`))}${fld('ตำแหน่ง',inp(`x_ref_${i}_pos`))}</div><div class="two">${fld('ที่อยู่ / สถานที่ทำงาน',inp(`x_ref_${i}_addr`))}${fld('โทรศัพท์',inp(`x_ref_${i}_phone`,'type="tel"'))}</div></fieldset>`).join('')}`:''}
     ${fld('แนะนำตัวท่านเอง เพื่อให้หน่วยงานรู้จักท่านดีขึ้น',`<textarea class="inp" name="intro" rows="4" maxlength="1200"></textarea>`)}
     ${fld('หมายเหตุถึง HR',inp('note'))}</div>
   <div class="panel stack step" data-step="files"><h2 class="sec-t" data-t="แนบเอกสาร">แนบเอกสาร</h2><p class="sub" style="margin-top:-8px">ถ่ายรูปเอกสารให้ชัด เห็นครบทั้งใบ ระบบย่อขนาดรูปให้อัตโนมัติ</p>
@@ -134,19 +152,20 @@ function saveDraft(){clearTimeout(saveDraft.t);saveDraft.t=setTimeout(()=>{if(bu
   try{localStorage.setItem(DKEY,JSON.stringify({at:Date.now(),TYPE,SAME,WORKN,STEP,MAXSTEP,o}))}catch(e){}},400)}
 function clearDraft(){clearTimeout(saveDraft.t);try{localStorage.removeItem(DKEY)}catch(e){}DRAFT=false}
 function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(!d||Date.now()-d.at>14*864e5){clearDraft();return null}return d}catch(e){return null}}
-function pack(o){const r={},E={},W=[],L={};
+function pack(o){const r={},E={},W=[],L={},XX={};
   for(const [k,v] of Object.entries(o)){let m;
     if((m=/^edu_(\w+?)_(school|major|from|to|name)$/.exec(k))){if(String(v).trim())(E[m[1]]=E[m[1]]||{})[m[2]]=String(v).trim()}
     else if((m=/^work_(\d)_(\w+)$/.exec(k))){if(String(v).trim())(W[m[1]]=W[m[1]]||{})[m[2]]=String(v).trim()}
     else if((m=/^lang_(\w+?)_(s|w|r|name)$/.exec(k))){if(String(v).trim())(L[m[1]]=L[m[1]]||{})[m[2]]=String(v).trim()}
+    else if((m=/^x_(\w+)$/.exec(k))){if(String(v).trim())XX[m[1]]=String(v).trim().slice(0,200)}
     else r[k]=v}
   const J=x=>JSON.stringify(x);const work=W.filter(Boolean);
-  r.eduTable=J(E);r.workTable=J(work);r.langTable=J(L);
+  r.eduTable=J(E);r.workTable=J(work);r.langTable=J(L);if(Object.keys(XX).length)r.extra=J(XX);
   r.address=[r.addrNo&&'เลขที่ '+r.addrNo,r.addrMoo&&'หมู่ '+r.addrMoo,r.addrRoad&&'ถนน '+r.addrRoad,r.addrTambon&&'ต.'+r.addrTambon,r.addrAmphoe&&'อ.'+r.addrAmphoe,r.addrProvince&&'จ.'+r.addrProvince,r.addrZip].filter(Boolean).join(' ');
   if(TYPE==='staff'&&SAME)r.idAddress=r.address;
   r.emergency=[r.emName,r.emRel&&'('+r.emRel+')',r.emPhone].filter(Boolean).join(' ');
   if(r.illness!=='yes')r.illnessName='';
-  const top=['post','ba','dip','voc','hs','other'].find(k=>E[k]&&E[k].school);if(top){r.eduSchool=E[top].school;r.eduMajor=E[top].major||E[top].name||'';r.eduYear=E[top].to||''}
+  const top=['phd','post','ba','dip','voc','hs','other'].find(k=>E[k]&&E[k].school);if(top){r.eduSchool=E[top].school;r.eduMajor=E[top].major||E[top].name||'';r.eduYear=E[top].to||''}
   r.workHistory=work.map(w=>[w.place,w.pos,[w.from,w.to].filter(Boolean).join('–')].filter(Boolean).join(' · ')).join('\n');
   return r}
 function snapshot(){const f=$('form[data-form=apply]');if(!f)return {};const o={};[...f.elements].forEach(el=>{if(!el.name)return;o[el.name]=el.type==='checkbox'?el.checked:el.value});return o}
@@ -165,12 +184,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   if(a==='next'){const p=steps()[STEP],err=checkStep(p,snapshot());if(err)return toast(err);showStep(STEP+1)}
   if(a==='prev')showStep(STEP-1);
   if(a==='goStep'){const i=+b.dataset.i;if(i>STEP){for(let k=STEP;k<i;k++){const err=checkStep(steps()[k],snapshot());if(err){showStep(k);return toast(err)}}}showStep(i)}
-  if(a==='clearDraft'){if(!confirm('ล้างข้อมูลที่กรอกไว้ทั้งหมด แล้วเริ่มใหม่?'))return;clearDraft();TYPE='staff';SAME=true;WORKN=2;STEP=0;MAXSTEP=0;FILES={photo:[],idcard:[],education:[],other:[]};render()}
+  if(a==='clearDraft'){if(!confirm('ล้างข้อมูลที่กรอกไว้ทั้งหมด แล้วเริ่มใหม่?'))return;clearDraft();TYPE='staff';CO='';SAME=true;WORKN=2;STEP=0;MAXSTEP=0;FILES={photo:[],idcard:[],education:[],other:[]};render()}
   if(a==='moreWork'){WORKN=Math.min(4,WORKN+1);rerender()}
   if(a==='idSame'){const o=snapshot();SAME=b.checked;render();restore(o)}
   if(a==='rm'){FILES[b.dataset.k].splice(+b.dataset.i,1);rerender()}
   if(a==='again'){clearDraft();STEP=0;MAXSTEP=0;SAME=true;WORKN=2;FILES={photo:[],idcard:[],education:[],other:[]};render();scrollTo(0,0)}
 });
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.act==='co'&&t.value!==(CO||INFO.companies[0]?.code)){const was=isC();CO=t.value;if(was!==isC())rerender()}});
 document.addEventListener('change',async ev=>{const t=ev.target;if(t.dataset.act!=='file')return;const k=t.dataset.k,max=KIND[k][1];
   for(const f of [...t.files]){if(FILES[k].length>=max){toast(`แนบได้สูงสุด ${max} ไฟล์`);break}try{FILES[k].push(await addFile(k,f))}catch(e){toast(e.message)}}
   t.value='';rerender()});
