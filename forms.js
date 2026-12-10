@@ -33,6 +33,7 @@ const CSS=`<style id="formsCss">
 .tf .logo{display:block;margin:0 auto 2px;max-height:78px}
 .tf .ph{position:absolute;right:30px;top:26px;width:100px;height:128px;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden}.tf .ph img{width:100%;height:100%;object-fit:cover}
 .tf .pnum{text-align:right;font-size:13px;margin-bottom:6px}
+.tf .sgw{position:relative;display:inline-block}.tf .csig{position:absolute;left:3.4em;bottom:.45em;height:46px;max-width:11em;object-fit:contain;pointer-events:none}
 .tf .sigfoot{display:flex;justify-content:space-between;margin-top:auto;padding-top:14px}
 .tf.ctr{display:flex;flex-direction:column}
 .tf .lines div{border-bottom:1px dotted #000;min-height:1.75em;color:#0a2a7a;font-weight:500}
@@ -181,7 +182,9 @@ const TQL_CONTRACT_PAGES=[
 const TQL_CO={name:'บริษัท แทรงควิลา จำกัด',signer:'นางกรรณิการ์ วิฑูรย์',office:'เลขที่ 112 หมู่ที่ 5 ตำบลสันทรายน้อย อำเภอสันทราย จังหวัดเชียงใหม่ 50210'};
 /* สัญญาจ้าง 8 หน้า: CO = ข้อมูลบริษัท, PAGES = ข้อสัญญาหน้า 2-8 */
 function makeContract(CO,PAGES){return function(d,o){o=o||{};
-  const sig=`<div class="sigfoot"><span>ลงชื่อ....................................................บริษัท</span><span>ลงชื่อ....................................................พนักงาน</span></div>`;
+  /* o.sig = ลายเซ็นผู้รับมอบอำนาจ (อัปโหลดในระบบ ไม่อยู่ใน repo) วางบนเส้นลงชื่อฝั่งบริษัท */
+  const sg=o.sig?`<img class="csig" src="${esc(o.sig)}" alt="">`:'';
+  const sig=`<div class="sigfoot"><span class="sgw">${sg}ลงชื่อ....................................................บริษัท</span><span>ลงชื่อ....................................................พนักงาน</span></div>`;
   const pn=i=>`<div class="pnum">หน้าที่ ${i} / 8</div>`;
   const V={salary:f(money(d.salary),8),salaryText:f(d.salary?bahtText(d.salary):'',22),sal1:f(money(d.sal1),9),sal2:f(money(d.sal2),9),sal3:f(money(d.sal3),9),start:f(thDate(d.start),10),probEnd:f(thDate(d.probEnd),10),days:f(d.days,3)};
   const para=s=>{const t=esc(s).replace(/\{(\w+)\}/g,(m,k)=>V[k]||m);
@@ -200,7 +203,7 @@ function makeContract(CO,PAGES){return function(d,o){o=o||{};
   const mid=PAGES.slice(0,6).map((P,i)=>`<div class="pg tf ctr">${pn(i+2)}<div style="text-align:justify">${P.map(para).join('')}</div>${sig}</div>`);
   const w=(n)=>`<div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พยาน</div><div>( ${f(n,12)} )</div></div>`;
   const p8=`<div class="pg tf ctr">${pn(8)}<div style="text-align:justify">${PAGES[6].map(para).join('')}</div>
-  <div style="display:flex;justify-content:space-between;margin-top:46px"><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................บริษัท</div><div>(${CO.name})</div><div>โดย ${CO.signer}</div></div><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พนักงาน</div><div>( ${f(d.name,12)} )</div></div></div>
+  <div style="display:flex;justify-content:space-between;margin-top:46px"><div style="text-align:center;width:46%"><div class="sgw">${sg}ลงชื่อ....................................................บริษัท</div><div>(${CO.name})</div><div>โดย ${CO.signer}</div></div><div style="text-align:center;width:46%"><div>ลงชื่อ....................................................พนักงาน</div><div>( ${f(d.name,12)} )</div></div></div>
   <div style="display:flex;justify-content:space-between;margin-top:46px">${w(d.w1)}${w(d.w2)}</div></div>`;
   return [p1,...mid,p8];
 }}

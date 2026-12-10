@@ -746,7 +746,8 @@ X.act.contract=b=>{const s=ctrSource(b.dataset.src,b.dataset.id);if(!s)return;co
    :`${fld('ข้อ 2.1 ค่าจ้างเดือนละ (บาท)',i('salary','text','inputmode="decimal" data-act="ctrSal"'))}${fld('ตัวอักษร',`<input class="inp" data-out="sal" value="${esc(v.salary?U.bahtText(v.salary):'')}" disabled>`)}`}
   ${fld('ข้อ 3. เริ่มงาน / เริ่มทดลองงาน',i('start','date','data-act="ctrStart"'))}${fld('ครบกำหนดทดลองงาน (90 วัน)',i('probEnd','date'))}
   ${fld('ข้อ 5.1 ทำงานเดือนละ (วัน)',i('days','text','inputmode="numeric"'))}<div></div>
-  ${fld('พยานคนที่ 1 (ถ้ามี)',i('w1'))}${fld('พยานคนที่ 2 (ถ้ามี)',i('w2'))}</div></div>
+  ${fld('พยานคนที่ 1 (ถ้ามี)',i('w1'))}${fld('พยานคนที่ 2 (ถ้ามี)',i('w2'))}
+  ${fld('ลายเซ็นฝั่งบริษัท ('+esc(T.co.signer)+')',`<select class="inp" name="sigOn"><option value="yes" ${v.sigOn!=='no'?'selected':''}>ใส่ลายเซ็นให้อัตโนมัติทุกหน้า</option><option value="no" ${v.sigOn==='no'?'selected':''}>ไม่ใส่ (เซ็นด้วยปากกา)</option></select>${db.logos.sig?'':'<span class="hint">ยังไม่ได้อัปโหลดลายเซ็น: ตั้งค่า → สอบและประเมิน → ลายเซ็นผู้รับรอง</span>'}`,'full')}</div></div>
   <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">บันทึกและแสดงสัญญา</button></div></form>`;if(!d.open)d.showModal();d.scrollTop=0};
 X.change.ctrStart=t=>{const f=t.form;if(t.value)f.elements.namedItem('probEnd').value=FM().util.addDays(t.value,89)};
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.act==='ctrSal'){const o=t.form.querySelector('[data-out="sal"]');if(o)o.value=t.value?FM().util.bahtText(t.value):''}});
@@ -755,7 +756,7 @@ X.submit.contract=async f=>{const s=ctrSource(f.dataset.src,f.dataset.id);if(!s)
   if(!(await commit([{action:'upsert',table:s.table,row},auditOp(`บันทึกข้อมูลสัญญาจ้าง ${o.no||''} ของ ${o.name}`)])))return;ctrView(f.dataset.src,f.dataset.id)};
 function ctrView(src,id){const s=ctrSource(src,id);if(!s)return;const T=tpl(s.co),v=ctrJ(s.row);if(!T||!v)return;
   const dd=Object.assign({},v,{age:FM().util.ageAt(s.birth,v.date)});const d=$('#dlg');d.className='wide';
-  d.innerHTML=`<div class="mhead"><h2>สัญญาว่าจ้างทำงาน ${esc(v.no||'')} · ${esc(v.name||'')}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><p class="hint noprint">พิมพ์ 2 ฉบับ ให้บริษัทและพนักงานเซ็นท้ายทุกหน้า · เลือก "บันทึกเป็น PDF" ได้</p>${T.contract(dd,{logo:logoOf(s.co)}).join('')}</div>
+  d.innerHTML=`<div class="mhead"><h2>สัญญาว่าจ้างทำงาน ${esc(v.no||'')} · ${esc(v.name||'')}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><p class="hint noprint">พิมพ์ 2 ฉบับ ให้บริษัทและพนักงานเซ็นท้ายทุกหน้า · เลือก "บันทึกเป็น PDF" ได้</p>${T.contract(dd,{logo:logoOf(s.co),sig:v.sigOn!=='no'?db.logos.sig:''}).join('')}</div>
   <div class="mfoot"><button type="button" class="btn" data-act="contract" data-src="${esc(src)}" data-id="${esc(id)}">แก้ไขข้อมูลสัญญา</button><button type="button" class="btn primary" data-act="a4Print">พิมพ์ / บันทึก PDF</button></div>`;if(!d.open)d.showModal();d.scrollTop=0}
 X.act.ctrView=b=>ctrView(b.dataset.src,b.dataset.id);
 const ctrBtns=(src,id,co,row)=>tpl(co)&&tpl(co).contract?(ctrJ(row)?`<button type="button" class="btn" data-act="ctrView" data-src="${src}" data-id="${esc(id)}">สัญญาจ้าง</button>`:`<button type="button" class="btn" data-act="contract" data-src="${src}" data-id="${esc(id)}">ทำสัญญาจ้าง</button>`):'';
