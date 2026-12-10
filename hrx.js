@@ -162,7 +162,7 @@ const css=document.createElement('style');css.textContent=`
 .cm .cmres{display:grid;grid-template-columns:27cqw 33cqw 1fr;gap:1.6cqw;margin-top:1.8cqw;height:22cqw;align-items:stretch}
 .cm .cmres .bx{border:.12cqw solid #9fbab6;border-radius:1cqw;overflow:hidden;display:flex;flex-direction:column}.cm .cmres .h,.cm .cmrec .h{background:var(--g);color:#fff;font-size:1.35cqw;white-space:nowrap;font-weight:700;padding:.5cqw 1.4cqw}
 .cm .cmres .ts{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2cqw;padding:1cqw}.cm .cmres .ts b{font-size:5cqw;color:var(--g);line-height:1.1}.cm .cmres .ts span{font-size:1.5cqw}
-.cm .lvbox{margin:1.4cqw;flex:1;background:linear-gradient(180deg,#127a6f,#0b5a52);color:#fff;border-radius:2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;box-shadow:inset 0 0 0 .3cqw #d9bf7a}.cm .lvbox b{font-family:Cinzel,serif;font-size:4.6cqw}.cm .lvbox span{font-size:2.1cqw;font-weight:700;letter-spacing:.05em}.cm .lvbox small{font-size:1.9cqw}
+.cm .lvbox{margin:1.4cqw;flex:1;background:linear-gradient(180deg,#127a6f,#0b5a52);color:#fff;border-radius:2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border:.3cqw solid #d9bf7a}.cm .lvbox b{font-family:Cinzel,serif;font-size:4.6cqw}.cm .lvbox span{font-size:2.1cqw;font-weight:700;letter-spacing:.05em}.cm .lvbox small{font-size:1.9cqw}
 .cm .cmres .rd svg{width:100%;height:100%;display:block}
 .cm .cmrec{border:.12cqw solid #9fbab6;border-radius:1cqw;margin-top:1.6cqw;overflow:hidden;font-size:1.75cqw}.cm .cmrec .h{display:inline-block;border-radius:0 0 1.6cqw 0}.cm .cmrec div:not(.h){padding:.2cqw 2cqw}.cm .cmrec div:last-child{padding-bottom:1cqw}
 .cmt .cmsigns3 svg.cmseal{width:15cqw}.cmt .cmsigns3 .cmsg{font-size:1.7cqw}
@@ -631,15 +631,26 @@ async function cmccView(c,k){if(!c.vk){const row=Object.assign({},c,{vk:vkNew()}
   d.innerHTML=`<div class="mhead"><h2>${esc(c.no)} · ${esc(c.name)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="bar noprint" style="margin:0 0 12px"><div class="seg" role="group">${Object.entries(CMDOCS).map(([x,v])=>`<button type="button" data-act="cmDoc" data-id="${c.id}" data-k="${x}" aria-pressed="${x===k}">${v[0]}</button>`).join('')}</div></div>
   ${D[1](c)}${sigAsk(c.id,k)}</div>
-  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn" data-act="certEdit" data-id="${c.id}">แก้ไขรายละเอียด</button><button type="button" class="btn primary" data-act="certPrint" data-o="${D[2]}">พิมพ์ / PDF (A4 ${D[2]==='portrait'?'แนวตั้ง':'แนวนอน'})</button></div>`;
+  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn" data-act="certEdit" data-id="${c.id}">แก้ไขรายละเอียด</button><button type="button" class="btn" data-act="certImg" data-id="${c.id}" data-k="${k||''}">บันทึกเป็นรูปภาพ</button><button type="button" class="btn primary" data-act="certPrint" data-o="${D[2]}">พิมพ์ / PDF (A4 ${D[2]==='portrait'?'แนวตั้ง':'แนวนอน'})</button></div>`;
   if(!d.open)d.showModal();d.scrollTop=0}
 X.act.cmDoc=b=>{const c=db.certs.find(x=>x.id===b.dataset.id);if(c)cmccView(c,b.dataset.k)};
 function certView(id,k){const c=db.certs.find(x=>x.id===id);if(!c)return;if(CM_COS.includes(c.company))return cmccView(c,k);
   const d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>เกียรติบัตร ${esc(c.no)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">${certHtml(c)}
   ${sigAsk(c.id,k)}</div>
-  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn primary" data-act="certPrint">พิมพ์ / PDF (A4 แนวนอน)</button></div>`;
+  <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn" data-act="certImg" data-id="${c.id}" data-k="${k||''}">บันทึกเป็นรูปภาพ</button><button type="button" class="btn primary" data-act="certPrint">พิมพ์ / PDF (A4 แนวนอน)</button></div>`;
   if(!d.open)d.showModal()}
+/* บันทึกเกียรติบัตรเป็น PNG ขนาดเท่า A4 200 dpi (โหลด html2canvas เฉพาะตอนกด) */
+const h2c=()=>window.html2canvas?Promise.resolve(window.html2canvas):new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/html2canvas.min.js';s.onload=()=>res(window.html2canvas);s.onerror=()=>rej(new Error('โหลดตัวแปลงรูปไม่ได้ ตรวจอินเทอร์เน็ต'));document.head.appendChild(s)});
+X.act.certImg=async b=>{const c=db.certs.find(x=>x.id===b.dataset.id),el=document.querySelector('#dlg .cm,#dlg .cert');if(!c||!el)return;
+  const t=b.textContent;b.disabled=true;b.textContent='กำลังสร้างรูป…';
+  try{const H=await h2c();await document.fonts.ready;const land=!el.classList.contains('port');const sc=(land?2339:1654)/el.offsetWidth;
+    const cv=await H(el,{scale:sc,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=`${c.no}${b.dataset.k?'-'+b.dataset.k:''}.png`.replace(/[\\/:*?"<>|\s]+/g,'-');
+    const file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){if(e.name!=='AbortError')throw e}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('บันทึกรูป '+name+' แล้ว')}}
+  catch(e){toast('บันทึกรูปไม่ได้: '+e.message)}finally{b.disabled=false;b.textContent=t}};
 X.act.certView=b=>certView(b.dataset.id);
 X.act.certPrint=b=>{const s=document.createElement('style');s.textContent='@page{size:A4 '+((b&&b.dataset.o)||'landscape')+';margin:10mm}';document.head.appendChild(s);document.body.classList.add('printing');window.print();setTimeout(()=>{document.body.classList.remove('printing');s.remove()},800)};
 
