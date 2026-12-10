@@ -408,7 +408,10 @@ X.change.sig=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadI
   if(x1<0)return toast('ไม่พบลายเซ็นในรูป');x.putImageData(D,0,0);const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width-1,x1+m);y1=Math.min(c.height-1,y1+m);
   let w=x1-x0+1,h=y1-y0+1,sc=Math.min(1,520/w),u;for(let k=0;k<8;k++){const o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*sc));o.height=Math.max(1,Math.round(h*sc));o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);u=o.toDataURL('image/png');if(u.length<=45000)break;sc*=.82}
   if(u.length>45000)return toast('รูปลายเซ็นใหญ่เกินไป');
-  await commit([{action:'upsert',table:'settings',row:{id:'logo:'+(t.dataset.k||'sig'),data:u}},auditOp('ตั้งลายเซ็น '+(t.dataset.k||'sig'))]);toast('บันทึกลายเซ็นแล้ว')}catch(e){toast(e.message)}t.value=''};
+  await commit([{action:'upsert',table:'settings',row:{id:'logo:'+(t.dataset.k||'sig'),data:u}},auditOp('ตั้งลายเซ็น '+(t.dataset.k||'sig'))]);toast('บันทึกลายเซ็นแล้ว');if(t.dataset.cert)certView(t.dataset.cert,t.dataset.ck||undefined)}catch(e){toast(e.message)}if(t.isConnected)t.value=''};
+/* ยังไม่มีลายเซ็น: เจ้าของอัปโหลดได้จากหน้าเกียรติบัตรเลย แล้วเกียรติบัตรทุกใบจะใส่ลายเซ็นให้อัตโนมัติ */
+function sigAsk(id,k){if(db.logos.sig)return '';const g=(S().cert&&S().cert.signers&&S().cert.signers[0])||DEF_CERT.signers[0];
+  return `<p class="hint noprint" style="margin-top:10px">ยังไม่มีลายเซ็นของ ${esc(g.name)} · ${isOwner()?`<label class="btn small primary">อัปโหลดลายเซ็น (ครั้งเดียว ใช้กับเกียรติบัตรทุกใบ)<input type="file" accept="image/*" data-act="sig" data-cert="${esc(id)}" data-ck="${esc(k||'')}" hidden></label>`:'ให้เจ้าของระบบอัปโหลดลายเซ็น'}</p>`}
 X.act.rmSig=async b=>{const k=(b&&b.dataset.k)||'sig';if(confirm('ลบลายเซ็นนี้?'))await commit([{action:'delete',table:'settings',id:'logo:'+k},auditOp('ลบลายเซ็น '+k)])};
 X.act.rmAdminKey=async()=>{if(!confirm('ยกเลิกรหัสแอดมิน? ทุกคนที่ใช้รหัสแอดมินจะเข้าระบบไม่ได้ทันที'))return;try{await apiPost({key:conn.apiKey,action:'setadminkey',newKey:''})}catch(e){return toast('ทำไม่สำเร็จ: '+e.message)}await commit([auditOp('ยกเลิกรหัสแอดมิน')]);toast('ยกเลิกรหัสแอดมินแล้ว')};
 X.act.rmLogo=async b=>{if(confirm('ลบโลโก้?'))await commit([{action:'delete',table:'settings',id:'logo:'+b.dataset.co},auditOp('ลบโลโก้ '+b.dataset.co)])};
@@ -625,14 +628,14 @@ async function cmccView(c,k){if(!c.vk){const row=Object.assign({},c,{vk:vkNew()}
   k=CMDOCS[k]?k:'completion';BRD=brandOf(c);const D=CMDOCS[k],d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>${esc(c.no)} · ${esc(c.name)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="bar noprint" style="margin:0 0 12px"><div class="seg" role="group">${Object.entries(CMDOCS).map(([x,v])=>`<button type="button" data-act="cmDoc" data-id="${c.id}" data-k="${x}" aria-pressed="${x===k}">${v[0]}</button>`).join('')}</div></div>
-  ${D[1](c)}${db.logos.sig?'':'<p class="hint noprint" style="margin-top:10px">ยังไม่มีลายเซ็นผู้รับรอง · อัปโหลดได้ที่ สอบและประเมิน → ตั้งค่าการสอบ → เกียรติบัตร</p>'}</div>
+  ${D[1](c)}${sigAsk(c.id,k)}</div>
   <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn" data-act="certEdit" data-id="${c.id}">แก้ไขรายละเอียด</button><button type="button" class="btn primary" data-act="certPrint" data-o="${D[2]}">พิมพ์ / PDF (A4 ${D[2]==='portrait'?'แนวตั้ง':'แนวนอน'})</button></div>`;
   if(!d.open)d.showModal();d.scrollTop=0}
 X.act.cmDoc=b=>{const c=db.certs.find(x=>x.id===b.dataset.id);if(c)cmccView(c,b.dataset.k)};
 function certView(id,k){const c=db.certs.find(x=>x.id===id);if(!c)return;if(CM_COS.includes(c.company))return cmccView(c,k);
   const d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>เกียรติบัตร ${esc(c.no)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">${certHtml(c)}
-  ${db.logos.sig?'':'<p class="hint noprint" style="margin-top:10px">ยังไม่มีลายเซ็นผู้รับรอง · อัปโหลดได้ที่ สอบและประเมิน → ตั้งค่าการสอบ → เกียรติบัตร</p>'}</div>
+  ${sigAsk(c.id,k)}</div>
   <div class="mfoot"><button type="button" class="btn danger" data-act="del" data-k="cert" data-id="${c.id}" style="margin-right:auto">ลบ</button><button type="button" class="btn primary" data-act="certPrint">พิมพ์ / PDF (A4 แนวนอน)</button></div>`;
   if(!d.open)d.showModal()}
 X.act.certView=b=>certView(b.dataset.id);
