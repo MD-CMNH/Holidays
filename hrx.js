@@ -166,7 +166,7 @@ const css=document.createElement('style');css.textContent=`
 .cm .cmres .rd svg{width:100%;height:100%;display:block}
 .cm .cmrec{border:.12cqw solid #9fbab6;border-radius:1cqw;margin-top:1.6cqw;overflow:hidden;font-size:1.75cqw}.cm .cmrec .h{display:inline-block;border-radius:0 0 1.6cqw 0}.cm .cmrec div:not(.h){padding:.2cqw 2cqw}.cm .cmrec div:last-child{padding-bottom:1cqw}
 .cmt .cmsigns3 svg.cmseal{width:15cqw}.cmt .cmsigns3 .cmsg{font-size:1.7cqw}
-.cm .cmfoot{text-align:center;font-size:1.6cqw;margin-top:1.4cqw}
+.cm .cmfoot{text-align:center;font-size:1.6cqw;margin-top:1.4cqw}.cm .cmfoot.cmdisc{font-size:1.25cqw;color:#556;margin-top:1cqw}.cmt .cmfoot{font-size:1.25cqw;color:#556;padding:0 10cqw 0 4cqw;line-height:1.35}
 body.role-admin [data-act=del],body.role-admin [data-act=rmLogo],body.role-admin [data-act=rmSig],body.role-admin [data-act=rmAdminKey]{display:none!important}
 .qrow{border-bottom:2px solid var(--border);padding:8px 12px}.qrow:last-child{border-bottom:0}
 @media print{body.printing .pg{border:0;margin:0;min-height:0;break-after:page;padding:0}body.printing .pg:last-child{break-after:auto}
@@ -384,7 +384,7 @@ function vExConfig(){
   <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
   ${fld('ฐานและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบประเมิน</button></div></form>
-  <form class="panel" data-form="certcfg"><h2>เกียรติบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการอบรมและการประเมินภาคทฤษฎีและภาคปฏิบัติของหน่วยงาน" และมีหมายเหตุว่าไม่ใช่การรับรองจากหน่วยงานภายนอก</p>
+  <form class="panel" data-form="certcfg"><h2>เกียรติบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการประเมินทักษะ" และทุกใบมีหมายเหตุว่าเป็นการประเมินภายในของบริษัท ไม่ใช่ใบอนุญาตประกอบวิชาชีพ และไม่ใช่วุฒิการศึกษา</p>
   <div class="grid2">${fld('อายุเกียรติบัตร (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
   ${(C.signers||[]).concat([{},{}]).slice(0,3).map((g,i)=>fld('ผู้ลงนาม '+(i+1)+' ชื่อ',`<input class="inp" name="sn${i}" value="${esc(g.name)}">`)+fld('ตำแหน่ง',`<input class="inp" name="st${i}" value="${esc(g.title)}">`)).join('')}
   ${cos().map(c=>`<div class="f full">โลโก้ ${esc(c.code)} · ${esc(c.name)}<div class="photo-pick">${db.logos[c.code]?`<img src="${esc(db.logos[c.code])}" alt="" style="max-height:60px;border:2px solid var(--border);background:#fff">`:'<span class="hint">ยังไม่มีโลโก้</span>'}<label class="btn small" style="display:inline-flex;align-items:center">เลือกไฟล์โลโก้<input type="file" accept="image/*" data-act="logo" data-co="${esc(c.code)}" hidden></label>${db.logos[c.code]?`<button type="button" class="btn small" data-act="rmLogo" data-co="${esc(c.code)}">ลบ</button>`:''}</div></div>`).join('')}
@@ -486,7 +486,7 @@ function certForm(e,r){const C=S().cert||DEF_CERT,M=CM();r=r||{};
   ${r.id?'':fld('วันที่ออก',`<input class="inp" type="date" name="issued" value="${todayISO()}">`)+fld('อายุ (ปี)',`<input class="inp" type="number" min="1" name="years" value="${esc(C.validYears)}">`)}
   <div class="f full" data-cmcc ${CM_COS.includes(co)?'':'hidden'}><b>รายละเอียดเพิ่มเติม (ไม่บังคับ)</b><div class="grid2" style="margin-top:6px">
    ${fld('ระดับความสามารถ (Care Level · ไม่บังคับ)',`<select class="inp" name="level"><option value="">ไม่ระบุระดับ (แสดงผลผ่านการประเมิน)</option>${[1,2,3,4].map(i=>`<option value="${i}" ${String(r.level||'')===String(i)?'selected':''}>LEVEL ${i} · ${LEVELS[i].en} (${LEVELS[i].th})</option>`).join('')}</select>`,'full')}
-   ${fld('หลักสูตร',`<input class="inp" name="course" value="${esc(r.course||M.course)}" placeholder="เว้นว่าง = ใช้หัวข้อที่ผ่าน">`,'full')}${fld('ชั่วโมงอบรม',`<input class="inp" type="number" min="0" name="hours" value="${esc(r.hours||'')}" placeholder="เว้นว่างได้">`)}
+   ${fld('หลักสูตร',`<input class="inp" name="course" value="${esc(r.course||M.course)}" placeholder="เว้นว่าง = ใช้หัวข้อที่ผ่าน · ใช้ชื่อทักษะ ไม่ใช่ชื่อหลักสูตรที่ให้วุฒิ">`,'full')}
    ${fld('ผลประเมินภาคปฏิบัติที่ใช้ใน Transcript',`<select class="inp" name="pracId"><option value="">ล่าสุดที่ผ่าน (อัตโนมัติ)</option>${P.map(p=>`<option value="${p.id}" ${p.id===r.pracId?'selected':''}>${fd(p.date)} · ${fmt(n(p.score))}/${fmt(n(p.full))} ${p.passed==='1'?'ผ่าน':'ไม่ผ่าน'}</option>`).join('')}</select>`)}
    ${fld('ข้อเสนอแนะ (บรรทัดละข้อ · เว้นว่าง = ใช้หัวข้อที่ยังไม่ผ่านจากผลประเมิน)',`<textarea class="inp" name="recommend" rows="3">${esc(r.recommend||'')}</textarea>`,'full')}</div></div></div></div>
   <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">${r.id?'บันทึก':'ออกเลขที่และบันทึก'}</button></div></form>`;if(!d.open)d.showModal()}
@@ -499,7 +499,7 @@ X.change.certEmp=t=>{const f=t.form;if(f&&f.dataset.form==='cert'){const e=emp(t
 async function runNo(prefix){if(conn.apiUrl){const j=await apiPost({key:conn.apiKey,action:'nextNo',prefix});return j.no}
   const k='seq_'+prefix,v=(lsGet(k)||0)+1;lsSet(k,v);return prefix+'-'+String(v).padStart(4,'0')}
 X.submit.cert=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.certs.find(x=>x.id===id):null;
-  const ext=CM_COS.includes(o.company)?{level:o.level||'',course:o.course||'',hours:o.hours||'',pracId:o.pracId||'',recommend:o.recommend||''}:{};
+  const ext=CM_COS.includes(o.company)?{level:o.level||'',course:o.course||'',pracId:o.pracId||'',recommend:o.recommend||''}:{};
   if(old){const row=Object.assign({},old,{empId:o.empId||'',name:o.name,company:o.company,topics:o.topics},ext,{updatedAt:new Date().toISOString()});
     if(await commit([{action:'upsert',table:'certs',row},auditOp(`แก้ไขเกียรติบัตร ${old.no}`)]))certView(row.id);return}
   const be2=be(String(o.issued||todayISO()).slice(0,4));let no;
@@ -520,12 +520,12 @@ function certHtml(c){const C=S().cert||DEF_CERT,logo=db.logos[c.company],sig=db.
   ${logo?`<img class="clogo" src="${esc(logo)}" alt="">`:''}<div class="cco">${esc(coFull(c.company))}</div>
   <div class="ctl">เกียรติบัตร</div><div class="cen">CERTIFICATE OF ACHIEVEMENT</div>${CERT_ORN}
   <div class="clead">ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า</div><div class="cnm">${esc(c.name)}</div>
-  <div class="ctx">ได้ผ่านการอบรมและการประเมิน${c.topics?` <b>${esc(c.topics)}</b>`:'ภาคทฤษฎีและภาคปฏิบัติ'}<br>ตามเกณฑ์มาตรฐานการดูแลผู้ป่วยของหน่วยงาน</div>
+  <div class="ctx">ได้ผ่านการประเมินทักษะ${c.topics?` <b>${esc(c.topics)}</b>`:'ภาคทฤษฎีและภาคปฏิบัติ'}<br>ตามเกณฑ์การประเมินของหน่วยงาน</div>
   <div class="cdate">ให้ไว้ ณ วันที่ ${thLong(c.issued)}</div>
   <div class="cbot">${certSeal('พ.ศ. '+be(String(c.issued||todayISO()).slice(0,4)))}
    <div style="display:flex;gap:4cqw;justify-content:center">${G.map((g,i)=>`<div class="csg">${i===0&&sig?`<img src="${esc(sig)}" alt="">`:'<div class="sp"></div>'}<div class="ln"></div><div class="sn">${esc(g.name?'('+g.name+')':'(                              )')}</div><div class="stt">${esc(g.title||'')}</div></div>`).join('')}</div>
    <div class="cmeta">เลขที่ <b>${esc(c.no)}</b><br>ใช้ได้ถึงวันที่<br><b>${thLong(c.expire)}</b></div></div>
-  </div><div class="foot">เกียรติบัตรนี้ออกโดยหน่วยงานเพื่อรับรองผลการอบรมและการประเมินภายในเท่านั้น ไม่ใช่การรับรองจากสถาบันหรือหน่วยงานภายนอก</div></div>`}
+  </div><div class="foot">${esc(DISC(c))}</div></div>`}
 /* ---------- CMCC by CMNH: completion certificate, competency certificate, competency transcript (real data from the system; one signer) ---------- */
 const DEF_CMCC={course:'',hours:'',org:'CMCC by CMNH'};
 const CM=()=>Object.assign({},DEF_CMCC,S().cmcc||{});
@@ -533,7 +533,9 @@ const CMCC_CO='CMNH',CMCC_LOGO='forms/cmcc-logo.png',CM_COS=['CMNH','TQL'],
   brandOf=c=>c.company==='TQL'?{logo:db.logos.TQL||'forms/tql-logo.jpg',wide:true,b1:'TRANQUILA',b2:'',org:'Tranquila',seal:'TRANQUILA'}:{logo:CMCC_LOGO,wide:false,b1:'CMCC',b2:'by CMNH',org:CM().org,seal:'CMCC'};
 let BRD={logo:'forms/cmcc-logo.png',b1:'CMCC',b2:'by CMNH',org:'CMCC by CMNH'};
 const ROMAN=['','I','II','III','IV'];
-const LEVELS=[null,{en:'BASIC CARE',th:'ระดับพื้นฐาน',c:'#16938a'},{en:'INTERMEDIATE CARE',th:'ระดับปฏิบัติการ',c:'#1f8cc0'},{en:'ADVANCED CARE',th:'ระดับชำนาญการ',c:'#7a4f9a'},{en:'SPECIALIZED CARE',th:'ระดับเชี่ยวชาญ',c:'#f0a224'}];
+/* ระดับภายในของบริษัท: ไม่ใช้คำว่า ชำนาญการ/เชี่ยวชาญ ซึ่งเป็นระดับตำแหน่งราชการ */
+const LEVELS=[null,{en:'BASIC',th:'พื้นฐาน',c:'#16938a'},{en:'INDEPENDENT',th:'ปฏิบัติงานได้ด้วยตนเอง',c:'#1f8cc0'},{en:'PROFICIENT',th:'ปฏิบัติงานได้ดีและแนะนำผู้อื่นได้',c:'#7a4f9a'},{en:'MENTOR',th:'พี่เลี้ยง / ผู้สอนงาน',c:'#f0a224'}];
+const DISC=c=>`เอกสารนี้รับรองผลการประเมินทักษะภายในของ${coFull(c.company)} ตามรายการที่ระบุเท่านั้น ไม่ใช่ใบอนุญาตประกอบวิชาชีพ และไม่ใช่วุฒิการศึกษา`;
 const CHECK_IC='<path d="M28 52 L44 67 L73 35" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
 const lvIcon=(c,cls)=>`<svg class="${cls||'lvi'}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/>${CHECK_IC}</svg>`;
 const enDate=s=>{const d=pd(s);return isNaN(d)?'-':d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}).toUpperCase()};
@@ -577,7 +579,7 @@ function cmCompletion(c){const C=CM(),lv=lvOf(c),L=LEVELS[lv],D=cmData(c);
   <div class="cml">${BRD.wide?`<img class="cmbiglogo wide" src="${esc(BRD.logo)}" alt="">`:`<img class="cmbiglogo" src="${esc(BRD.logo)}" alt=""><div class="cmbrand">${esc(BRD.b1)}</div><div class="cmby">— ${esc(BRD.b2)} —</div>`}
    <div class="cmT">CERTIFICATE</div><div class="cmof"><i></i>OF COMPLETION<i></i></div>
    <div class="cmlead">ขอมอบเกียรติบัตรฉบับนี้ไว้เพื่อแสดงว่า</div><div class="cmname">${esc(c.name)}</div>
-   <div class="cmtx">ได้ผ่านการอบรมและการประเมินของหน่วยงาน<div class="cmcourse">${esc(c.course||C.course||c.topics||'ภาคทฤษฎี และภาคปฏิบัติ')}</div>${n(c.hours)?`รวมระยะเวลาการอบรม ${esc(c.hours)} ชั่วโมง`:''}</div>
+   <div class="cmtx">ได้ผ่านการประเมินทักษะของหน่วยงาน<div class="cmcourse">${esc(c.course||C.course||c.topics||'ภาคทฤษฎี และภาคปฏิบัติ')}</div></div>
    <div class="cmpill">${lv?`LEVEL ${lv} : ${L.en}<small>${L.th}</small>`:`ผ่านการประเมิน<small>ภาคทฤษฎี ${esc(D.ex.passPct)}% ขึ้นไป · ภาคปฏิบัติ ${esc(D.pracPass)}/${esc(D.pracFull)} คะแนนขึ้นไป</small>`}</div>
    <div class="cmtx2">ให้ไว้ ณ วันที่ ${thLong(c.issued)} · ใช้ได้ถึงวันที่ ${thLong(c.expire)}<br>โดย ${BRD.wide?'':esc(BRD.org)+' · '}${esc(coFull(c.company))}</div>
    <div class="cmsigns">${cmSign()}</div></div>
@@ -586,7 +588,7 @@ function cmCompletion(c){const C=CM(),lv=lvOf(c),L=LEVELS[lv],D=cmData(c);
    <div class="cmas"><div class="hd"><b>ภาคทฤษฎี</b><span>${D.ex.name&&D.ex.name!=='ภาคทฤษฎี'?esc(D.ex.name)+' · ':''}${esc(D.ex.count)} ข้อ · เกณฑ์ผ่าน ${esc(D.ex.passPct)}%</span></div><div class="sc">${D.ta?fmt(n(D.ta.pct))+'%':'-'}</div></div>
    <div class="cmas"><div class="hd"><b>ภาคปฏิบัติ ${D.st.length} ฐาน</b><span>${D.p?'ประเมินวันที่ '+thLong(D.p.date)+' · ':''}เกณฑ์ผ่าน ${esc(D.pracPass)}/${esc(D.pracFull)}</span></div><div class="sc">${D.p?fmt(n(D.p.score))+'/'+fmt(n(D.p.full)):'-'}</div></div>
    <ol class="cmst">${D.st.map(s=>`<li><span>${esc(s.t)}</span><b>${s.score==null?'-':fmt(s.score)+'/'+fmt(s.points)}</b></li>`).join('')}</ol>
-   <div class="cmpfoot">${cmQR(c,'sm')}<div class="cmnote">* เกียรติบัตรนี้ออกเพื่อรับรองผลการอบรมและการประเมินภายในหน่วยงานเท่านั้น ไม่ใช่การรับรองจากสถาบันหรือหน่วยงานภายนอก</div></div></div></div>`}
+   <div class="cmpfoot">${cmQR(c,'sm')}<div class="cmnote">* ${esc(DISC(c))}</div></div></div></div>`}
 
 function cmCompetency(c){const lv=lvOf(c),L=LEVELS[lv],D=cmData(c);
   return `<div class="cm port cmc"><svg class="cmbg" viewBox="0 0 190 277" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cmgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c7425"/><stop offset=".5" stop-color="#f3dd95"/><stop offset="1" stop-color="#b8892e"/></linearGradient></defs>
@@ -601,7 +603,7 @@ function cmCompetency(c){const lv=lvOf(c),L=LEVELS[lv],D=cmData(c);
    <div class="cmtx">ได้ผ่านการสอบภาคทฤษฎี และการประเมินทักษะภาคปฏิบัติ ${D.st.length} ฐาน<br>ตามเกณฑ์ของหน่วยงาน</div>
    <div class="cmcl">${lv?'CARE LEVEL':'ASSESSMENT RESULT'}</div><div class="cmbadge">${lvIcon(lv?L.c:'#0b5a52','lvb')}<div>${lv?`<b>LEVEL ${ROMAN[lv]}</b><span>${L.en}</span><small>${L.th}</small>`:`<b>PASSED</b><span>ผ่านการประเมิน</span><small>ภาคทฤษฎี ${D.ta?fmt(n(D.ta.pct))+'%':'-'} · ภาคปฏิบัติ ${D.p?fmt(n(D.p.score))+'/'+fmt(n(D.p.full)):'-'}</small>`}</div></div>
    <table class="cminfo"><tr><td>Certificate No.</td><td>:</td><td>${esc(c.no)}</td></tr><tr><td>Issue Date</td><td>:</td><td>${thLong(c.issued)}</td></tr><tr><td>Valid Until</td><td>:</td><td>${thLong(c.expire)}</td></tr></table>
-   <div class="cmsigns3">${cmSeal('COMPETENCY CERTIFIED')}${cmSign()}${cmQR(c)}</div></div>
+   <div class="cmsigns3">${cmSeal('COMPETENCY CERTIFIED')}${cmSign()}${cmQR(c)}</div><div class="cmfoot cmdisc">${esc(DISC(c))}</div></div>
   <div class="cmband"><div><img src="${esc(BRD.logo)}" alt=""${BRD.wide?' class="wide"':''}><span><b>${esc(BRD.org)}</b><br>${esc(coFull(c.company))}</span></div><i>เลขที่ ${esc(c.no)}</i></div></div>`}
 
 function cmTranscript(c){const lv=lvOf(c),L=LEVELS[lv],D=cmData(c),p=D.p,e=D.e;
@@ -622,7 +624,7 @@ function cmTranscript(c){const lv=lvOf(c),L=LEVELS[lv],D=cmData(c),p=D.p,e=D.e;
     <div class="rd">${cmRadar(D.rows)}</div></div>
    <div class="cmrec"><div class="h">RECOMMENDATION / ข้อเสนอแนะ</div>${recs.length?recs.slice(0,5).map(x=>`<div>• ${esc(x)}</div>`).join(''):'<div>• ผ่านทุกหัวข้อการประเมิน</div>'}</div>
    <div class="cmsigns3">${cmSeal('COMPETENCY CERTIFIED')}${cmSign(c.issued)}${cmQR(c)}</div>
-   <div class="cmfoot">รายงานผลนี้ใช้เพื่อการรับรองผลการประเมินภายในหน่วยงานเท่านั้น</div></div></div>`}
+   <div class="cmfoot">${esc(DISC(c))}</div></div></div>`}
 const CMDOCS={completion:['เกียรติบัตร (Completion)',cmCompletion,'landscape'],competency:['ใบรับรองสมรรถนะ (Competency)',cmCompetency,'portrait'],transcript:['ใบรายงานผล (Transcript)',cmTranscript,'portrait']};
 async function cmccView(c,k){if(!c.vk){const row=Object.assign({},c,{vk:vkNew()});if(!await commit([{action:'upsert',table:'certs',row}]))return;c=db.certs.find(x=>x.id===row.id)||row}
   k=CMDOCS[k]?k:'completion';BRD=brandOf(c);const D=CMDOCS[k],d=$('#dlg');d.className='wide';
