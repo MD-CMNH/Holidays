@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FFD23F">
+<meta name="theme-color" content="#0F766E">
 <title>CMNH & Tranquila · ระบบบุคลากร</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -42,6 +42,21 @@ iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
 .hwbtn{position:absolute;left:50%;bottom:-74px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;border:2.5px solid #000;background:#fff;box-shadow:3px 3px 0 #000;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .hwbtn:active{transform:translateX(-50%) translate(3px,3px);box-shadow:none}
 @media (max-width:900px){.side{display:none}}
+
+/* theme: clinical minimal */
+body{background:#F3F6F8;background-image:radial-gradient(1200px 600px at 15% 10%,#CCFBF1 0,transparent 60%),radial-gradient(900px 500px at 90% 90%,#E0F2FE 0,transparent 60%);color:#0F172A}
+.org{background:#CCFBF1;color:#134E4A;border:0;box-shadow:none;font-weight:600}
+.side h1{color:#0F172A}.side p{color:#475569}
+.btn{border:1px solid #DCE3EA;box-shadow:0 1px 2px rgba(15,23,42,.06);font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#0F766E;background:#F0FDFA}
+.btn:active{transform:scale(.98);box-shadow:none}
+.btn[aria-current="true"]{background:#0F766E;border-color:#0F766E;color:#fff}
+.btn.ghost{box-shadow:none}
+.phone{box-shadow:0 0 0 2px #3a3a42 inset,0 0 0 3px #000,0 30px 60px rgba(15,23,42,.28),0 8px 18px rgba(15,23,42,.18)}
+.screen,.status,iframe{background:#F3F6F8}
+.hwbtn{border:1px solid #DCE3EA;box-shadow:0 4px 12px rgba(15,23,42,.15);color:#0F766E}
+.hwbtn svg{width:24px;height:24px}
+.hwbtn:active{transform:translateX(-50%) scale(.95);box-shadow:none}
 </style>
 </head>
 <body>
@@ -49,7 +64,7 @@ iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
   <span class="org">CMNH · Tranquila</span>
   <h1>ระบบบุคลากร<br>CMNH & Tranquila</h1>
   <p>แอปเดียวสำหรับพนักงาน นักศึกษาฝึกงาน HR และผู้สมัคร ใช้งานในโทรศัพท์ได้เลย</p>
-  <p style="font-size:15px">เลือกเมนูในจอโทรศัพท์ได้เลย กดปุ่ม 🏠 ใต้เครื่องเพื่อกลับหน้าแรก</p>
+  <p style="font-size:15px">เลือกเมนูในจอโทรศัพท์ได้เลย กดปุ่มบ้านใต้เครื่องเพื่อกลับหน้าแรก</p>
   <button class="btn" id="full">⤢ ดูแบบเต็มหน้าจอ</button>
   <p style="font-size:14px;margin-top:18px"><b>ติดตั้งบนมือถือ</b><br>เปิดลิงก์นี้ในมือถือ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" (iPhone) หรือ "ติดตั้งแอป" (Android)</p>
 </div>
@@ -57,7 +72,7 @@ iframe{flex:1;width:100%;border:0;background:#DCE8FF;display:block}
   <div class="status"><span id="time">9:41</span><span class="island"></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.8a6.6 6.6 0 0 1 9.4 0l-1.5 1.5a4.5 4.5 0 0 0-6.4 0zM1 4.5a9.9 9.9 0 0 1 14 0l-1.5 1.5a7.8 7.8 0 0 0-11 0z"/></svg><span class="bat"><i></i></span></span></div>
   <iframe id="app" title="แอป" allow="geolocation; clipboard-write"></iframe>
   <button type="button" class="homebar" data-home aria-label="กลับหน้าแรก" title="กลับหน้าแรก"></button>
-</div><button type="button" class="hwbtn" data-home aria-label="ปุ่ม Home กลับหน้าแรก" title="กลับหน้าแรก">🏠</button></div></div>
+</div><button type="button" class="hwbtn" data-home aria-label="ปุ่ม Home กลับหน้าแรก" title="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button></div></div>
 <script>
 const app=document.getElementById('app');
 const ok=p=>/^(home|staff|apply)\.html([?#].*)?$/.test(p);

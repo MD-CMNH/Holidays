@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="phone.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFD23F">
+<meta name="theme-color" content="#0F766E">
 <title>แอปพนักงาน · ลงเวลา</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -81,10 +81,11 @@ label.f .inp{font-weight:400;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .homebtn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;min-height:32px;padding:2px 10px;margin-right:6px;vertical-align:middle}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div class="wrap">
-  <header><div><a href="home.html" class="btn small homebtn" aria-label="กลับหน้าแรก" title="กลับหน้าแรก">🏠 หน้าแรก</a> <span class="org" id="org">แอปพนักงาน</span><h1 style="font-size:24px;margin-top:6px">แอปพนักงาน</h1></div><div id="coSw"></div></header>
+  <header><div><a href="home.html" class="btn small homebtn" aria-label="กลับหน้าแรก" title="กลับหน้าแรก"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> หน้าแรก</a> <span class="org" id="org">แอปพนักงาน</span><h1 style="font-size:24px;margin-top:6px">แอปพนักงาน</h1></div><div id="coSw"></div></header>
   <main id="view"><div class="panel center">กำลังโหลด…</div></main>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -172,11 +173,11 @@ function vMenu(){const e=S.sel,lp=lastPunch();
   return `${head(e,false)}<div class="panel center">${av(e,'lg')}<h2 style="margin-top:8px">${esc(e.name)}</h2><p class="sub">${esc(e.position||'')} · ${esc(e.branch||'')}</p>
   <p class="sub">${lp?`ลงเวลาล่าสุด: <b>${lp.kind==='in'?'เข้างาน':'ออกงาน'}</b> ${iso(new Date(lp.at))===today()?'วันนี้':fd(lp.at)} ${hm(lp.at)}`:'ยังไม่มีการลงเวลาใน 40 วันที่ผ่านมา'}</p></div>
   <div class="stack">
-    <button type="button" class="btn green big" data-act="go" data-v="punch">🕒 ลงเวลาเข้า-ออกงาน</button>
-    <button type="button" class="btn blue big" data-act="go" data-v="shift">🔁 มาแทนเวร / แลกเวร</button>
-    <button type="button" class="btn big" data-act="go" data-v="history">📋 ประวัติของฉัน</button>
-    <button type="button" class="btn big" data-act="go" data-v="exams">📝 แบบทดสอบ</button>
-    <button type="button" class="btn big" data-act="go" data-v="results">🏅 ผลประเมิน / เกียรติบัตร</button>
+    <button type="button" class="btn green big" data-act="go" data-v="punch"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ลงเวลาเข้า-ออกงาน</button>
+    <button type="button" class="btn blue big" data-act="go" data-v="shift"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>มาแทนเวร / แลกเวร</button>
+    <button type="button" class="btn big" data-act="go" data-v="history"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ประวัติของฉัน</button>
+    <button type="button" class="btn big" data-act="go" data-v="exams"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>แบบทดสอบ</button>
+    <button type="button" class="btn big" data-act="go" data-v="results"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>ผลประเมิน / เกียรติบัตร</button>
     ${rules()?'<button type="button" class="btn big" data-act="go" data-v="rules">📘 กฎระเบียบ</button>':''}
   </div>
   <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-size:14px"><input type="checkbox" data-act="remember" ${S.meId===e.id?'checked':''}> นี่เป็นโทรศัพท์ของฉัน (จำชื่อไว้)</label>`}
