@@ -190,6 +190,112 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   body.printing dialog .mhead{position:static;display:none}body.printing .noprint{display:none!important}
   body.printing .mfoot,body.printing .mhead button{display:none}
 }
+/* ===== Theme: Clinical Minimal (ui-ux-pro-max: Minimalism/Swiss + healthcare teal) ===== */
+:root{
+  --bg:#F3F6F8;--dot:transparent;--surface:#FFFFFF;--sunk:#F0FDFA;--ink:#0F172A;--muted:#475569;
+  --line:#E2E8F0;--border:#DCE3EA;--shadow:rgba(15,23,42,.10);
+  --accent:#CCFBF1;--accent-ink:#134E4A;--hover:#F1F5F9;
+  --brand:#0F766E;--brand-h:#115E59;--brand-ink:#FFFFFF;--ring:rgba(15,118,110,.22);
+  --c-sick:#FCA5A5;--c-personal:#FCD34D;--c-vacation:#6EE7B7;--c-maternity:#D8B4FE;--c-unpaid:#CBD5E1;--c-other:#A5D8E6;
+  --c-sale:#93C5FD;--c-swap:#A5F3FC;--c-warn:#FCA5A5;
+  --bw:1px;--sh:0 1px 2px rgba(15,23,42,.05),0 2px 8px rgba(15,23,42,.06);--sh-s:0 1px 2px rgba(15,23,42,.06);
+  --sh-l:0 12px 32px rgba(15,23,42,.14);--radius-s:10px;--radius-m:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1220;--surface:#121A2B;--sunk:#0F2A2A;--ink:#F1F5F9;--muted:#A3B1C6;--line:#22304A;--border:#2A3A55;--shadow:rgba(0,0,0,.4);
+  --accent:#134E4A;--accent-ink:#CCFBF1;--hover:#18233A;--brand:#14B8A6;--brand-h:#2DD4BF;--brand-ink:#04211F;--ring:rgba(45,212,191,.3)}}
+:root[data-theme="dark"]{
+  --bg:#0B1220;--surface:#121A2B;--sunk:#0F2A2A;--ink:#F1F5F9;--muted:#A3B1C6;--line:#22304A;--border:#2A3A55;--shadow:rgba(0,0,0,.4);
+  --accent:#134E4A;--accent-ink:#CCFBF1;--hover:#18233A;--brand:#14B8A6;--brand-h:#2DD4BF;--brand-ink:#04211F;--ring:rgba(45,212,191,.3)}
+body{background-image:none;font-size:15px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1{font-size:28px;font-weight:600;letter-spacing:0}
+h2{font-size:20px}
+/* header */
+header.top{padding:20px 0 6px}
+.org{border:1px solid transparent;box-shadow:none;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.mode{border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.mode i{border:0;width:8px;height:8px}
+.yearpick{background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:var(--sh-s)}
+.yearpick button{color:var(--muted);transition:background .15s,color .15s}
+.yearpick button:hover{background:var(--hover);color:var(--brand)}
+.yearpick strong{border-left:1px solid var(--border);border-right:1px solid var(--border);font-size:18px}
+.cosw{box-shadow:var(--sh-s)}
+/* nav */
+nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-top:0;border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(15,23,42,.02)}
+nav.tabs button{border:1px solid transparent;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+nav.tabs button:hover{border-color:transparent;background:var(--hover);color:var(--ink)}
+nav.tabs .tg button{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+nav.tabs .tg button svg{width:18px;height:18px;flex:none}
+nav.tabs button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+nav.tabs .ts{border-top:1px solid var(--line)}
+nav.tabs .ts button{border:1px solid var(--border);background:var(--surface);min-height:36px}
+nav.tabs .ts button[aria-current="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+/* inputs & buttons */
+.inp,select.inp,textarea.inp{border:1px solid var(--border);box-shadow:none;transition:border-color .15s,box-shadow .15s}
+.inp:hover{border-color:#B6C2CF}
+.inp:focus{outline:none;background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+.btn{border:1px solid var(--border);box-shadow:var(--sh-s);font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+.btn:hover{transform:none;background:var(--hover);border-color:#B6C2CF;box-shadow:var(--sh)}
+.btn:active,.btn.small:active{transform:scale(.98);box-shadow:none}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{background:var(--brand-h);border-color:var(--brand-h)}
+.btn.danger{background:#DC2626;border-color:#DC2626;color:#fff}
+.btn.danger:hover{background:#B91C1C;border-color:#B91C1C}
+.btn.go{background:#059669;border-color:#059669;color:#fff}
+.btn.out{background:#2563EB;border-color:#2563EB;color:#fff}
+.btn.go:hover{background:#047857}.btn.out:hover{background:#1D4ED8}
+.btn.small{box-shadow:none}
+a.btn[style*="--accent"]{border-color:transparent}
+/* surfaces */
+.panel,.list,.ledger,.totals div{border:1px solid var(--border);box-shadow:var(--sh)}
+.ledger{box-shadow:var(--sh)}
+.totals div{padding:14px 16px;position:relative}
+.totals b{font-size:28px;color:var(--ink)}
+.totals span{font-weight:500;color:var(--muted)}
+.swatch{border:0;border-radius:50%;width:10px;height:10px;vertical-align:0}
+.lhead{background:var(--hover);color:var(--muted);border-bottom:1px solid var(--border);font-weight:600;letter-spacing:.01em}
+.lrow,.item{border-bottom:1px solid var(--line)}
+.lrow{transition:background .12s}
+.item .stripe{border-right:0;margin:-12px 0;border-radius:0}
+.item .t{font-weight:600}
+.over{border:0;color:#7F1D1D;background:#FEE2E2}
+.tile{border:1px solid var(--border);border-radius:4px}
+.tag{border:0;background:var(--tc,#99F6E4);color:#0F172A;font-weight:600;padding:1px 9px}
+.seg{border:1px solid var(--border);box-shadow:var(--sh-s);padding:3px;gap:2px;border-radius:12px}
+.seg button{border-right:0;border-radius:8px;font-weight:500;color:var(--muted);transition:background .15s,color .15s}
+.seg button:hover{background:var(--hover);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);font-weight:600}
+.person{border:1px solid var(--border);box-shadow:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.person:hover{background:var(--sunk);color:var(--ink);transform:none;border-color:var(--brand);box-shadow:var(--sh)}
+.person:hover span{color:var(--muted)}
+.person:active{transform:scale(.99)}
+.daygroup h3{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.av{border:1px solid var(--border);background:var(--accent);color:var(--accent-ink)}
+.av.lg{box-shadow:var(--sh)}
+.box{border:1px dashed var(--border);background:var(--hover)}
+.pickgrid{border:1px solid var(--border)}
+table.mini{border:1px solid var(--border);border-radius:var(--radius-s);border-collapse:separate;border-spacing:0;overflow:hidden}
+table.mini td,table.mini th{border-bottom:1px solid var(--line)}
+table.mini tr:last-child td{border-bottom:0}
+table.mini th{background:var(--hover);color:var(--muted);font-weight:600}
+/* dialog / feedback */
+dialog{border:1px solid var(--border);box-shadow:var(--sh-l);border-radius:16px}
+dialog[open]{animation:dlgIn .18s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+.mhead{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
+.mfoot{border-top:1px solid var(--line)}
+.f{font-weight:600;color:var(--ink)}
+.toast{background:var(--ink);color:var(--surface);border:0;box-shadow:var(--sh-l);border-radius:12px;font-weight:600}
+.busy{border:0;background:var(--brand);color:var(--brand-ink);box-shadow:var(--sh)}
+.pf label{border:1px solid var(--border)}
+.station h4{border-bottom:1px solid var(--border)}
+main.wrap{padding-top:24px;padding-bottom:80px}
+.item{grid-template-columns:4px 1fr auto;gap:14px}
+.item .stripe{opacity:.9}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}.btn:active,.person:active{transform:none}}
+@media print{body{background:#fff}}
 </style>
 </head>
 <body>
@@ -243,7 +349,9 @@ const RESULT={pass:'ผ่าน',fail:'ไม่ผ่าน',extend:'ขยา
 const HRES=['ปกติ','ผิดปกติ ต้องติดตาม','ไม่พร้อมปฏิบัติงาน'];
 const TABLES=['employees','leaves','sales','swaps','warnings','docs','health','evals','trainings','attendance','audit'];
 const HR_TABLES=['docs','health','evals','trainings','attendance'];
-const TGROUPS=[['g_home','📊 ภาพรวม',['dash']],['g_people','👥 พนักงาน',['employees','apps','rules']],['g_time','🕒 เวลาและการลา',['clock','records','overview','lookup']],['g_eval','📝 สอบและประเมิน',['exams','kpi']],['g_sys','⚙️ ระบบ',['settings','audit']]];
+const TGROUPS=[['g_home','ภาพรวม',['dash']],['g_people','พนักงาน',['employees','apps','rules']],['g_time','เวลาและการลา',['clock','records','overview','lookup']],['g_eval','สอบและประเมิน',['exams','kpi']],['g_sys','ระบบ',['settings','audit']]];
+const TICON={g_home:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',g_people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',g_time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',g_eval:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',g_sys:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+const tIcon=g=>TICON[g]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[g]}</svg>`:'';
 const TABS=[['dash','ภาพรวม HR'],['employees','พนักงาน'],['clock','ลงเวลา'],['records','บันทึกรายการ'],['overview','สรุปการลา/เวร'],['lookup','ใครลาวันไหน'],['audit','ประวัติการแก้ไข'],['settings','ตั้งค่า']];
 const REC=[['leave','การลา','leaves'],['sale','ขาย / แทนเวร','sales'],['swap','แลกเวร','swaps'],['warning','ใบเตือน','warnings'],['health','ตรวจสุขภาพ','health'],['eval','ประเมิน / ทดสอบ','evals'],['training','ฝึกอบรม','trainings'],['doc','เอกสาร','docs']];
 const TBL={leave:'leaves',sale:'sales',swap:'swaps',warning:'warnings',employee:'employees',doc:'docs',health:'health',eval:'evals',training:'trainings',att:'attendance'};
@@ -460,7 +568,7 @@ function tabGroups(){const lab=Object.fromEntries(TABS),seen=new Set();
   const rest=TABS.map(t=>t[0]).filter(k=>!seen.has(k));if(rest.length)G[G.length-1][2].push(...rest);
   return G.map(([g,l,ks])=>[g,l,ks.map(k=>[k,lab[k]])])}
 function tabsHtml(){const G=tabGroups(),cur=G.find(g=>g[2].some(t=>t[0]===st.view))||G[0];
-  return `<div class="tg">${G.map(([g,l,ks])=>`<button type="button" data-act="tab" data-k="${(st.lastTab||{})[g]||ks[0][0]}" aria-current="${g===cur[0]}">${l}</button>`).join('')}<button type="button" data-act="logout" class="out">ออกจากระบบ</button></div>`+
+  return `<div class="tg">${G.map(([g,l,ks])=>`<button type="button" data-act="tab" data-k="${(st.lastTab||{})[g]||ks[0][0]}" aria-current="${g===cur[0]}">${tIcon(g)}${l}</button>`).join('')}<button type="button" data-act="logout" class="out">ออกจากระบบ</button></div>`+
   (cur[2].length>1?`<div class="ts">${cur[2].map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')}</div>`:'')}
 function render(){
   $('#orgName').textContent=st.co?coName(st.co):(db.settings.org||'');
