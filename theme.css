@@ -132,3 +132,65 @@ main.wrap{padding-top:24px;padding-bottom:80px}
 body .pf label{border:1px solid var(--border)}
 body .station{border:1px solid var(--border)}body .station h4{border-bottom:1px solid var(--border)}
 .av{border:1px solid var(--border)}
+
+/* ===== Mobile (HR app) ===== */
+.mob-only,nav.tabs .tg .tsh{display:none}
+@media screen and (max-width:760px){
+  body{font-size:15.5px}
+  header.top{padding:12px 0 4px}
+  header.top .toprow{align-items:center;gap:8px}
+  header.top .toprow>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;flex:1 1 100%}
+  header.top .org{font-size:12px;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  header.top h1{font-size:21px;margin:2px 0 0;flex:1 1 auto}
+  body:has(nav.tabs .out) .mlogout{display:inline-flex;align-items:center}
+  .mlogout{min-height:36px!important;color:var(--muted)}
+  header.top .mode{margin-top:0;flex:1 1 100%;width:max-content;max-width:max-content}
+  header.top .cosw{margin-top:0}
+  header.top .toprow>div:first-child>div:last-child{flex:1 1 auto}
+  .yearpick button{width:40px;height:40px}.yearpick strong{min-width:80px;line-height:40px;font-size:17px}
+  /* group tabs become a bottom tab bar */
+  nav.tabs{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface);margin-top:8px}
+  nav.tabs .wrap{padding-top:0;padding-bottom:0}
+  nav.tabs .tg{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:0;overflow:visible;
+    background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+    border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(15,23,42,.06)}
+  nav.tabs .tg button{flex-direction:column;gap:2px;min-height:54px;padding:4px 2px;font-size:11.5px;line-height:1.2;border-radius:12px;background:none}
+  nav.tabs .tg button svg{width:22px;height:22px}
+  nav.tabs .tg button[aria-current="true"]{background:none;color:var(--brand)}
+  nav.tabs .tg button[aria-current="true"] svg{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 14px;width:52px;height:28px;box-sizing:border-box}
+  nav.tabs .tg .tl,nav.tabs .tg .out{display:none}
+  nav.tabs .tg .tsh{display:block}
+  nav.tabs .ts{margin:0;padding:8px 0;border-top:0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  nav.tabs .ts button{scroll-snap-align:start;min-height:38px}
+  nav.tabs:not(:has(.ts)){border-bottom:0;margin-top:0}
+  main.wrap{padding-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* touch sizes + no iOS zoom */
+  .inp,select.inp,textarea.inp,.f>.inp{font-size:16px;min-height:46px}
+  .btn{min-height:44px}
+  .btn.small{min-height:40px;padding:4px 12px}
+  .bar{gap:8px}
+  .bar .inp{flex:1 1 100%}
+  .bar>.btn{flex:1 1 auto}
+  /* list rows: actions go under the text */
+  .item{grid-template-columns:4px 1fr;row-gap:8px;padding:12px 12px 12px 0}
+  .item .acts{grid-column:2;justify-content:flex-start}
+  .item .acts .btn{flex:0 1 auto}
+  .totals{grid-template-columns:1fr 1fr;gap:10px}
+  .totals div{padding:12px}
+  .totals b{font-size:24px}
+  .panel{padding:14px}
+  /* wide tables scroll sideways instead of crushing */
+  table.mini{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  .scroll table.mini{display:table}
+  .kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:6px}
+  /* dialogs become full-screen sheets */
+  dialog,dialog.wide{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  dialog[open]{animation:sheetIn .22s ease-out}
+  .mhead{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+  .mfoot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+  .mfoot .btn{flex:1 1 auto}
+  .mbody{padding:16px 14px}
+  .toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@keyframes sheetIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media screen and (max-width:760px) and (prefers-reduced-motion:reduce){dialog[open]{animation:none}}

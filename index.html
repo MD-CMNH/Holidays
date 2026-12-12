@@ -199,7 +199,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     <div class="toprow">
       <div>
         <a href="home.html" class="org" style="text-decoration:none;margin-right:6px" title="กลับหน้าแรก"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> หน้าแรก</a><div class="org" id="orgName"></div>
-        <h1>ระบบงานบุคคล (HR)</h1>
+        <h1>ระบบงานบุคคล (HR)</h1><button type="button" data-act="logout" class="btn small mob-only mlogout">ออกจากระบบ</button>
         <div class="mode" id="mode"><i></i><span>เก็บข้อมูลในเครื่องนี้</span></div>
         <div><div class="seg cosw" id="coSw" role="group" aria-label="เลือกบริษัท"></div></div>
       </div>
@@ -246,6 +246,7 @@ const TABLES=['employees','leaves','sales','swaps','warnings','docs','health','e
 const HR_TABLES=['docs','health','evals','trainings','attendance'];
 const TGROUPS=[['g_home','ภาพรวม',['dash']],['g_people','พนักงาน',['employees','apps','rules']],['g_time','เวลาและการลา',['clock','records','overview','lookup']],['g_eval','สอบและประเมิน',['exams','kpi']],['g_sys','ระบบ',['settings','audit']]];
 const TICON={g_home:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',g_people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',g_time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',g_eval:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',g_sys:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+const TSHORT={g_home:'ภาพรวม',g_people:'พนักงาน',g_time:'เวลา/ลา',g_eval:'ประเมิน',g_sys:'ระบบ'};
 const tIcon=g=>TICON[g]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[g]}</svg>`:'';
 const TABS=[['dash','ภาพรวม HR'],['employees','พนักงาน'],['clock','ลงเวลา'],['records','บันทึกรายการ'],['overview','สรุปการลา/เวร'],['lookup','ใครลาวันไหน'],['audit','ประวัติการแก้ไข'],['settings','ตั้งค่า']];
 const REC=[['leave','การลา','leaves'],['sale','ขาย / แทนเวร','sales'],['swap','แลกเวร','swaps'],['warning','ใบเตือน','warnings'],['health','ตรวจสุขภาพ','health'],['eval','ประเมิน / ทดสอบ','evals'],['training','ฝึกอบรม','trainings'],['doc','เอกสาร','docs']];
@@ -463,7 +464,7 @@ function tabGroups(){const lab=Object.fromEntries(TABS),seen=new Set();
   const rest=TABS.map(t=>t[0]).filter(k=>!seen.has(k));if(rest.length)G[G.length-1][2].push(...rest);
   return G.map(([g,l,ks])=>[g,l,ks.map(k=>[k,lab[k]])])}
 function tabsHtml(){const G=tabGroups(),cur=G.find(g=>g[2].some(t=>t[0]===st.view))||G[0];
-  return `<div class="tg">${G.map(([g,l,ks])=>`<button type="button" data-act="tab" data-k="${(st.lastTab||{})[g]||ks[0][0]}" aria-current="${g===cur[0]}">${tIcon(g)}${l}</button>`).join('')}<button type="button" data-act="logout" class="out">ออกจากระบบ</button></div>`+
+  return `<div class="tg">${G.map(([g,l,ks])=>`<button type="button" data-act="tab" data-k="${(st.lastTab||{})[g]||ks[0][0]}" aria-current="${g===cur[0]}">${tIcon(g)}<span class="tl">${l}</span><span class="tsh">${TSHORT[g]||l}</span></button>`).join('')}<button type="button" data-act="logout" class="out">ออกจากระบบ</button></div>`+
   (cur[2].length>1?`<div class="ts">${cur[2].map(([k,l])=>`<button type="button" data-act="tab" data-k="${k}" aria-current="${st.view===k}">${l}</button>`).join('')}</div>`:'')}
 function render(){
   $('#orgName').textContent=st.co?coName(st.co):(db.settings.org||'');
