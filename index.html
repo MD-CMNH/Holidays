@@ -637,7 +637,7 @@ function vLookup(){
 /* --- employees --- */
 function vEmployees(){
   const emps=filteredEmps();
-  return `<div class="bar"><button class="btn primary" data-act="form" data-k="employee">เพิ่มพนักงาน</button>
+  return `<div class="bar"><button class="btn primary" data-act="form" data-k="employee">เพิ่มพนักงาน</button><button class="btn" data-act="empImport">นำเข้าหลายคน</button>
   ${searchBar('ค้นหา')}
   <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" data-act="resigned" ${st.showResigned?'checked':''}> แสดงคนที่ลาออกแล้ว</label>
   <button class="btn" data-act="csvEmp">ส่งออกทะเบียนพนักงาน (CSV)</button></div>

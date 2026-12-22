@@ -799,4 +799,47 @@ X.settings.push(()=>`<form class="panel" data-form="xsettings"><h2>ตัวเ�
   ${fld('ระดับความรุนแรง',`<textarea class="inp" name="incidentLevels" rows="3">${lines(S().incidentLevels)}</textarea>`)}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึก</button></div></form>`);
 X.submit.xsettings=async f=>{const o=readForm(f);await saveSettings(s=>{['positions','incidentKinds','incidentLevels'].forEach(k=>s[k]=splitLines(o[k]))},'บันทึกตัวเลือกเพิ่มเติม')};
+
+/* ---------- นำเข้าพนักงานหลายคน: วางข้อความ ชื่อ + วันเริ่มงาน (รูปแบบไทยหรือ ปปปป-ดด-วว) ---------- */
+const TH_M=[['มกราคม','ม.ค.','มค'],['กุมภาพันธ์','ก.พ.','กพ'],['มีนาคม','มี.ค.','มีค'],['เมษายน','เม.ย.','เมย'],['พฤษภาคม','พ.ค.','พค'],['มิถุนายน','มิ.ย.','มิย'],['กรกฎาคม','ก.ค.','กค'],['สิงหาคม','ส.ค.','สค'],['กันยายน','ก.ย.','กย'],['ตุลาคม','ต.ค.','ตค'],['พฤศจิกายน','พ.ย.','พย'],['ธันวาคม','ธ.ค.','ธค']];
+const TH_MRE=TH_M.flat().sort((a,b)=>b.length-a.length).map(x=>x.replace(/\./g,'\\.')).join('|');
+const p2=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>{if(y>2400)y-=543;const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d?`${y}-${p2(m)}-${p2(d)}`:''};
+function thDateIn(l){let m;
+  if((m=new RegExp(`(\\d{1,2})\\s*(${TH_MRE})\\s*(\\d{4})?`).exec(l))){const mi=TH_M.findIndex(a=>a.includes(m[2]))+1;const y=m[3]?+m[3]:new Date().getFullYear();return {d:ymd(y,mi,+m[1]),raw:m[0],noYear:!m[3]}}
+  if((m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(l)))return {d:ymd(+m[1],+m[2],+m[3]),raw:m[0]};
+  if((m=/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/.exec(l)))return {d:ymd(+m[3],+m[2],+m[1]),raw:m[0]};
+  return null}
+const TITLES=/^(นางสาว|น\.ส\.|นาง|นาย|ด\.ญ\.|ด\.ช\.|Mr\.?|Mrs\.?|Ms\.?|Miss)\s*/i;
+const normName=x=>String(x||'').replace(TITLES,'').replace(/\s+/g,' ').trim();
+function parseEmpText(txt){const out=[];let cur=null;
+  String(txt||'').split(/\r?\n/).forEach(line=>{let l=line.replace(/อายุ(งาน)?.*$/,'').trim();if(!l)return;
+    const cells=l.split('\t');const dt=thDateIn(l);
+    let nm=(cells.length>1?cells[0]:dt?l.replace(dt.raw,''):l).replace(/(วันที่)?\s*เริ่ม(ทำ)?(งาน)?(วันที่)?/g,'').replace(/[,:;|]+/g,' ').trim();
+    nm=normName(nm);
+    if(nm&&/[ก-๙A-Za-z]{2}/.test(nm)&&!/^\d/.test(nm)){cur={name:nm,start:dt?dt.d:'',noYear:dt?.noYear};out.push(cur)}
+    else if(dt&&cur&&!cur.start){cur.start=dt.d;cur.noYear=dt.noYear}});
+  return out}
+const ageTxt=s=>{if(!s)return '-';const a=pd(s),b=new Date();if(a>b)return 'ยังไม่เริ่มงาน';let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return [y?y+' ปี':'',m?m+' เดือน':'',(!y&&!m)||d?d+' วัน':''].filter(Boolean).join(' ')};
+function impRows(f){const o=readForm(f),have=new Set(db.employees.map(e=>normName(e.name)));const seen=new Set();
+  return parseEmpText(o.text).map(r=>{const k=normName(r.name);r.dup=have.has(k)||seen.has(k);seen.add(k);return r})}
+function impPreview(f){const R=impRows(f),box=f.querySelector('[data-imp-prev]'),btn=f.querySelector('button.primary');const ok=R.filter(r=>!r.dup);
+  box.innerHTML=R.length?`<p class="sub" style="margin:10px 0 6px">อ่านได้ ${R.length} คน · จะเพิ่มใหม่ ${ok.length} คน${R.length>ok.length?` · ข้าม ${R.length-ok.length} คนที่มีชื่ออยู่แล้ว`:''}</p>
+   <div class="scroll"><table class="mini"><tr><th>#</th><th>ชื่อ-นามสกุล</th><th>วันเริ่มงาน</th><th>อายุงาน (วันนี้)</th><th>สถานะ</th></tr>${R.map((r,i)=>`<tr${r.dup?' style="opacity:.55"':''}><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.start?fd(r.start):'<b style="color:#B91C1C">ไม่พบวันที่</b>'}${r.noYear?' <span class="hint">(ไม่ระบุปี ใช้ปีนี้)</span>':''}</td><td>${ageTxt(r.start)}</td><td>${r.dup?'มีอยู่แล้ว · ข้าม':'เพิ่มใหม่'}</td></tr>`).join('')}</table></div>`:'<p class="hint" style="margin-top:10px">วางข้อความแล้วรายชื่อจะแสดงตรงนี้ให้ตรวจก่อนบันทึก</p>';
+  btn.disabled=!ok.length;btn.textContent=ok.length?`เพิ่มพนักงาน ${ok.length} คน`:'เพิ่มพนักงาน'}
+X.act.empImport=()=>{const d=$('#dlg');d.className='wide';const P=(db.settings.positions||[]);
+  d.innerHTML=`<form data-form="empimport"><div class="mhead"><h2>นำเข้าพนักงานหลายคน</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
+  ${fld('บริษัท *',`<select class="inp" name="company" required>${kvOpts(Object.fromEntries(cos().map(c=>[c.code,c.code+' · '+c.name])),st.co||'','เลือกบริษัท')}</select>`)}
+  ${fld('สาขา (ใส่ให้ทุกคน)',`<select class="inp" name="branch">${branchOpts('','ไม่ระบุ',true)}</select>`)}
+  ${fld('ตำแหน่ง (ใส่ให้ทุกคน)',`<input class="inp" name="position" list="impPos"><datalist id="impPos">${P.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`)}
+  <div class="f full">รายชื่อและวันเริ่มงาน<textarea class="inp" name="text" rows="9" data-imp placeholder="สมหญิง ใจดี วันที่เริ่มทำงาน 1 มิถุนายน 2568&#10;สมชาย ใจงาม&#10;เริ่มงาน 1 ต.ค. 2569"></textarea>
+  <span class="hint">วางจาก LINE หรือ Excel ได้เลย ชื่อกับวันที่อยู่บรรทัดเดียวกันหรือบรรทัดถัดไปก็ได้ ข้อความ "อายุงาน …" จะถูกข้าม (ระบบคำนวณอายุงานจากวันเริ่มงานเอง) ตัดคำนำหน้า นาย/นาง/นางสาว ออกให้</span></div></div>
+  <div data-imp-prev></div></div>
+  <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary" disabled>เพิ่มพนักงาน</button></div></form>`;if(!d.open)d.showModal();impPreview(d.querySelector('form'))};
+document.addEventListener('input',ev=>{const f=ev.target.closest&&ev.target.closest('form[data-form="empimport"]');if(f)impPreview(f)});
+X.submit.empimport=async f=>{const o=readForm(f);if(!o.company)return toast('เลือกบริษัทก่อน');const R=impRows(f).filter(r=>!r.dup);if(!R.length)return toast('ไม่มีรายชื่อใหม่ให้เพิ่ม');
+  const now=new Date().toISOString();const ops=R.map((r,i)=>({action:'upsert',table:'employees',row:{id:uid()+'i'+i,name:r.name,company:o.company,branch:o.branch||'',position:o.position||'',startDate:r.start||'',status:'active',createdAt:now,updatedAt:now}}));
+  $('#dlg').close();
+  if(await commit(ops.concat(auditOp(`นำเข้าพนักงาน ${o.company} ${R.length} คน: ${R.map(r=>r.name).join(', ')}`.slice(0,480)))))toast(`เพิ่มพนักงานแล้ว ${R.length} คน`)};
+X.parseEmpText=parseEmpText;
 })();
