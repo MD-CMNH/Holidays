@@ -280,7 +280,12 @@ function staff(body) {
       attempts: read('attempts').filter(function (r) { return r.empId === me.id; }).map(function (r) { return { exam: r.exam, set: r.set, score: r.score, total: r.total, pct: r.pct, passed: r.passed, at: r.at }; }),
       practicals: read('practicals').filter(function (r) { return r.empId === me.id && r.shared === '1'; }),
       certs: read('certs').filter(function (r) { return r.empId === me.id; }),
-      etype: me.etype || 'staff', startDate: me.startDate || ''
+      etype: me.etype || 'staff', startDate: me.startDate || '',
+      holidays: (function () {
+        const s = settingsMain(read), co = me.company || ((s.companies || [])[0] || {}).code || '', y = Number(year);
+        return (s.holidays || []).filter(function (h) { const hy = Number(String(h.date).slice(0, 4)); return h.co === co && (hy === y || hy === y + 1); })
+          .map(function (h) { return { date: h.date, name: h.name }; });
+      })()
     };
   }
   if (body.action === 'staffAck') {

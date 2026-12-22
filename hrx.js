@@ -842,4 +842,74 @@ X.submit.empimport=async f=>{const o=readForm(f);if(!o.company)return toast('เ
   $('#dlg').close();
   if(await commit(ops.concat(auditOp(`นำเข้าพนักงาน ${o.company} ${R.length} คน: ${R.map(r=>r.name).join(', ')}`.slice(0,480)))))toast(`เพิ่มพนักงานแล้ว ${R.length} คน`)};
 X.parseEmpText=parseEmpText;
+
+/* ---------- วันหยุดประจำปี (ตามประกาศบริษัท) เก็บใน settings.holidays = [{co,date,name}] ---------- */
+TABS.splice(TABS.findIndex(t=>t[0]==='lookup')+1,0,['holidays','วันหยุดประจำปี']);
+const HOL_PRESET={2027:[['2027-01-01','วันขึ้นปีใหม่'],['2027-01-02','วันขึ้นปีใหม่'],['2027-02-21','วันมาฆบูชา'],['2027-04-13','วันสงกรานต์'],['2027-04-14','วันสงกรานต์'],['2027-04-15','วันสงกรานต์'],['2027-05-01','วันแรงงานแห่งชาติ'],['2027-06-03','วันเฉลิมพระชนมพรรษาสมเด็จพระราชินี'],['2027-07-18','วันอาสาฬหบูชา'],['2027-07-28','วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว'],['2027-08-12','วันแม่แห่งชาติ'],['2027-12-05','วันพ่อแห่งชาติ'],['2027-12-31','วันสิ้นปี']]};
+const BRAND={TQL:'Tranquila Elderly Care',CMNH:'Chiangmai Nursing Homecare'};
+const WD=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const hco=()=>st.hco||st.co||(cos()[0]||{}).code||'';
+const holOf=(co,y)=>(S().holidays||[]).filter(h=>h.co===co&&String(h.date).slice(0,4)===String(y)).sort((a,b)=>a.date.localeCompare(b.date));
+function holGroups(L){const G=[];L.forEach(h=>{const g=G[G.length-1];const prev=g&&g.days[g.days.length-1];
+  if(g&&g.name===h.name&&(pd(h.date)-pd(prev))/864e5===1)g.days.push(h.date);else G.push({name:h.name,days:[h.date]})});return G}
+const dTh=(s,wd=true)=>{const d=pd(s);return (wd?'วัน'+WD[d.getDay()]+'ที่ ':'')+d.getDate()};
+const mTh=s=>TH_M[pd(s).getMonth()][0];
+function grpDateFix(g){const a=g.days[0],b=g.days[g.days.length-1];if(a===b)return `${dTh(a)} ${mTh(a)}`;
+  return mTh(a)===mTh(b)?`${dTh(a)} – ${dTh(b)} ${mTh(b)}`:`${dTh(a)} ${mTh(a)} – ${dTh(b)} ${mTh(b)}`}
+const holLine=g=>{const a=pd(g.days[0]),b=pd(g.days[g.days.length-1]);return `${a.getDate()}${g.days.length>1?'-'+b.getDate():''} ${mTh(g.days[0])} ${be(a.getFullYear())} | ${g.name}`};
+function parseHol(txt,y){const out=[],bad=[];
+  String(txt||'').split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const parts=l.split(/\s*[|\t]\s*/);
+    let m=new RegExp(`(\\d{1,2})\\s*(?:[-–]\\s*(?:วัน\\S*ที่\\s*)?(\\d{1,2}))?\\s*(${TH_MRE})\\s*(\\d{4})?`).exec(l.replace(/วัน(จันทร์|อังคาร|พุธ|พฤหัสบดี|พฤหัส|ศุกร์|เสาร์|อาทิตย์)ที่\s*/g,''));
+    let days=[],raw='';
+    if(m){const mi=TH_M.findIndex(a=>a.includes(m[3]))+1,yy=m[4]?+m[4]:y,d1=+m[1],d2=m[2]?+m[2]:d1;raw=m[0];for(let d=d1;d<=d2;d++){const x=ymd(yy,mi,d);if(x)days.push(x)}}
+    else if((m=/(\d{4})-(\d{2})-(\d{2})(?:\s*(?:ถึง|-|–)\s*(\d{4})-(\d{2})-(\d{2}))?/.exec(l))){raw=m[0];let a=pd(m[1]+'-'+m[2]+'-'+m[3]),b=m[4]?pd(m[4]+'-'+m[5]+'-'+m[6]):a;for(let d=new Date(a);d<=b&&days.length<31;d.setDate(d.getDate()+1))days.push(iso(d))}
+    let name=(parts.length>1?parts.find(p=>!new RegExp(TH_MRE).test(p)&&!/\d{4}-\d{2}/.test(p)):l.replace(raw,'')).replace(/วัน(จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)ที่/g,'').replace(/\d+\s*วัน\s*$/,'').replace(/^[\s\d.)]+/,'').trim();
+    if(!days.length||!name){bad.push(i+1);return}days.forEach(d=>out.push({date:d,name}))});
+  return {out,bad}}
+X.views.holidays=function(){const co=hco(),y=st.year,L=holOf(co,y),G=holGroups(L),own=isOwner();
+  const wk=L.filter(h=>[0,6].includes(pd(h.date).getDay()));
+  return `<h2>วันหยุดประจำปี ${be(y)}</h2><p class="sub">วันหยุดตามประเพณีที่บริษัทประกาศ (กฎหมายกำหนดไม่น้อยกว่า 13 วันต่อปี รวมวันแรงงาน) · เปลี่ยนปีได้ที่ปุ่มปีด้านบน</p>
+  <div class="bar"><div class="seg" role="group" aria-label="บริษัท">${cos().map(c=>`<button type="button" data-act="hco" data-k="${esc(c.code)}" aria-pressed="${c.code===co}">${esc(c.code)}</button>`).join('')}</div>
+  ${L.length?`<button class="btn" data-act="holDoc">พิมพ์ประกาศ / บันทึกเป็นรูป</button>`:''}</div>
+  <div class="cols2"><div><div class="list">${G.map((g,i)=>`<div class="item"><span class="stripe" style="background:var(--brand)"></span><div><div class="t">${i+1}. ${esc(g.name)}</div><div class="d">${grpDateFix(g)} ${be(pd(g.days[0]).getFullYear())}</div></div><div class="acts"><span class="tag">${g.days.length} วัน</span></div></div>`).join('')||`<div class="empty">ยังไม่มีวันหยุดของ ${esc(co)} ปี ${be(y)}</div>`}</div>
+  ${L.length?`<p class="sub" style="margin-top:10px">รวม <b>${L.length} วัน</b>${L.length<13?' · <b style="color:#B91C1C">น้อยกว่า 13 วันตามที่กฎหมายกำหนด</b>':''}${wk.length?` · ${wk.length} วันตรงเสาร์-อาทิตย์ ถ้าวันนั้นเป็นวันหยุดประจำสัปดาห์ของพนักงานคนใด ต้องให้หยุดชดเชยวันทำงานถัดไป`:''}</p>`:''}</div>
+  ${own?`<form class="panel" data-form="holidays"><input type="hidden" name="co" value="${esc(co)}"><h3 style="margin:0 0 6px">แก้ไขวันหยุด ${esc(co)} ปี ${be(y)}</h3>
+   <label class="f">บรรทัดละ 1 รายการ: วันที่ | ชื่อวันหยุด<textarea class="inp" name="text" rows="13" style="font-size:14.5px" placeholder="1-2 มกราคม ${be(y)} | วันขึ้นปีใหม่&#10;13-15 เมษายน ${be(y)} | วันสงกรานต์">${esc(G.map(holLine).join('\n'))}</textarea>
+   <span class="hint">ช่วงหลายวันเขียนแบบ 13-15 เมษายน ${be(y)} · ใส่ชื่อวันในสัปดาห์มาด้วยก็ได้ ระบบตัดออกให้</span></label>
+   <div class="bar" style="margin:12px 0 0"><button class="btn primary">บันทึกวันหยุด</button>${HOL_PRESET[y]&&!L.length?`<button type="button" class="btn" data-act="holPreset">ใส่ตามประกาศ TQL ปี ${be(y)}</button>`:''}</div></form>`:'<div class="panel"><p class="sub">เฉพาะเจ้าของระบบแก้ไขวันหยุดได้</p></div>'}</div>`};
+X.act.hco=b=>{st.hco=b.dataset.k;render()};
+X.act.holPreset=()=>{const t=document.querySelector('form[data-form="holidays"] [name=text]');if(t)t.value=holGroups((HOL_PRESET[st.year]||[]).map(([date,name])=>({date,name}))).map(holLine).join('\n')};
+X.submit.holidays=async f=>{const o=readForm(f),y=st.year,{out,bad}=parseHol(o.text,be(y));
+  if(bad.length)return toast('อ่านไม่ได้บรรทัดที่ '+bad.join(', ')+' · รูปแบบ: 1-2 มกราคม '+be(y)+' | ชื่อวันหยุด');
+  const other=out.filter(h=>h.date.slice(0,4)!==String(y));if(other.length)return toast('มีวันที่ไม่ได้อยู่ในปี '+be(y)+': '+fd(other[0].date));
+  const seen=new Set(),L=out.filter(h=>!seen.has(h.date)&&seen.add(h.date)).map(h=>({co:o.co,date:h.date,name:h.name}));
+  await saveSettings(s=>{s.holidays=(s.holidays||[]).filter(h=>!(h.co===o.co&&String(h.date).slice(0,4)===String(y))).concat(L)},`บันทึกวันหยุดประจำปี ${be(y)} ของ ${o.co} (${L.length} วัน)`)};
+function holDocHtml(co,y,opt){const L=holOf(co,y),G=holGroups(L),F=(window.FORMS||{})[co]||{},C=F.co||{},full=(cos().find(c=>c.code===co)||{}).name||C.name||co;
+  const sig=opt.sig&&db.logos.sig?`<img src="${esc(db.logos.sig)}" alt="" style="position:absolute;left:50%;transform:translateX(-50%);bottom:4px;height:52px;max-width:180px;object-fit:contain">`:'';
+  return `<div class="pg hold" style="min-height:0;border:0;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:Sarabun,'IBM Plex Sans Thai',sans-serif;font-size:15.5px;padding:44px 56px 56px">
+  <div style="text-align:center">${C.logo?`<img src="${esc(C.logo)}" alt="" style="height:64px;object-fit:contain">`:''}<div style="font-size:22px;color:#0e7490;margin-top:6px">${esc(BRAND[co]||full)}</div>
+  <h2 style="font-size:24px;margin:18px 0 4px">ประกาศ</h2><h3 style="font-size:19px;margin:0 0 22px">เรื่อง วันหยุดประจำปี ${be(y)}</h3></div>
+  <div style="border-top:1px solid #333;padding-top:14px;margin-bottom:10px">บริษัทฯ ขอแจ้งรายละเอียดวันหยุดประจำปี ${be(y)} ของ${esc(full)} ดังนี้</div>
+  <table class="htab"><tr><th style="width:36px;text-align:center">ที่</th><th>วันหยุด</th><th>วันที่</th><th style="text-align:right">จำนวน</th></tr>
+  ${G.map((g,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(g.name)}</td><td>${grpDateFix(g)}</td><td style="text-align:right;white-space:nowrap">${g.days.length} วัน</td></tr>`).join('')}
+  <tr class="tot"><td></td><td></td><td><b>รวมทั้งหมด</b></td><td style="text-align:right"><b>${L.length} วัน</b></td></tr></table>
+  ${opt.note?`<p style="margin:14px 0 0;font-size:14px">หมายเหตุ: หากวันหยุดข้างต้นตรงกับวันหยุดประจำสัปดาห์ของพนักงาน ให้หยุดชดเชยในวันทำงานถัดไป</p>`:''}
+  <p style="margin:18px 0 0">ประกาศ ณ วันที่ ${esc(FORMS.util.thDate(opt.date))}</p>
+  <div style="margin:44px 0 0 auto;width:300px;text-align:center"><div style="position:relative;height:56px">${sig}</div>.........................................................<br>(${esc(C.signer||'')})<br>กรรมการ${esc(full)}</div></div>`}
+function holDoc(){const d=$('#dlg'),co=hco(),y=st.year,o=st.holOpt=st.holOpt||{sig:true,note:true,date:todayISO()};d.className='wide';
+  d.innerHTML=`<div class="mhead"><h2>ประกาศวันหยุดประจำปี ${be(y)} · ${esc(co)}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
+  <div class="bar noprint"><label class="f" style="flex:0 1 180px">วันที่ประกาศ<input class="inp" type="date" value="${esc(o.date)}" data-act="holOpt" data-k="date"></label>
+  <label class="chk" style="font-size:14px"><input type="checkbox" data-act="holOpt" data-k="sig" ${o.sig?'checked':''}> ใส่ลายเซ็น${db.logos.sig?'':' (ยังไม่ได้อัปโหลด)'}</label>
+  <label class="chk" style="font-size:14px"><input type="checkbox" data-act="holOpt" data-k="note" ${o.note?'checked':''}> หมายเหตุหยุดชดเชย</label></div>
+  ${holDocHtml(co,y,o)}</div>
+  <div class="mfoot"><button type="button" class="btn" data-act="holImg">บันทึกเป็นรูปภาพ</button><button type="button" class="btn primary" data-act="print">พิมพ์ / บันทึก PDF</button></div>`;if(!d.open)d.showModal()}
+X.act.holDoc=holDoc;
+X.change.holOpt=t=>{st.holOpt[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;holDoc()};
+X.act.holImg=async b=>{const el=document.querySelector('#dlg .pg.hold');if(!el)return;const t=b.textContent;b.disabled=true;b.textContent='กำลังสร้างรูป…';
+  try{const H=await h2c();await document.fonts.ready;const cv=await H(el,{scale:1654/el.offsetWidth,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=`holidays-${hco()}-${be(st.year)}.png`;const file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name}).catch(()=>{})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('บันทึกรูปแล้ว: '+name)}}
+  catch(e){toast('สร้างรูปไม่สำเร็จ: '+e.message)}finally{b.disabled=false;b.textContent=t}};
+css.textContent+=`.htab{width:100%;border-collapse:collapse}.pg .htab th,.pg .htab td{border:0;border-bottom:1px solid #ddd;padding:6px 8px;vertical-align:top}.pg .htab th{color:#0e7490;border-bottom:1px solid #333;font-weight:700}.pg .htab tr.tot td{border-top:2px solid #0e7490;border-bottom:1px solid #0e7490;padding:9px 8px}`;
 })();

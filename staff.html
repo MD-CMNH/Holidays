@@ -144,7 +144,7 @@ function render(){
   const C=companies();
   $('#org').textContent=S.co?(C.find(c=>c.code===S.co)||{}).name||S.co:'แอปพนักงาน';
   $('#coSw').innerHTML=S.view==='pick'&&C.length>1?`<div class="seg">${[['','ทั้งหมด']].concat(C.map(c=>[c.code,c.code])).map(([k,l])=>`<button type="button" data-act="co" data-k="${esc(k)}" aria-pressed="${S.co===k}">${esc(l)}</button>`).join('')}</div>`:'';
-  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,results:vResults}[S.view];
+  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,results:vResults,holidays:vHolidays}[S.view];
   $('#view').innerHTML=v?v():'<div class="panel center">กำลังโหลด…</div>';tick();
   const f=$('#view [autofocus]');if(f)f.focus();
 }
@@ -178,7 +178,8 @@ function vMenu(){const e=S.sel,lp=lastPunch();
     <button type="button" class="btn big" data-act="go" data-v="history"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ประวัติของฉัน</button>
     <button type="button" class="btn big" data-act="go" data-v="exams"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>แบบทดสอบ</button>
     <button type="button" class="btn big" data-act="go" data-v="results"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>ผลประเมิน / เกียรติบัตร</button>
-    ${rules()?'<button type="button" class="btn big" data-act="go" data-v="rules">📘 กฎระเบียบ</button>':''}
+    ${(S.mine&&S.mine.holidays&&S.mine.holidays.length)?'<button type="button" class="btn big" data-act="go" data-v="holidays"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>วันหยุดประจำปี</button>':''}
+    ${rules()?'<button type="button" class="btn big" data-act="go" data-v="rules"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>กฎระเบียบ</button>':''}
   </div>
   <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-size:14px"><input type="checkbox" data-act="remember" ${S.meId===e.id?'checked':''}> นี่เป็นโทรศัพท์ของฉัน (จำชื่อไว้)</label>`}
 function vPunch(){const e=S.sel,lp=lastPunch();
@@ -244,6 +245,13 @@ function vExam(){const X=S.exam,done=X.answers.filter(a=>a!==undefined).length;
   <div class="panel" style="padding:12px 16px"><h2 style="font-size:19px">${esc(X.name)}</h2><p class="sub">ชุด ${esc(X.set)} · ต้องได้ ${esc(X.passPct)}% · ตอบให้ครบทุกข้อแล้วกดส่ง</p></div>
   <form data-form="exam" class="list" style="margin-bottom:16px">${X.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.t)}</b>${q.c.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}" data-q="${i}" ${X.answers[i]===j?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div>`).join('')}</form>
   <button type="button" class="btn primary big" data-act="examSend" ${S.busy?'disabled':''}>ส่งคำตอบ</button>`}
+function vHolidays(){const e=S.sel,H=((S.mine||{}).holidays||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const td=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'}),W=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const fmt=s=>{const d=new Date(s+'T00:00:00');return {wd:'วัน'+W[d.getDay()],dm:d.toLocaleDateString('th-TH',{day:'numeric',month:'long'}),y:d.getFullYear()+543}};
+  const nxt=H.find(h=>h.date>=td);const yrs=[...new Set(H.map(h=>h.date.slice(0,4)))];
+  return `${head(e)}<h2 style="margin-bottom:4px">วันหยุดประจำปี</h2><p class="sub" style="margin-bottom:12px">ตามประกาศบริษัท${nxt?` · วันหยุดถัดไป <b>${esc(nxt.name)}</b> ${fmt(nxt.date).dm}`:''}</p>
+  ${yrs.map(y=>{const L=H.filter(h=>h.date.slice(0,4)===y);return `<h3 class="sec-t" style="margin-top:8px">ปี ${+y+543} · ${L.length} วัน</h3><div class="list" style="margin-bottom:16px">${L.map(h=>{const f=fmt(h.date),past=h.date<td;return `<div class="row"${past?' style="opacity:.5"':''}><span>${esc(h.name)}<small>${f.wd}ที่ ${f.dm}</small></span>${h===nxt?'<span class="tag" style="--tc:var(--green)">ถัดไป</span>':''}</div>`}).join('')}</div>`}).join('')}
+  <p class="sub">ถ้าวันหยุดตรงกับวันหยุดประจำสัปดาห์ของคุณ ได้หยุดชดเชยวันทำงานถัดไป สอบถามรายละเอียดที่ฝ่ายบุคคล</p>`}
 function vResults(){const e=S.sel,m=S.mine||{},P=(m.practicals||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),C=m.certs||[],A=(m.attempts||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const exName=k=>(exams().find(x=>x.key===k)||{}).name||k;
   return `${head(e)}<h2 style="margin-bottom:10px">ผลสอบของฉัน</h2>
