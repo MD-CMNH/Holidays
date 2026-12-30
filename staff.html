@@ -100,7 +100,7 @@ form[data-form=leavereq]{min-width:0;grid-template-columns:minmax(0,1fr)}form[da
 .lfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lfile .btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.lfile .fname{font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.lfile label:focus-within{outline:3px solid var(--ring,#5EEAD4);outline-offset:2px}
 /* exams */
-.exhero{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 30%}
+.exhero{display:block;position:relative;width:100%;aspect-ratio:16/7;overflow:hidden}.exhero img,.exhero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}.exhero video{opacity:0;transition:opacity .3s}.exhero video.on{opacity:1}
 .panel.excard{padding:0;overflow:hidden;margin:0}.excard .bd{padding:14px 16px 16px;display:grid;gap:10px}
 .exchips{display:flex;flex-wrap:wrap;gap:6px}.exchips span{font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--sunk,#F1F5F9)}
 .btn.main{width:100%;min-height:54px;font-size:18px;font-weight:600;border-radius:14px}
@@ -284,7 +284,7 @@ function vRules(){const e=S.sel,r=rules()||{sections:[]},must=needAck();
   ${must?`<label class="panel" style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="ackChk" style="width:22px;height:22px"> ฉันได้อ่านและเข้าใจกฎระเบียบทั้งหมดแล้ว</label><button type="button" class="btn primary big" data-act="ack" ${S.busy?'disabled':''}>รับทราบ</button>`
   :`<p class="sub center">รับทราบแล้วเมื่อ ${(()=>{const a=(S.mine.acks||[]).find(a=>String(a.version)===String(r.version));return a?new Date(a.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'-'})()}</p>`}`}
 const exImg=k=>({theory:1,orient_staff:5,orient_intern:6}[k]||8);
-const exHero=k=>`<img class="exhero" src="forms/stations/${exImg(k)}.webp" alt="" onerror="this.remove()">`;
+const exHero=k=>`<span class="exhero"><img src="forms/stations/${exImg(k)}.webp" alt="" onerror="this.parentNode.remove()">${matchMedia('(prefers-reduced-motion:reduce)').matches?'':`<video src="forms/stations/${exImg(k)}.mp4" autoplay muted loop playsinline aria-hidden="true" tabindex="-1" onplaying="this.classList.add('on')"></video>`}</span>`;
 /* answers are kept on this device so that a closed app or a dropped call does not lose them; the server accepts them for 6 hours */
 const exKey=()=>'staff_exam_'+(S.sel&&S.sel.id);
 function exSaved(k){try{const d=JSON.parse(ls.get(exKey())||'null');if(!d)return null;if(Date.now()-d.at>5.8*3600e3||passed(d.exam)){ls.set(exKey(),'');return null}return !k||d.exam===k?d:null}catch(e){return null}}

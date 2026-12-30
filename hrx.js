@@ -73,10 +73,26 @@ const css=document.createElement('style');css.textContent=`
 .station h4{margin:0;padding:6px 10px;background:var(--sunk);border-bottom:2px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .station .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--border)}
 .station[hidden]{display:none}.stimg{display:block;width:100%;aspect-ratio:16/9;max-height:380px;object-fit:cover;object-position:center 25%;background:var(--sunk)}
-.sthint{display:block;margin-top:2px;font-size:13px;opacity:.78}
+.sthint{display:block;margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--muted)}.sthint ul{margin:0;padding:0;list-style:none}.sthint li{position:relative;padding-left:18px}.sthint li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.hidehint .sthint{display:none!important}
+.stmedia{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:380px;overflow:hidden;background:var(--sunk)}.stmedia img,.stmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}.stmedia video{opacity:0;transition:opacity .3s}.stmedia video.on{opacity:1}
+.pghero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0;overflow:hidden}.pghero .bd{padding:22px;display:grid;gap:12px;align-content:center}.pghero h2{margin:0;font-size:24px}.pghero .stmedia{height:100%;min-height:230px;max-height:none}
+.pgnum{display:flex;gap:20px;flex-wrap:wrap}.pgnum b{display:block;font-family:Mitr,sans-serif;font-size:26px;line-height:1.15;color:var(--brand)}.pgnum span{font-size:13px;color:var(--muted)}
+.pggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;margin:0 0 22px}
+.pgcard{position:relative;display:flex;flex-direction:column;padding:0;text-align:left;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;animation:pgin .4s both;animation-delay:calc(var(--i)*40ms)}
+.pgcard:hover{transform:translateY(-4px);box-shadow:var(--sh-l);border-color:var(--brand)}.pgcard:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.pgcard .no{position:absolute;left:10px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font-family:Mitr,sans-serif;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pgcard .bd{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;flex:1}.pgcard .bd b{line-height:1.4;flex:1}.pgcard small{color:var(--muted);font-size:13px}
+.pgtag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;background:#FEF3C7;color:#78350F}.pgtag.ok{background:#D1FAE5;color:#065F46}
+@keyframes pgin{from{opacity:0;transform:translateY(10px)}}
+.pgi{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}.pgi.w{border-left:5px solid #F59E0B}.pgi>.h{display:flex;gap:10px;align-items:flex-start}.pgi .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--brand)}
+.pgi .h>div{flex:1;min-width:0}.pgi .ask{margin-top:8px;padding:8px 12px;border-radius:10px;background:#FEF3C7;color:#78350F;font-size:13.5px}.pgi .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mfoot[hidden]{display:none}.pgst{margin-right:auto}.pgst:empty{display:none}.pgsteps{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}.pgsteps button{flex:none;min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.pgsteps button[aria-current=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}.pgsteps button.w::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-left:4px;vertical-align:middle}
+@media(max-width:700px){.pgst{flex:1 0 100%}.pghero{grid-template-columns:1fr}.pghero .bd{padding:16px}.pghero .stmedia{min-height:0;height:auto}.pggrid{grid-template-columns:1fr 1fr;gap:10px}.pgcard .bd{padding:10px 11px 12px}.pgcard .bd b{font-size:14.5px}.pgcard .no{width:30px;height:30px;left:7px;top:7px}.station .it:has(.pf){flex-direction:column;align-items:stretch}.station .pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.station .pf label{text-align:center;min-height:44px;display:grid;place-items:center;border-radius:10px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.pgcard{animation:none;transition:none}.pgcard:hover{transform:none}}
+@media print{.stmedia video{display:none}}
 .stnav{display:flex;gap:4px;width:100%;margin-top:6px}.stnav button{flex:1 1 0;min-width:0;height:36px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .stnav button[data-s=ok]{background:var(--c-vacation);color:#000}.stnav button[data-s=bad]{background:var(--c-warn);color:#000}.stnav button[data-s=part]{background:var(--c-personal);color:#000}.stnav button[aria-current=true]{outline:3px solid var(--ink);outline-offset:1px}
-@media(max-width:600px){.station .pf label{padding:8px 10px}}
 .station .it:last-child{border-bottom:0}.station .it.bad{background:#FFD6DD;color:#000}
 .bigscore{font-family:Mitr,sans-serif;font-size:42px;font-weight:600;line-height:1}
 .pg{background:#fff;color:#000;border:2px solid #000;padding:28px 32px;margin:0 0 18px;min-height:900px;position:relative}
@@ -364,17 +380,17 @@ function xPlan(j){if(!j||j.type!=='cmnh-exam')throw new Error('ไม่ใช�
       if(!M.length){add++;ops.push({action:'upsert',table:'questions',row:Object.assign({id:uid()+i,bank:k,set:'',active:'1',createdAt:now},v)});return}
       let ch=false;M.forEach(o=>{if(Object.keys(v).some(x=>String(o[x]??'')!==v[x])){ch=true;ops.push({action:'upsert',table:'questions',row:Object.assign({},o,v,{updatedAt:now})})}});ch?upd++:same++});
     const T=new Set(L.map(q=>xNorm(q.t)));out.banks.push({k,name:ex.name,total:L.length,add,upd,same,ops,other:db.questions.filter(o=>o.bank===k&&o.active!=='0'&&!T.has(xNorm(o.text))).length})});
-  if(j.practical){const s=parsePrac(pracText(j.practical));if(!s.length)throw new Error('ไม่พบสถานีภาคปฏิบัติ');out.stations=s}
+  if(j.practical){const s=parsePrac(pracText(j.practical));if(!s.length)throw new Error('ไม่พบสถานีภาคปฏิบัติ');out.stations=s;out.review=rvKeep({stations:s,review:j.practical.review||{}},s)}
   if(!out.banks.length&&!out.stations)throw new Error('ไฟล์ว่าง');return out}
 function xOpen(P){xF=P;const d=$('#dlg'),safe=(window.SRV_VER||0)>=31,th=exOf('theory'),B=P.banks.find(x=>x.k==='theory'),pre=B&&th?(th.after||[]).map(exOf).filter(Boolean):[],empty=pre.filter(x=>!db.questions.some(q=>q.bank===x.key&&q.active!=='0'));d.className='';
   const ck=(nm,on,dis,t,s)=>`<label class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" name="${nm}" value="1" ${on?'checked':''} ${dis?'disabled':''} style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>${t}</b><br><span class="hint">${s}</span></span></label>`;
   d.innerHTML=`<form data-form="xfile"><div class="mhead"><h2>นำเข้าไฟล์ข้อสอบ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   ${P.banks.map((b,i)=>ck('b'+i,1,0,`${esc(b.name)} ${b.total} ข้อ`,`เพิ่มใหม่ ${b.add} · แก้ของเดิม ${b.upd} · เหมือนเดิม ${b.same}${b.other?`<br>ในคลังมีข้ออื่นอีก ${b.other} ข้อที่ไม่อยู่ในไฟล์นี้ ระบบจะเก็บไว้`:''}`)).join('')}
-  ${P.stations?ck('prac',safe,!safe,`ภาคปฏิบัติ ${P.stations.length} สถานี ${P.stations.reduce((a,s)=>a+s.items.length,0)} ข้อ`,safe?'แทนแบบประเมินภาคปฏิบัติที่ใช้อยู่ ผลที่ประเมินไปแล้วไม่เปลี่ยน':'ยังนำเข้าไม่ได้ ต้องอัปเดต Apps Script เป็นตัวล่าสุดก่อน เพื่อไม่ให้แนวคำตอบหลุดไปแอปพนักงาน'):''}
+  ${P.stations?ck('prac',safe&&!PR().edited,!safe,`ภาคปฏิบัติ ${P.stations.length} สถานี ${P.stations.reduce((a,s)=>a+s.items.length,0)} ข้อ`,safe?(PR().edited?'คุณเคยแก้หรือตรวจแนวคำตอบในระบบแล้ว ถ้าติ๊ก ไฟล์นี้จะทับของที่แก้ไว้':'แทนแบบประเมินภาคปฏิบัติที่ใช้อยู่ ผลที่ประเมินไปแล้วไม่เปลี่ยน'):'ยังนำเข้าไม่ได้ ต้องอัปเดต Apps Script เป็นตัวล่าสุดก่อน เพื่อไม่ให้แนวคำตอบหลุดไปแอปพนักงาน'):''}
   ${pre.length?ck('open',0,0,'ให้สอบภาคทฤษฎีได้เลย',`ไม่ต้องสอบผ่าน ${pre.map(x=>esc(x.name)).join(' / ')} ก่อน${empty.length?`<br>ตอนนี้คลัง ${empty.map(x=>esc(x.name)).join(' / ')} ยังว่าง ถ้าไม่ติ๊ก พนักงานกลุ่มนั้นจะยังสอบภาคทฤษฎีไม่ได้`:''}`):''}</div>
   <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">นำเข้า</button></div></form>`;if(!d.open)d.showModal()}
 X.submit.xfile=async f=>{const o=readForm(f),P=xF;if(!P)return;let ops=[];const log=[];P.banks.forEach((b,i)=>{if(o['b'+i]){ops=ops.concat(b.ops);log.push(`${b.name} เพิ่ม ${b.add} แก้ ${b.upd}`)}});
-  if((o.prac&&P.stations)||o.open){const s=clone(db.settings);if(o.prac&&P.stations){s.practical={passScore:n((s.practical||DEF_PRACTICAL).passScore)||80,stations:P.stations};log.push(`ภาคปฏิบัติ ${P.stations.length} สถานี`)}
+  if((o.prac&&P.stations)||o.open){const s=clone(db.settings);if(o.prac&&P.stations){s.practical={passScore:n((s.practical||DEF_PRACTICAL).passScore)||80,review:P.review||{},stations:P.stations};log.push(`ภาคปฏิบัติ ${P.stations.length} สถานี`)}
     if(o.open){s.exams=clone(exams());s.exams.find(x=>x.key==='theory').after=[];log.push('เปิดสอบภาคทฤษฎีได้เลย')}ops.push({action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}})}
   if(!log.length)return toast('เลือกอย่างน้อย 1 รายการ');if(!ops.length){$('#dlg').close();return toast('ข้อสอบในคลังตรงกับไฟล์อยู่แล้ว')}
   $('#dlg').close();if(await commit(ops.concat(auditOp('นำเข้าไฟล์ข้อสอบ: '+log.join(' · '))))){xF=null;st.bank=P.banks[0]?P.banks[0].k:st.bank;render();toast('นำเข้าแล้ว: '+log.join(' · '))}};
@@ -405,6 +421,17 @@ X.act.qSample=async b=>{const k=b.dataset.k;const now=new Date().toISOString();
 /* a station line may name a picture (forms/stations/<name>.webp); an item may end with [the expected answer], shown to the assessor only */
 function stImg(v){v=String(v||'').trim();return /^[\w-]{1,20}$/.test(v)?v:''}
 function pItem(v){const m=/^(.*?)\s*\[([^\[\]]+)\]\s*$/.exec(String(v||''));return m&&m[1]?{t:m[1],h:m[2].trim()}:{t:String(v||''),h:''}}
+/* the picture shows at once; the clip fades in over it once it really plays (it never does in low-power mode or with reduced motion) */
+const stMedia=(v,alt)=>stImg(v)?`<span class="stmedia"><img src="forms/stations/${stImg(v)}.webp" alt="${esc(alt||'')}" loading="lazy" onerror="this.parentNode.remove()"><video muted loop playsinline preload="none" data-src="forms/stations/${stImg(v)}.mp4" aria-hidden="true" tabindex="-1"></video></span>`:'';
+const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const vidIO='IntersectionObserver' in window&&!still?new IntersectionObserver(L=>L.forEach(e=>{const v=e.target;if(!v.isConnected)return vidIO.unobserve(v);if(e.isIntersecting){if(!v.src){v.muted=true;v.onplaying=()=>v.classList.add('on');v.src=v.dataset.src}const q=v.play();if(q)q.catch(()=>{})}else v.pause()}),{threshold:.25}):null;
+if(vidIO)new MutationObserver(()=>document.querySelectorAll('.stmedia video:not([data-w])').forEach(v=>{v.dataset.w='1';vidIO.observe(v)})).observe(document.body,{childList:true,subtree:true});
+function hintLines(h){const out=[];let c='',d=0;for(const ch of String(h||'').replace(/ [·|] /g,', ')){if(ch==='(')d++;if(ch===')')d=Math.max(0,d-1);if(ch===','&&!d){out.push(c);c=''}else c+=ch}out.push(c);return out.map(x=>x.trim()).filter(Boolean)}
+const hintHtml=h=>h?`<span class="sthint"><ul>${hintLines(h).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></span>`:'';
+const PR=()=>S().practical||DEF_PRACTICAL;
+/* practical.review: "station|item" -> what the nurse should confirm ('' = nothing special); no entry = checked */
+const rvN=(P,s)=>s.items.filter(i=>(s.name+'|'+pItem(i).t) in (P.review||{})).length;
+function rvKeep(P,stations){const old={},out={};(P.stations||[]).forEach(s=>s.items.forEach(i=>old[s.name+'|'+pItem(i).t]=i));stations.forEach(s=>s.items.forEach(i=>{const k=s.name+'|'+pItem(i).t;if(k in (P.review||{})&&old[k]===i)out[k]=P.review[k]}));return out}
 function pracText(p){return (p.stations||[]).map(s=>`# ${s.name} | ${s.points}${s.img?' | '+s.img:''}\n`+(s.items||[]).map(i=>'- '+i).join('\n')).join('\n\n')}
 function parsePrac(t){const out=[];let cur=null;String(t||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){const [a,b,c]=l.slice(1).split('|');cur={name:a.trim(),points:n(b)||10,items:[]};if(stImg(c))cur.img=stImg(c);out.push(cur)}else if(cur)cur.items.push(l.replace(/^[-•]\s*/,''))});return out.filter(s=>s.name&&s.items.length)}
 function vExConfig(){
@@ -417,7 +444,7 @@ function vExConfig(){
   <div class="bar" style="margin:10px 0 0"><button class="btn primary">บันทึกเกณฑ์การสอบ</button></div></form>
   <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นฐานด้วย # ชื่อฐาน | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · ใส่แนวคำตอบใน [ ] ท้ายข้อได้ ผู้ประเมินเห็นคนเดียว ไม่ติดไปกับรายงาน · ใส่ภาพสถานีด้วย | เลขภาพ 1-10 ต่อท้ายคะแนน · คะแนนฐานคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
   <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
-  ${fld('ฐานและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
+  <div class="f full"><span class="hint" style="font-size:14px">แก้ทีละสถานีแบบเห็นภาพได้ที่แท็บ "ภาคปฏิบัติ"</span><details class="pgadv"><summary style="cursor:pointer;padding:6px 0">แก้ทั้งชุดเป็นข้อความ</summary><textarea class="inp" name="text" rows="18" style="font-size:14px;width:100%" aria-label="ฐานและหัวข้อประเมิน">${esc(pracText(P))}</textarea></details></div></div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบประเมิน</button></div></form>
   <form class="panel" data-form="certcfg"><h2>เกียรติบัตร</h2><p class="sub">ข้อความหลักกำหนดไว้ตายตัวว่า "ผ่านการประเมินทักษะ" และทุกใบมีหมายเหตุว่าเป็นการประเมินภายในของบริษัท ไม่ใช่ใบอนุญาตประกอบวิชาชีพ และไม่ใช่วุฒิการศึกษา</p>
   <div class="grid2">${fld('อายุเกียรติบัตร (ปี)',`<input class="inp" type="number" min="1" name="validYears" value="${esc(C.validYears)}">`)}${fld('หัวข้อที่ผ่าน (ค่าเริ่มต้น)',`<input class="inp" name="topics" value="${esc(C.topics)}">`)}
@@ -431,7 +458,7 @@ function vExConfig(){
 }
 X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i),after:fd2.getAll('after'+i)}));
   await saveSettings(s=>s.exams=E,'บันทึกเกณฑ์การสอบ')};
-X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
+X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,review:rvKeep(PR(),stn),edited:'1',stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
 X.submit.cmcccfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cmcc={course:o.course,org:o.org||'CMCC by CMNH'},'บันทึกแบบ CMCC')};
 X.submit.certcfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cert={validYears:n(o.validYears)||1,topics:o.topics,signers:[0,1,2].map(i=>({name:o['sn'+i]||'',title:o['st'+i]||''})).filter(g=>g.name||g.title)},'บันทึกการตั้งค่าเกียรติบัตร')};
 X.change.logo=async t=>{const f=t.files[0];if(!f)return;try{const img=await loadImg(f);const s=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
@@ -456,9 +483,60 @@ function itemPrac(p){if(p.passed==='draft'){const T=JSON.parse(p.results||'[]'),
   return item(p.passed==='1'?'var(--c-vacation)':'var(--c-warn)',`<div class="t">ภาคปฏิบัติ ${esc(ename(p.empId))} · ${fmt(n(p.score))}/${fmt(n(p.full||100))} ${p.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}${p.shared==='1'?tag('ส่งให้พนักงานแล้ว','var(--c-swap)'):tag('ยังไม่ส่งให้พนักงาน','var(--c-personal)')}</div>
   <div class="d">${fd(p.date)} · ผู้ประเมิน ${esc(p.evaluator||'-')}${n(p.failCount)?' · ไม่ผ่าน '+p.failCount+' หัวข้อ':''}</div>`,`<button class="btn small" data-act="pracView" data-id="${p.id}">ดูรายงาน</button>`)}
 function vPrac(){const P=db.practicals.filter(p=>yr(p.date)&&inScope(p.empId)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  return `<div class="panel"><h2>ประเมินภาคปฏิบัติ ปี ${be(st.year)}</h2><p class="sub">ผู้ประเมินกดผ่าน / ไม่ผ่านทีละหัวข้อ หัวข้อที่ไม่ผ่านขึ้นสีแดง ระบบรวมคะแนนและสรุปทักษะที่ยังไม่ผ่านให้ HR / หัวหน้าเห็นทันที แล้ว HR กดส่งรายงานให้พนักงานดูในแอปพนักงานได้</p>
-  <div class="bar" style="margin:0"><select class="inp" data-act="pracPick" style="max-width:360px">${empOpts('')}</select></div></div>
+  const D=PR(),N=D.stations.length,it=D.stations.reduce((a,s)=>a+s.items.length,0),full=D.stations.reduce((a,s)=>a+n(s.points),0),w=D.stations.reduce((a,s)=>a+rvN(D,s),0),real=D.stations.some(s=>stImg(s.img));
+  return `<div class="panel pghero">${stMedia(real?(D.stations.find(s=>stImg(s.img)).img):'1','')}<div class="bd"><h2>สอบภาคปฏิบัติ</h2>
+  <div class="pgnum"><div><b>${N}</b><span>สถานี</span></div><div><b>${it}</b><span>หัวข้อ</span></div><div><b>${full}</b><span>คะแนนเต็ม</span></div><div><b>${esc(D.passScore)}</b><span>คะแนนผ่าน</span></div></div>
+  <label class="f">เลือกพนักงานเพื่อเริ่มหรือทำต่อ<select class="inp" data-act="pracPick">${empOpts('')}</select></label></div></div>
+  ${!real&&isOwner()?`<div class="panel" style="border-left:5px solid #F59E0B"><b>ยังไม่มีข้อสอบ 10 สถานีของศูนย์</b><p class="sub">ที่เห็นด้านล่างเป็นแบบตัวอย่าง กดนำเข้าไฟล์ข้อสอบเพื่อใช้ชุดจริงพร้อมภาพเคลื่อนไหว</p><button type="button" class="btn primary" data-act="xFile">นำเข้าไฟล์ข้อสอบ</button></div>`:''}
+  <div class="bar" style="justify-content:space-between"><h2 style="margin:0">สถานีสอบและแนวคำตอบ</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${w?`<button type="button" class="btn small primary" data-act="pgOpen" data-i="rv">${isOwner()?'ตรวจ':'ดู'}แนวคำตอบที่รอตรวจ ${w} ข้อ</button>`:''}<button type="button" class="btn small" data-act="pgPrint">พิมพ์คู่มือผู้ประเมิน</button></div></div>
+  <div class="pggrid">${D.stations.map((s,i)=>{const k=rvN(D,s);return `<button type="button" class="pgcard" style="--i:${i}" data-act="pgOpen" data-i="${i}"><span class="no">${i+1}</span>${stMedia(s.img,'')}<span class="bd" ${stImg(s.img)?'':'style="padding-top:52px"'}><b>${esc(s.name)}</b><small>${s.items.length} หัวข้อ · ${n(s.points)} คะแนน</small>${k?`<span class="pgtag">รอตรวจ ${k} ข้อ</span>`:real?'<span class="pgtag ok">พร้อมใช้</span>':''}</span></button>`}).join('')}</div>
+  <h2>ผลประเมินปี ${be(st.year)}</h2>
   <div class="list">${P.map(itemPrac).join('')||'<div class="empty">ยังไม่มีผลประเมินภาคปฏิบัติปีนี้</div>'}</div>`}
+/* station guide: look, check and edit the expected answers. Changes stay in pg.D until "save" writes them in one go */
+let pg=null;
+const clean=t=>String(t||'').replace(/\[/g,'(').replace(/\]/g,')').replace(/\s+/g,' ').trim();
+const pgKey=(s,i)=>s.name+'|'+pItem(i).t;
+X.act.pgOpen=b=>{const D=clone(PR());D.review=D.review||{};pg={D,v:b.dataset.i==='rv'?'rv':n(b.dataset.i),ed:null,hd:false,ok:0,chg:0};pgDraw(true)};
+function pgItem(s,si,i,ii){const D=pg.D,x=pItem(i),k=pgKey(s,i),w=k in D.review,own=isOwner();
+  if(pg.ed===si+'_'+ii)return `<div class="pgi" data-ed="1"><label class="f">หัวข้อ<input class="inp" id="pgT" value="${esc(x.t)}"></label><label class="f" style="margin-top:10px">แนวคำตอบ (บรรทัดละ 1 จุด)<textarea class="inp" id="pgH" rows="${Math.max(4,hintLines(x.h).length+1)}">${esc(hintLines(x.h).join('\n'))}</textarea></label>
+   <div class="ac"><button type="button" class="btn small primary" data-act="pgApply">ใช้ข้อความนี้</button><button type="button" class="btn small" data-act="pgCancel">ยกเลิก</button><button type="button" class="btn small" data-act="pgDel" style="margin-left:auto">ลบข้อนี้</button></div></div>`;
+  return `<div class="pgi ${w?'w':''}"><div class="h"><span class="n">${ii+1}</span><div><b>${esc(x.t)}</b>${hintHtml(x.h)||'<span class="sthint">ยังไม่มีแนวคำตอบ</span>'}${w&&D.review[k]?`<div class="ask"><b>พยาบาลช่วยยืนยัน:</b> ${esc(D.review[k])}</div>`:''}</div></div>
+   ${own?`<div class="ac">${w?`<button type="button" class="btn small primary" data-act="pgOk" data-s="${si}" data-i="${ii}">ใช้ได้</button>`:''}<button type="button" class="btn small" data-act="pgEdit" data-s="${si}" data-i="${ii}">แก้ไข</button></div>`:w?'<div class="ac"><span class="pgtag">รอตรวจ</span></div>':''}</div>`}
+function pgDraw(top){const d=$('#dlg'),D=pg.D,own=isOwner(),rv=pg.v==='rv',s=rv?null:D.stations[pg.v],y=d.scrollTop,w=D.stations.reduce((a,s)=>a+rvN(D,s),0);d.className='wide';ret=null;
+  const pend=()=>D.stations.map((s,si)=>{const L=s.items.map((i,ii)=>pgKey(s,i) in D.review?pgItem(s,si,i,ii):'').join('');return L?`<h3 style="margin:16px 0 8px">สถานีที่ ${si+1} ${esc(s.name)}</h3>${L}`:''}).join('');
+  d.innerHTML=`<div class="mhead"><h2>${rv?'แนวคำตอบที่รอตรวจ':'สถานีที่ '+(pg.v+1)}</h2><button type="button" class="btn small" data-act="pgClose">ปิด</button></div><div class="mbody">
+  <div class="pgsteps" role="group" aria-label="เลือกสถานี">${w||rv?`<button type="button" style="padding:0 14px" data-act="pgNav" data-i="rv" aria-current="${rv}">รอตรวจ ${w}</button>`:''}${D.stations.map((s,i)=>`<button type="button" class="${rvN(D,s)?'w':''}" data-act="pgNav" data-i="${i}" aria-current="${i===pg.v}" aria-label="สถานีที่ ${i+1} ${esc(s.name)}">${i+1}</button>`).join('')}</div>
+  ${rv?(w?`<p class="sub">แนวคำตอบเหล่านี้เป็นฉบับร่าง ให้พยาบาลอ่านแล้วกด "ใช้ได้" หรือ "แก้ไข" เสร็จแล้วกดบันทึกด้านล่าง</p>${pend()}`:'<div class="empty"><b>ตรวจครบแล้ว</b><br>แนวคำตอบทุกข้อพร้อมใช้สอบ</div>'):
+  `<div class="station" style="border-radius:16px">${stMedia(s.img,'ภาพประกอบสถานี '+s.name)}<div style="padding:14px 16px">${pg.hd?`<div class="grid2">${fld('ชื่อสถานี',`<input class="inp" id="pgN" value="${esc(s.name)}">`)}${fld('คะแนน',`<input class="inp" id="pgP" type="number" min="1" value="${n(s.points)}">`)}</div><div class="bar" style="margin:10px 0 0"><button type="button" class="btn small primary" data-act="pgHead">ใช้ข้อมูลนี้</button><button type="button" class="btn small" data-act="pgCancel">ยกเลิก</button></div>`:
+   `<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2 style="margin:0">${esc(s.name)}</h2><p class="sub" style="margin:4px 0 0">${s.items.length} หัวข้อ · ${n(s.points)} คะแนน</p></div>${own?'<button type="button" class="btn small" data-act="pgHeadEd">แก้ชื่อ / คะแนน</button>':''}</div>`}</div></div>
+   ${s.items.map((i,ii)=>pgItem(s,pg.v,i,ii)).join('')}${own?'<button type="button" class="btn" data-act="pgAdd" style="width:100%">+ เพิ่มหัวข้อ</button>':''}`}</div>
+  <div class="mfoot" ${rv&&own&&!pg.ok&&!pg.chg?'hidden':''}><span class="hint pgst">${!own?'แก้ไขได้เฉพาะรหัสเจ้าของระบบ':pg.ok||pg.chg?[pg.ok?`ตรวจแล้ว ${pg.ok} ข้อ`:'',pg.chg?`แก้ ${pg.chg} จุด`:''].filter(Boolean).join(' · ')+' ยังไม่บันทึก':''}</span>${own&&(pg.ok||pg.chg)?'<button type="button" class="btn primary" data-act="pgSave">บันทึก</button>':!rv?`<button type="button" class="btn" data-act="pgNav" data-i="${pg.v-1}" ${pg.v?'':'disabled'}>← ก่อนหน้า</button><button type="button" class="btn primary" data-act="pgNav" data-i="${pg.v+1}" ${pg.v<D.stations.length-1?'':'disabled'}>ถัดไป →</button>`:''}</div>`;
+  if(!d.open)d.showModal();d.scrollTop=top?0:y}
+/* an open editor is applied before anything else happens, so typing is never lost */
+function pgFlush(){if(!pg)return true;if(pg.ed)return pgApply();if(pg.hd)return pgHead();return true}
+function pgApply(){const [si,ii]=pg.ed.split('_').map(Number),s=pg.D.stations[si],old=s.items[ii],t=clean($('#pgT').value),h=$('#pgH').value.split('\n').map(x=>clean(x).replace(/^[-•]\s*/,'')).filter(Boolean).join(', ');
+  if(!t){toast('ใส่ชื่อหัวข้อก่อน');return false}if(s.items.some((x,k)=>k!==ii&&pItem(x).t===t)){toast('มีหัวข้อชื่อนี้ในสถานีแล้ว');return false}
+  const v=t+(h?` [${h}]`:''),o=pItem(old);if(t!==o.t||hintLines(o.h).join(', ')!==hintLines(h).join(', ')){delete pg.D.review[pgKey(s,old)];s.items[ii]=v;pg.chg++}pg.ed=null;pg.isNew=false;return true}
+function pgHead(){const s=pg.D.stations[pg.v],nm=clean($('#pgN').value).replace(/\|/g,'/'),p=n($('#pgP').value);if(!nm||!(p>0)){toast('ใส่ชื่อและคะแนนให้ครบ');return false}if(pg.D.stations.some((x,k)=>k!==pg.v&&x.name===nm)){toast('มีสถานีชื่อนี้แล้ว');return false}
+  if(nm!==s.name||p!==n(s.points)){s.items.forEach(i=>{const k=pgKey(s,i);if(k in pg.D.review){pg.D.review[nm+'|'+pItem(i).t]=pg.D.review[k];if(nm!==s.name)delete pg.D.review[k]}});s.name=nm;s.points=p;pg.chg++}pg.hd=false;return true}
+X.act.pgNav=b=>{if(!pgFlush())return;pg.v=b.dataset.i==='rv'?'rv':n(b.dataset.i);pgDraw(true)};
+X.act.pgOk=b=>{if(!pgFlush())return;const s=pg.D.stations[n(b.dataset.s)];delete pg.D.review[pgKey(s,s.items[n(b.dataset.i)])];pg.ok++;pgDraw()};
+X.act.pgEdit=b=>{if(!pgFlush())return;pg.ed=b.dataset.s+'_'+b.dataset.i;pgDraw();$('#pgH').focus()};
+X.act.pgApply=()=>{if(pgApply())pgDraw()};
+X.act.pgCancel=()=>{if(pg.isNew&&pg.ed){const [a,b]=pg.ed.split('_').map(Number);pg.D.stations[a].items.splice(b,1)}pg.ed=null;pg.isNew=pg.hd=false;pgDraw()};
+X.act.pgDel=()=>{const [a,b]=pg.ed.split('_').map(Number),s=pg.D.stations[a];if(pg.isNew)return X.act.pgCancel();if(s.items.length<2)return toast('ต้องมีอย่างน้อย 1 หัวข้อ');if(!confirm('ลบหัวข้อนี้?'))return;delete pg.D.review[pgKey(s,s.items[b])];s.items.splice(b,1);pg.ed=null;pg.chg++;pgDraw()};
+X.act.pgAdd=()=>{if(!pgFlush())return;const L=pg.D.stations[pg.v].items;L.push('');pg.ed=pg.v+'_'+(L.length-1);pg.isNew=true;pgDraw();$('#pgT').focus()};
+X.act.pgHeadEd=()=>{if(!pgFlush())return;pg.hd=true;pgDraw(true)};
+X.act.pgHead=()=>{if(pgHead())pgDraw()};
+const pgDirty=()=>pg&&(pg.ok||pg.chg||pg.ed||pg.hd);
+X.act.pgClose=()=>{if(pgDirty()&&!confirm('ยังไม่ได้บันทึก ปิดเลยไหม?'))return;pg=null;$('#dlg').close()};
+$('#dlg').addEventListener('cancel',ev=>{if(pg&&$('#dlg .pgsteps')){ev.preventDefault();X.act.pgClose()}});
+X.act.pgSave=async()=>{if(!pgFlush())return;const {D,ok,chg}=pg,s=clone(db.settings);s.practical=Object.assign({},D,{edited:'1'});const v=pg.v;
+  if(await commit([{action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}},auditOp(`ภาคปฏิบัติ: ตรวจแนวคำตอบ ${ok} ข้อ แก้ไข ${chg} จุด`)])){pg={D:clone(D),v,ed:null,hd:false,ok:0,chg:0};pgDraw();toast('บันทึกแล้ว')}};
+X.act.pgPrint=()=>{const D=PR(),d=$('#dlg');d.className='wide';ret=null;pg=null;
+  d.innerHTML=`<div class="mhead"><h2>คู่มือผู้ประเมินภาคปฏิบัติ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">${D.stations.map((s,i)=>`<div class="pg" style="min-height:0"><div class="phead"><div><b>สถานีที่ ${i+1}</b><h2 style="margin:2px 0 0">${esc(s.name)}</h2></div><div style="text-align:right">${n(s.points)} คะแนน<br><small>มีแนวคำตอบ ห้ามให้ผู้เข้าสอบ</small></div></div>
+  <table><thead><tr><th style="width:34px">ข้อ</th><th style="width:34%">หัวข้อ</th><th>แนวคำตอบ</th><th style="width:15%">แก้ไข / หมายเหตุ</th></tr></thead><tbody>${s.items.map((x,j)=>{const p=pItem(x),k=pgKey(s,x),w=k in (D.review||{});return `<tr style="break-inside:avoid"><td>${j+1}</td><td>${esc(p.t)}${w?'<br><b>(ร่าง รอตรวจ)</b>':''}</td><td>${hintLines(p.h).map(h=>'• '+esc(h)).join('<br>')||'-'}${w&&D.review[k]?`<br><b>ยืนยัน: ${esc(D.review[k])}</b>`:''}</td><td></td></tr>`}).join('')}</tbody></table></div>`).join('')}</div>
+  <div class="mfoot"><button type="button" class="btn primary" data-act="print">พิมพ์ / PDF</button></div>`;if(!d.open)d.showModal();d.scrollTop=0};
 X.change.pracPick=t=>{if(t.value)X.act.pracNew({dataset:{emp:t.value}})};
 X.act.pracNew=b=>pracForm(db.practicals.find(p=>p.empId===b.dataset.emp&&p.passed==='draft')||null,b.dataset.emp);
 function pracForm(p,empId){
@@ -470,9 +548,10 @@ function pracForm(p,empId){
   <div class="grid2">${empSel(r)}${fld('วันที่ประเมิน *',`<input class="inp" type="date" name="date" required value="${esc(r.date)}">`)}${fld('ผู้ประเมิน *',`<input class="inp" name="evaluator" required value="${esc(r.evaluator)}">`)}</div>
   <div class="bar" style="margin:14px 0;position:sticky;top:58px;z-index:1;background:var(--surface);padding:6px 0"><b>คะแนนรวม <span id="pScore" class="num">0</span> / <span id="pFull">0</span></b><span id="pRes"></span>
    <div class="stnav">${T.map((s,i)=>`<button type="button" data-act="pGo" data-i="${i}" aria-label="สถานีที่ ${i+1} ${esc(s.s)}">${i+1}</button>`).join('')}</div></div>
-  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}" data-img="${esc(stImg(s.img))}" ${i?'hidden':''}>${stImg(s.img)?`<img class="stimg" src="forms/stations/${stImg(s.img)}.webp" alt="ภาพประกอบสถานี ${esc(s.s)}" loading="lazy" onerror="this.remove()">`:''}<h4><span>สถานีที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
-   ${s.items.map((it,j)=>`<div class="it ${it.ok==='0'?'bad':''}"><span>${j+1}. ${esc(it.t)}${hint[s.s+'|'+it.t]?`<small class="sthint">แนวคำตอบ: ${esc(hint[s.s+'|'+it.t])}</small>`:''}<input type="hidden" name="t${i}_${j}" value="${esc(it.t)}"></span><span class="pf"><label><input type="radio" name="r${i}_${j}" value="1" ${it.ok==='1'?'checked':''}>ผ่าน</label><label><input type="radio" name="r${i}_${j}" value="0" ${it.ok==='0'?'checked':''}>ไม่ผ่าน</label></span></div>`).join('')}
+  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}" data-img="${esc(stImg(s.img))}" ${i?'hidden':''}>${stMedia(s.img,'ภาพประกอบสถานี '+s.s)}<h4><span>สถานีที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
+   ${s.items.map((it,j)=>`<div class="it ${it.ok==='0'?'bad':''}"><span>${j+1}. ${esc(it.t)}${hintHtml(hint[s.s+'|'+it.t])}${hint[s.s+'|'+it.t]&&(s.s+'|'+it.t) in (PR().review||{})?' <span class="pgtag sthint" style="display:inline-block">ร่าง รอพยาบาลตรวจ</span>':''}<input type="hidden" name="t${i}_${j}" value="${esc(it.t)}"></span><span class="pf"><label><input type="radio" name="r${i}_${j}" value="1" ${it.ok==='1'?'checked':''}>ผ่าน</label><label><input type="radio" name="r${i}_${j}" value="0" ${it.ok==='0'?'checked':''}>ไม่ผ่าน</label></span></div>`).join('')}
    <div class="it"><input class="inp" name="note${i}" value="${esc(s.note||'')}" placeholder="ข้อสังเกตของสถานีนี้ (ถ้ามี)"></div></div>`).join('')}
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" data-act="pHint" checked> แสดงแนวคำตอบ</label>
   <div class="bar" style="margin:0 0 14px"><button type="button" class="btn small" data-act="pStep" data-d="-1">← สถานีก่อนหน้า</button><button type="button" class="btn small" data-act="pAll">ผ่านทุกข้อที่เหลือในสถานีนี้</button><button type="button" class="btn small primary" data-act="pStep" data-d="1" style="margin-left:auto">สถานีถัดไป →</button></div>
   ${fld('ความเห็นของผู้ประเมิน / สิ่งที่ต้องพัฒนา',`<textarea class="inp" name="note" rows="3">${esc(r.note)}</textarea>`)}
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="shareNow" value="1" ${r.shared==='1'?'checked':''}> ส่งรายงานให้พนักงานดูในแอปพนักงาน</label></div>
@@ -483,6 +562,7 @@ function pracForm(p,empId){
 function pGoTo(i){const f=$('#dlg form[data-form="practical"]');if(!f)return;const A=[...f.querySelectorAll('.station')];i=Math.max(0,Math.min(A.length-1,i));A.forEach((el,k)=>el.hidden=k!==i);
   f.querySelectorAll('[data-act=pGo]').forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));f.querySelectorAll('[data-act=pStep]').forEach(b=>b.disabled=n(b.dataset.d)<0?i===0:i===A.length-1);$('#dlg').scrollTop=0}
 const pCur=()=>[...document.querySelectorAll('#dlg .station')].findIndex(e=>!e.hidden);
+X.change.pHint=t=>t.closest('form').classList.toggle('hidehint',!t.checked);
 X.act.pGo=b=>pGoTo(n(b.dataset.i));
 X.act.pStep=b=>pGoTo(pCur()+n(b.dataset.d));
 X.act.pracDraft=()=>{const f=$('#dlg form[data-form="practical"]');f.dataset.draft='1';if(!f.reportValidity()){delete f.dataset.draft;return}f.requestSubmit()};
