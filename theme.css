@@ -95,7 +95,7 @@ dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
 .mhead{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
 .mfoot{border-top:1px solid var(--line)}
 .f{font-weight:600;color:var(--ink)}
-.toast{background:var(--ink);color:var(--surface);border:0;box-shadow:var(--sh-l);border-radius:12px;font-weight:600}
+.toast{pointer-events:none;background:var(--ink);color:var(--surface);border:0;box-shadow:var(--sh-l);border-radius:12px;font-weight:600}
 .busy{border:0;background:var(--brand);color:var(--brand-ink);box-shadow:var(--sh)}
 .pf label{border:1px solid var(--border)}
 .station h4{border-bottom:1px solid var(--border)}
@@ -190,7 +190,7 @@ body .station{border:1px solid var(--border)}body .station h4{border-bottom:1px 
   .mfoot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
   .mfoot .btn{flex:1 1 auto}
   .mbody{padding:16px 14px}
-  .toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .toast{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;width:max-content;max-width:calc(100vw - 24px)}
 }
 @keyframes sheetIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media screen and (max-width:760px) and (prefers-reduced-motion:reduce){dialog[open]{animation:none}}

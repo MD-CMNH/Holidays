@@ -89,6 +89,16 @@ label.f .inp{font-weight:400;font-size:16px}
 form[data-form=leavereq]{min-width:0;grid-template-columns:minmax(0,1fr)}form[data-form=leavereq] .two>*,form[data-form=leavereq] .inp{min-width:0}.lcal>*,.ltypes>*{min-width:0}.lc{min-width:0;padding:2px 0}
 #lrHint:empty{display:none}#lrHint div{margin:2px 0}
 #coSw{flex:1 1 100%;min-width:0;max-width:100%}.brseg{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));width:100%;max-width:560px;box-sizing:border-box}.brseg button{min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap;font-size:14px}@media (max-width:420px){.brseg button{font-size:12.5px}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3}
+.mtile svg{color:var(--brand,#0F766E)}.mtile:active{transform:scale(.98)}.mtile:focus-visible{outline:3px solid var(--ring,#5EEAD4);outline-offset:2px}
+.mbadge{margin-left:auto;font-size:13px;font-family:inherit;font-weight:700;background:#FDE68A;color:#78350F;border-radius:20px;padding:2px 10px}
+.clkbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.clock.sm{font-size:30px}
+.person .av{display:inline-flex;font-size:18px;line-height:1;color:var(--accent-ink,#134E4A)}
+.lsum{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;background:var(--sunk,#F1F5F9)}
+.lhalf{display:grid;grid-template-columns:repeat(3,1fr)}.lmore summary{cursor:pointer;color:var(--brand,#0F766E);font-size:14px;font-weight:600;padding:6px 0}
+.lfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lfile .btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.lfile .fname{font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.lfile label:focus-within{outline:3px solid var(--ring,#5EEAD4);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -114,7 +124,7 @@ const today=()=>iso(new Date());
 const hm=s=>{const d=new Date(s);return isNaN(d)?'-':pad2(d.getHours())+':'+pad2(d.getMinutes())};
 const fd=s=>{const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?esc(s):d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
 const n=v=>{const x=parseFloat(v);return isNaN(x)?0:x};
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3800)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
 
 let S={skey:ls.get('staff_skey'),co:ls.get('staff_br'),meId:ls.get('staff_me'),emps:[],settings:{},view:'load',sel:null,pin:'',mine:null,q:'',shiftTab:'cover',gate:'',busy:false};
 const companies=()=>(S.settings.companies&&S.settings.companies.length)?S.settings.companies:DEF_COMPANIES;
@@ -128,7 +138,7 @@ function empCo(e){if(e.company)return e.company;const c=companies().find(c=>(c.b
 const emp=id=>S.emps.find(e=>e.id===id);
 const nm=id=>{const e=emp(id);return e?(e.nick||e.name):'(ไม่พบชื่อ)'};
 const okImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'');
-function av(e,cls=''){const ch=[...String(e.nick||e.name||'?').trim()][0]||'?';return `<span class="av ${cls}" aria-hidden="true">${okImg(e.photo)?`<img src="${esc(e.photo)}" alt="">`:esc(ch)}</span>`}
+function av(e,cls=''){const ch=[...String(e.nick||e.name||'?').trim().replace(/^[เแโใไ]+/,'')][0]||'?';return `<span class="av ${cls}" aria-hidden="true">${okImg(e.photo)?`<img src="${esc(e.photo)}" alt="">`:esc(ch)}</span>`}
 
 async function api(body){
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({skey:S.skey},body))});
@@ -168,7 +178,7 @@ function vPick(){
   const q=S.q.trim().toLowerCase();
   const list=S.emps.filter(e=>inBr(e)&&(!q||[e.name,e.nick,e.branch].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'th'));
   const me=S.meId&&emp(S.meId);
-  return `<div class="panel center"><div class="clock" id="clk"></div><p class="sub">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+  return `<div class="clkbar"><span class="clock sm" id="clk"></span><span class="sub">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}</span></div>
   ${me?`<button type="button" class="btn primary big" data-act="pick" data-id="${me.id}" style="margin-bottom:16px">${av(me)} ฉันคือ ${esc(me.nick||me.name)}</button>`:''}
   <input class="inp" type="search" placeholder="ค้นหาชื่อตัวเอง" value="${esc(S.q)}" data-act="q" style="margin-bottom:12px">
   <h3 style="font-size:16px;margin:0 0 10px">แตะชื่อตัวเอง</h3>
@@ -186,13 +196,15 @@ function vMenu(){const e=S.sel,lp=lastPunch();
   <p class="sub">${lp?`ลงเวลาล่าสุด: <b>${lp.kind==='in'?'เข้างาน':'ออกงาน'}</b> ${iso(new Date(lp.at))===today()?'วันนี้':fd(lp.at)} ${hm(lp.at)}`:'ยังไม่มีการลงเวลาใน 40 วันที่ผ่านมา'}</p></div>
   <div class="stack">
     <button type="button" class="btn green big" data-act="go" data-v="punch"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ลงเวลาเข้า-ออกงาน</button>
-    <button type="button" class="btn blue big" data-act="go" data-v="shift"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>มาแทนเวร / แลกเวร</button>
-    <button type="button" class="btn big" data-act="go" data-v="leave"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>ขอลา / จองวันหยุด${lrPending()?` <span class="tag" style="--tc:var(--orange);margin-left:auto">รออนุมัติ ${lrPending()}</span>`:''}</button>
-    <button type="button" class="btn big" data-act="go" data-v="history"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ประวัติของฉัน</button>
-    <button type="button" class="btn big" data-act="go" data-v="exams"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>แบบทดสอบ</button>
-    <button type="button" class="btn big" data-act="go" data-v="results"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>ผลประเมิน / เกียรติบัตร</button>
-    ${(S.mine&&S.mine.holidays&&S.mine.holidays.length)?'<button type="button" class="btn big" data-act="go" data-v="holidays"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>วันหยุดประจำปี</button>':''}
-    ${rules()?'<button type="button" class="btn big" data-act="go" data-v="rules"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>กฎระเบียบ</button>':''}
+    <button type="button" class="btn blue big" data-act="go" data-v="leave"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>ขอลา / จองวันหยุด${lrPending()?`<span class="mbadge">รออนุมัติ ${lrPending()}</span>`:''}</button>
+  </div>
+  <div class="mgrid">
+    <button type="button" class="mtile" data-act="go" data-v="shift"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>แทนเวร / แลกเวร</span></button>
+    <button type="button" class="mtile" data-act="go" data-v="history"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>ประวัติของฉัน</span></button>
+    <button type="button" class="mtile" data-act="go" data-v="exams"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>แบบทดสอบ</span></button>
+    <button type="button" class="mtile" data-act="go" data-v="results"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg><span>ผลประเมิน / เกียรติบัตร</span></button>
+    ${(S.mine&&S.mine.holidays&&S.mine.holidays.length)?`<button type="button" class="mtile" data-act="go" data-v="holidays"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>วันหยุดประจำปี</span></button>`:''}
+    ${rules()?`<button type="button" class="mtile" data-act="go" data-v="rules"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg><span>กฎระเบียบ</span></button>`:''}
   </div>
   <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:18px;font-size:14px"><input type="checkbox" data-act="remember" ${S.meId===e.id?'checked':''}> นี่เป็นโทรศัพท์ของฉัน (จำชื่อไว้)</label>`}
 function vPunch(){const e=S.sel,lp=lastPunch();
@@ -283,6 +295,7 @@ function lrCal(){const busy=(S.mine&&S.mine.busy)||{},cap=lrCap(),f=S.lr||{},sel
     cells.push(`<button type="button" class="lc${past?' past':''}${full?' full':c?' some':''}${sel.has(k)?' sel':''}" data-act="lrDay" data-k="${k}" ${past?'disabled':''} aria-label="${fd(k)} หยุดแล้ว ${c} คน">${d.getDate()===1||i===0?`<i>${d.toLocaleDateString('th-TH',{month:'short'})}</i>`:''}${d.getDate()}${c?`<em>${c}</em>`:''}</button>`)}
   return `<div class="lcal">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<b>${x}</b>`).join('')}${cells.join('')}</div>
   <p class="sub" style="margin:6px 0 0;font-size:13px">ตัวเลขบนวัน = จำนวนคนในสาขาที่หยุดแล้ว${cap>0?` · สาขาของคุณหยุดพร้อมกันได้ ${cap} คน/วัน (สีแดง = เต็ม)`:''} · แตะวันเพื่อเลือก</p>`}
+function lrRange(f){const o={day:'numeric',month:'short'},a=new Date(f.start+'T00:00:00'),b=new Date((f.end||f.start)+'T00:00:00');return f.end&&f.end!==f.start?a.toLocaleDateString('th-TH',o)+' – '+b.toLocaleDateString('th-TH',o):a.toLocaleDateString('th-TH',Object.assign({weekday:'short'},o))}
 function lrHint(){const f=S.lr||{},c=lrCfg(),t=f.type,out=[];if(!t)return '';
   const D=lrDays(f.start,f.end),days=f.half?0.5:D.length,q=lrQuota(t),used=lrUsed(t);
   if(D.length)out.push(`รวม <b>${days}</b> วัน`);
@@ -300,10 +313,13 @@ function vLeave(){const e=S.sel,f=S.lr||(S.lr={type:'vacation',start:'',end:'',h
   ${tab==='new'?`<form class="panel stack" data-form="leavereq"><h2>ขอลา / จองวันหยุด</h2>
     <div class="ltypes">${LR_TYPES.map(k=>`<label><input type="radio" name="type" value="${k}" ${f.type===k?'checked':''} data-lr="type"><span>${LEAVE[k]}</span></label>`).join('')}</div>
     ${lrCal()}
-    <div class="two"><label class="f">ตั้งแต่วันที่ *<input class="inp" type="date" name="start" value="${esc(f.start)}" required data-lr="start"></label><label class="f">ถึงวันที่<input class="inp" type="date" name="end" value="${esc(f.end||f.start)}" data-lr="end"></label></div>
-    <label class="f">เต็มวัน / ครึ่งวัน<select class="inp" name="half" data-lr="half"><option value="">เต็มวัน</option><option value="am" ${f.half==='am'?'selected':''}>ครึ่งวันเช้า</option><option value="pm" ${f.half==='pm'?'selected':''}>ครึ่งวันบ่าย</option></select></label>
+    <div class="lsum" aria-live="polite">${f.start?`<span><b>${lrRange(f)}</b> · ${f.half?'ครึ่งวัน':lrDays(f.start,f.end).length+' วัน'}</span><button type="button" class="btn small" data-act="lrClear">ล้าง</button>`:'<span class="sub">แตะวันในปฏิทิน: แตะวันแรก แล้วแตะวันสุดท้าย (วันเดียวแตะครั้งเดียว)</span>'}</div>
+    ${f.start&&(!f.end||f.end===f.start)?`<div class="seg lhalf" role="group" aria-label="เต็มวันหรือครึ่งวัน">${[['','เต็มวัน'],['am','ครึ่งเช้า'],['pm','ครึ่งบ่าย']].map(([k,l])=>`<button type="button" data-act="lrHalf" data-k="${k}" aria-pressed="${(f.half||'')===k}">${l}</button>`).join('')}</div>`:''}
+    <details class="lmore" ${S.lrMore?'open':''}><summary data-act="lrMore">เลือกวันที่ไกลกว่าในปฏิทิน / พิมพ์วันที่เอง</summary>
+      <div class="two" style="margin-top:10px"><label class="f">ตั้งแต่วันที่<input class="inp" type="date" name="start" value="${esc(f.start)}" data-lr="start"></label><label class="f">ถึงวันที่<input class="inp" type="date" name="end" value="${esc(f.end||f.start)}" data-lr="end"></label></div></details>
     <label class="f">เหตุผล${f.type==='off'?'':' *'}<input class="inp" name="reason" value="${esc(f.reason||'')}" ${f.type==='off'?'':'required'} data-lr="reason" placeholder="${f.type==='sick'?'เช่น มีไข้ ไปโรงพยาบาล':'เช่น ธุระที่ต่างจังหวัด'}"></label>
-    <label class="f">แนบไฟล์ (รูปหรือ PDF ไม่บังคับ)<input class="inp" type="file" name="file" accept="image/*,application/pdf" data-lr="file"><span class="sub" style="font-size:13px">${f.fileName?'เลือกแล้ว: '+esc(f.fileName):'เช่น ใบรับรองแพทย์ ใบนัด หนังสือนิมนต์'}</span></label>
+    <div class="f"><span>แนบไฟล์ <span class="sub" style="display:inline">(ไม่บังคับ เช่น ใบรับรองแพทย์ ใบนัด หนังสือนิมนต์)</span></span>
+      <div class="lfile"><label class="btn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>${f.fileName?'เปลี่ยนไฟล์':'แนบรูปหรือ PDF'}<input type="file" name="file" accept="image/*,application/pdf" data-lr="file" class="vh"></label>${f.fileName?`<span class="fname">${esc(f.fileName)}</span><button type="button" class="btn small" data-act="lrNoFile" aria-label="เอาไฟล์ออก">เอาออก</button>`:''}</div></div>
     <div class="note" id="lrHint">${lrHint()}</div>
     <button class="btn primary big" ${S.busy?'disabled':''}>ส่งคำขอให้ HR อนุมัติ</button></form>`
   :`<div class="list">${R.map(r=>{const s=LR_ST[r.status]||[r.status,'#CBD5E1'];return `<div class="row" style="align-items:flex-start"><span><span class="tag" style="--tc:${s[1]}">${s[0]}</span><b>${LEAVE[r.type]||esc(r.type)}</b> ${n(r.days)} วัน${r.half?' ('+(r.half==='am'?'เช้า':'บ่าย')+')':''}<small>${fd(r.start)}${r.end&&r.end!==r.start?' – '+fd(r.end):''}${r.reason?' · '+esc(r.reason):''}</small>${r.decisionNote?`<small>HR: ${esc(r.decisionNote)}</small>`:''}</span>${r.status==='pending'?`<button type="button" class="btn small" data-act="lrCancel" data-id="${esc(r.id)}">ยกเลิก</button>`:''}</div>`}).join('')||'<div class="empty">ยังไม่มีคำขอ</div>'}</div>
@@ -365,6 +381,10 @@ document.addEventListener('click',async ev=>{
     catch(e){toast('ส่งไม่สำเร็จ: '+e.message);S.busy=false;render()}}
   else if(a==='stab'){S.shiftTab=b.dataset.k;render()}
   else if(a==='lrTab'){S.lrTab=b.dataset.k;render()}
+  else if(a==='lrClear'){S.lr.start='';S.lr.end='';S.lr.half='';render()}
+  else if(a==='lrHalf'){S.lr.half=b.dataset.k;render()}
+  else if(a==='lrNoFile'){S.lrFileObj=null;S.lr.fileName='';render()}
+  else if(a==='lrMore'){ev.preventDefault();S.lrMore=!S.lrMore;render()}
   else if(a==='lrDay'){const f=S.lr,k=b.dataset.k;if(!f.start||f.end!==f.start||k<f.start){f.start=k;f.end=k}else f.end=k;f.half=f.end!==f.start?'':f.half;render()}
   else if(a==='lrCancel'){if(!confirm('ยกเลิกคำขอนี้?'))return;S.busy=true;render();
     try{await api({action:'staffLeaveCancel',empId:S.sel.id,pin:S.pin,id:b.dataset.id});S.mine=await api({action:'staffMe',empId:S.sel.id,pin:S.pin});toast('ยกเลิกคำขอแล้ว')}
