@@ -246,9 +246,11 @@ function staff(body) {
   const emps = read('employees');
   if (body.action === 'staffList') {
     const st = read('settings').filter(function (r) { return r.id === 'main'; })[0];
+    const cfg = st && st.json ? JSON.parse(st.json) : null;
+    if (cfg) delete cfg.practical; // holds the assessor's expected answers
     return {
       ok: true,
-      settings: st && st.json ? JSON.parse(st.json) : null,
+      settings: cfg,
       employees: emps.filter(function (e) { return e.status !== 'resigned'; }).map(function (e) {
         return { id: e.id, name: e.name, nick: e.nick || '', branch: e.branch || '', company: e.company || '', position: e.position || '', photo: e.photo || '', hasPin: e.pinHash ? 1 : 0 };
       })

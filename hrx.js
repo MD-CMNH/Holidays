@@ -65,13 +65,18 @@ async function saveSettings(fn,msg){if(!isOwner())return toast('รหัสแ�
 const rows=(t,id)=>(db[t]||[]).filter(x=>x.empId===id);
 const css=document.createElement('style');css.textContent=`
 .fail-row{background:#FFD6DD}.fail-row td{color:#000}
-.pf{display:inline-flex;gap:4px}.pf label{border:2px solid var(--border);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;cursor:pointer;background:var(--surface)}
+.pf{display:inline-flex;gap:4px}.pf label{white-space:nowrap;border:2px solid var(--border);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;cursor:pointer;background:var(--surface)}
 .pf input{position:absolute;opacity:0;width:1px;height:1px}
 .pf label:has(input[value="1"]:checked){background:var(--c-vacation);color:#000}
 .pf label:has(input[value="0"]:checked){background:var(--c-warn);color:#000}
 .station{border:var(--bw) solid var(--border);border-radius:var(--radius-s);margin-bottom:12px;overflow:hidden}
 .station h4{margin:0;padding:6px 10px;background:var(--sunk);border-bottom:2px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .station .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--border)}
+.station[hidden]{display:none}.stimg{display:block;width:100%;aspect-ratio:16/9;max-height:380px;object-fit:cover;object-position:center 25%;background:var(--sunk)}
+.sthint{display:block;margin-top:2px;font-size:13px;opacity:.78}
+.stnav{display:flex;gap:4px;width:100%;margin-top:6px}.stnav button{flex:1 1 0;min-width:0;height:36px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.stnav button[data-s=ok]{background:var(--c-vacation);color:#000}.stnav button[data-s=bad]{background:var(--c-warn);color:#000}.stnav button[data-s=part]{background:var(--c-personal);color:#000}.stnav button[aria-current=true]{outline:3px solid var(--ink);outline-offset:1px}
+@media(max-width:600px){.station .pf label{padding:8px 10px}}
 .station .it:last-child{border-bottom:0}.station .it.bad{background:#FFD6DD;color:#000}
 .bigscore{font-family:Mitr,sans-serif;font-size:42px;font-weight:600;line-height:1}
 .pg{background:#fff;color:#000;border:2px solid #000;padding:28px 32px;margin:0 0 18px;min-height:900px;position:relative}
@@ -187,7 +192,7 @@ function examState(e,key){
   const best=A.slice().sort((a,b)=>n(b.pct)-n(a.pct))[0];
   return {tries:A.length,pass,best,last:A[A.length-1]};
 }
-function pracState(e){const P=db.practicals.filter(p=>p.empId===e.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));return {list:P,pass:P.find(p=>p.passed==='1'),last:P[P.length-1]}}
+function pracState(e){const P=db.practicals.filter(p=>p.empId===e.id&&p.passed!=='draft').sort((a,b)=>String(a.date).localeCompare(String(b.date)));return {list:P,pass:P.find(p=>p.passed==='1'),last:P[P.length-1],draft:db.practicals.find(p=>p.empId===e.id&&p.passed==='draft')}}
 function monthNo(start,date){if(!start||!date)return '';const t=tenure(start,pd(date));return t?t.y*12+t.m+1:''}
 function evalState(e){
   const ok=orientKey(e),o=ok?examState(e,ok):null,th=examState(e,'theory'),pr=pracState(e);
@@ -371,8 +376,11 @@ X.act.qSample=async b=>{const k=b.dataset.k;const now=new Date().toISOString();
   if(!confirm('ใส่ข้อสอบตัวอย่าง 5 ข้อ (มีคำว่า "ตัวอย่าง" นำหน้า) เพื่อทดลองระบบ? ควรลบหรือแทนด้วยข้อสอบจริงก่อนใช้งาน'))return;
   await commit(S5.map((q,i)=>({action:'upsert',table:'questions',row:{id:uid()+i,bank:k,set:'',text:q[0],c1:q[1],c2:q[2],c3:q[3],c4:q[4],ans:String(q[5]),active:'1',createdAt:now}})).concat(auditOp('ใส่ข้อสอบตัวอย่าง '+(exOf(k)?.name||k))))};
 
-function pracText(p){return (p.stations||[]).map(s=>`# ${s.name} | ${s.points}\n`+(s.items||[]).map(i=>'- '+i).join('\n')).join('\n\n')}
-function parsePrac(t){const out=[];let cur=null;String(t||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){const [a,b]=l.slice(1).split('|');cur={name:a.trim(),points:n(b)||10,items:[]};out.push(cur)}else if(cur)cur.items.push(l.replace(/^[-•]\s*/,''))});return out.filter(s=>s.name&&s.items.length)}
+/* a station line may name a picture (forms/stations/<name>.webp); an item may end with [the expected answer], shown to the assessor only */
+function stImg(v){v=String(v||'').trim();return /^[\w-]{1,20}$/.test(v)?v:''}
+function pItem(v){const m=/^(.*?)\s*\[([^\[\]]+)\]\s*$/.exec(String(v||''));return m&&m[1]?{t:m[1],h:m[2].trim()}:{t:String(v||''),h:''}}
+function pracText(p){return (p.stations||[]).map(s=>`# ${s.name} | ${s.points}${s.img?' | '+s.img:''}\n`+(s.items||[]).map(i=>'- '+i).join('\n')).join('\n\n')}
+function parsePrac(t){const out=[];let cur=null;String(t||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){const [a,b,c]=l.slice(1).split('|');cur={name:a.trim(),points:n(b)||10,items:[]};if(stImg(c))cur.img=stImg(c);out.push(cur)}else if(cur)cur.items.push(l.replace(/^[-•]\s*/,''))});return out.filter(s=>s.name&&s.items.length)}
 function vExConfig(){
   const E=exams(),P=S().practical||DEF_PRACTICAL,C=S().cert||DEF_CERT;
   return `<form class="panel" data-form="examcfg"><h2>เกณฑ์การสอบ</h2><p class="sub">ปรับจำนวนข้อและเกณฑ์ผ่านได้ ระบบจะตรวจตามค่านี้ที่เซิร์ฟเวอร์</p>
@@ -381,7 +389,7 @@ function vExConfig(){
    <div class="f full">ผู้สอบ<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${Object.entries(ETYPE).map(([k,l])=>`<label><input type="checkbox" name="aud${i}" value="${k}" ${(x.audience||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div>
    <div class="f full">ต้องสอบผ่านก่อนจึงจะสอบชุดนี้ได้<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${E.filter(y=>y.key!==x.key).map(y=>`<label><input type="checkbox" name="after${i}" value="${esc(y.key)}" ${(x.after||[]).includes(y.key)?'checked':''}> ${esc(y.name)}</label>`).join('')}</div><span class="hint">ไม่ติ๊กเลย = สอบได้ทันที · ถ้าชุดที่ต้องผ่านก่อนยังไม่มีข้อสอบ พนักงานจะสอบชุดนี้ไม่ได้</span></div></div></div>`).join('')}
   <div class="bar" style="margin:10px 0 0"><button class="btn primary">บันทึกเกณฑ์การสอบ</button></div></form>
-  <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นฐานด้วย # ชื่อฐาน | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · คะแนนฐานคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
+  <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นฐานด้วย # ชื่อฐาน | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · ใส่แนวคำตอบใน [ ] ท้ายข้อได้ ผู้ประเมินเห็นคนเดียว ไม่ติดไปกับรายงาน · ใส่ภาพสถานีด้วย | เลขภาพ 1-10 ต่อท้ายคะแนน · คะแนนฐานคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
   <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
   ${fld('ฐานและหัวข้อประเมิน',`<textarea class="inp" name="text" rows="18" style="font-size:14px">${esc(pracText(P))}</textarea>`,'full')}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบประเมิน</button></div></form>
@@ -418,49 +426,64 @@ X.act.rmAdminKey=async()=>{if(!confirm('ยกเลิกรหัสแอด�
 X.act.rmLogo=async b=>{if(confirm('ลบโลโก้?'))await commit([{action:'delete',table:'settings',id:'logo:'+b.dataset.co},auditOp('ลบโลโก้ '+b.dataset.co)])};
 
 /* ---------- practical evaluation ---------- */
-function itemPrac(p){return item(p.passed==='1'?'var(--c-vacation)':'var(--c-warn)',`<div class="t">ภาคปฏิบัติ ${esc(ename(p.empId))} · ${fmt(n(p.score))}/${fmt(n(p.full||100))} ${p.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}${p.shared==='1'?tag('ส่งให้พนักงานแล้ว','var(--c-swap)'):tag('ยังไม่ส่งให้พนักงาน','var(--c-personal)')}</div>
+function itemPrac(p){if(p.passed==='draft'){const T=JSON.parse(p.results||'[]'),I=T.flatMap(s=>s.items);return item('var(--c-personal)',`<div class="t">ภาคปฏิบัติ ${esc(ename(p.empId))} ${tag('ยังประเมินไม่ครบ','var(--c-personal)')}</div><div class="d">${fd(p.date)} · ผู้ประเมิน ${esc(p.evaluator||'-')} · ทำแล้ว ${I.filter(i=>i.ok).length}/${I.length} ข้อ</div>`,`<button class="btn small primary" data-act="pracEdit" data-id="${p.id}">ประเมินต่อ</button>`)}
+  return item(p.passed==='1'?'var(--c-vacation)':'var(--c-warn)',`<div class="t">ภาคปฏิบัติ ${esc(ename(p.empId))} · ${fmt(n(p.score))}/${fmt(n(p.full||100))} ${p.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}${p.shared==='1'?tag('ส่งให้พนักงานแล้ว','var(--c-swap)'):tag('ยังไม่ส่งให้พนักงาน','var(--c-personal)')}</div>
   <div class="d">${fd(p.date)} · ผู้ประเมิน ${esc(p.evaluator||'-')}${n(p.failCount)?' · ไม่ผ่าน '+p.failCount+' หัวข้อ':''}</div>`,`<button class="btn small" data-act="pracView" data-id="${p.id}">ดูรายงาน</button>`)}
 function vPrac(){const P=db.practicals.filter(p=>yr(p.date)&&inScope(p.empId)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return `<div class="panel"><h2>ประเมินภาคปฏิบัติ ปี ${be(st.year)}</h2><p class="sub">ผู้ประเมินกดผ่าน / ไม่ผ่านทีละหัวข้อ หัวข้อที่ไม่ผ่านขึ้นสีแดง ระบบรวมคะแนนและสรุปทักษะที่ยังไม่ผ่านให้ HR / หัวหน้าเห็นทันที แล้ว HR กดส่งรายงานให้พนักงานดูในแอปพนักงานได้</p>
   <div class="bar" style="margin:0"><select class="inp" data-act="pracPick" style="max-width:360px">${empOpts('')}</select></div></div>
   <div class="list">${P.map(itemPrac).join('')||'<div class="empty">ยังไม่มีผลประเมินภาคปฏิบัติปีนี้</div>'}</div>`}
-X.change.pracPick=t=>{if(t.value)pracForm(null,t.value)};
-X.act.pracNew=b=>pracForm(null,b.dataset.emp);
+X.change.pracPick=t=>{if(t.value)X.act.pracNew({dataset:{emp:t.value}})};
+X.act.pracNew=b=>pracForm(db.practicals.find(p=>p.empId===b.dataset.emp&&p.passed==='draft')||null,b.dataset.emp);
 function pracForm(p,empId){
-  const T=p?JSON.parse(p.results||'[]'):(S().practical||DEF_PRACTICAL).stations.map(s=>({s:s.name,points:s.points,items:s.items.map(t=>({t,ok:''}))}));
+  const T=p?JSON.parse(p.results||'[]'):(S().practical||DEF_PRACTICAL).stations.map(s=>({s:s.name,points:s.points,img:s.img||'',items:s.items.map(t=>({t:pItem(t).t,ok:''}))}));
+  const hint={};(S().practical||DEF_PRACTICAL).stations.forEach(s=>s.items.forEach(t=>{const x=pItem(t);if(x.h)hint[s.name+'|'+x.t]=x.h}));
   const r=p||{empId,date:todayISO(),evaluator:conn.user||''};
   const d=$('#dlg');d.className='wide';ret=null;
   d.innerHTML=`<form data-form="practical" data-id="${p?p.id:''}"><div class="mhead"><h2>ประเมินภาคปฏิบัติ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="grid2">${empSel(r)}${fld('วันที่ประเมิน *',`<input class="inp" type="date" name="date" required value="${esc(r.date)}">`)}${fld('ผู้ประเมิน *',`<input class="inp" name="evaluator" required value="${esc(r.evaluator)}">`)}</div>
-  <div class="bar" style="margin:14px 0;position:sticky;top:58px;z-index:1;background:var(--surface);padding:6px 0"><b>คะแนนรวม <span id="pScore" class="num">0</span> / <span id="pFull">0</span></b><span id="pRes"></span><button type="button" class="btn small" data-act="pAll">ผ่านทุกข้อที่ยังไม่เลือก</button></div>
-  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}"><h4><span>ฐานที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
-   ${s.items.map((it,j)=>`<div class="it ${it.ok==='0'?'bad':''}"><span>${esc(it.t)}<input type="hidden" name="t${i}_${j}" value="${esc(it.t)}"></span><span class="pf"><label><input type="radio" name="r${i}_${j}" value="1" ${it.ok==='1'?'checked':''}>ผ่าน</label><label><input type="radio" name="r${i}_${j}" value="0" ${it.ok==='0'?'checked':''}>ไม่ผ่าน</label></span></div>`).join('')}
-   <div class="it"><input class="inp" name="note${i}" value="${esc(s.note||'')}" placeholder="ข้อสังเกตของฐานนี้ (ถ้ามี)"></div></div>`).join('')}
+  <div class="bar" style="margin:14px 0;position:sticky;top:58px;z-index:1;background:var(--surface);padding:6px 0"><b>คะแนนรวม <span id="pScore" class="num">0</span> / <span id="pFull">0</span></b><span id="pRes"></span>
+   <div class="stnav">${T.map((s,i)=>`<button type="button" data-act="pGo" data-i="${i}" aria-label="สถานีที่ ${i+1} ${esc(s.s)}">${i+1}</button>`).join('')}</div></div>
+  ${T.map((s,i)=>`<div class="station" data-st="${i}" data-points="${n(s.points)}" data-img="${esc(stImg(s.img))}" ${i?'hidden':''}>${stImg(s.img)?`<img class="stimg" src="forms/stations/${stImg(s.img)}.webp" alt="ภาพประกอบสถานี ${esc(s.s)}" loading="lazy" onerror="this.remove()">`:''}<h4><span>สถานีที่ ${i+1} · ${esc(s.s)}</span><span class="num" data-sc>${n(s.points)} คะแนน</span></h4><input type="hidden" name="sn${i}" value="${esc(s.s)}">
+   ${s.items.map((it,j)=>`<div class="it ${it.ok==='0'?'bad':''}"><span>${j+1}. ${esc(it.t)}${hint[s.s+'|'+it.t]?`<small class="sthint">แนวคำตอบ: ${esc(hint[s.s+'|'+it.t])}</small>`:''}<input type="hidden" name="t${i}_${j}" value="${esc(it.t)}"></span><span class="pf"><label><input type="radio" name="r${i}_${j}" value="1" ${it.ok==='1'?'checked':''}>ผ่าน</label><label><input type="radio" name="r${i}_${j}" value="0" ${it.ok==='0'?'checked':''}>ไม่ผ่าน</label></span></div>`).join('')}
+   <div class="it"><input class="inp" name="note${i}" value="${esc(s.note||'')}" placeholder="ข้อสังเกตของสถานีนี้ (ถ้ามี)"></div></div>`).join('')}
+  <div class="bar" style="margin:0 0 14px"><button type="button" class="btn small" data-act="pStep" data-d="-1">← สถานีก่อนหน้า</button><button type="button" class="btn small" data-act="pAll">ผ่านทุกข้อที่เหลือในสถานีนี้</button><button type="button" class="btn small primary" data-act="pStep" data-d="1" style="margin-left:auto">สถานีถัดไป →</button></div>
   ${fld('ความเห็นของผู้ประเมิน / สิ่งที่ต้องพัฒนา',`<textarea class="inp" name="note" rows="3">${esc(r.note)}</textarea>`)}
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="shareNow" value="1" ${r.shared==='1'?'checked':''}> ส่งรายงานให้พนักงานดูในแอปพนักงาน</label></div>
-  <div class="mfoot">${p?`<button type="button" class="btn danger" data-act="del" data-k="practical" data-id="${p.id}" style="margin-right:auto">ลบ</button>`:''}<button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">บันทึกผลประเมิน</button></div></form>`;
+  <div class="mfoot">${p?`<button type="button" class="btn danger" data-act="del" data-k="practical" data-id="${p.id}" style="margin-right:auto">ลบ</button>`:''}<button type="button" class="btn" data-act="closeAll">ยกเลิก</button>${p&&p.passed!=='draft'?'':'<button type="button" class="btn" data-act="pracDraft">บันทึกไว้ก่อน</button>'}<button class="btn primary">บันทึกผลประเมิน</button></div></form>`;
   if(!d.open)d.showModal();d.scrollTop=0;pracCalc();
+  const k=p&&p.passed==='draft'?T.findIndex(s=>s.items.some(i=>!i.ok)):0;pGoTo(k>0?k:0);
 }
-function pracCollect(f){const fd2=new FormData(f);const out=[];f.querySelectorAll('.station').forEach((el,i)=>{const items=[];el.querySelectorAll('.it').forEach((it,j)=>{const t=fd2.get(`t${i}_${j}`);if(t!==null)items.push({t,ok:fd2.get(`r${i}_${j}`)||''})});out.push({s:fd2.get('sn'+i),points:n(el.dataset.points),items,note:String(fd2.get('note'+i)||'').trim()})});return out}
+function pGoTo(i){const f=$('#dlg form[data-form="practical"]');if(!f)return;const A=[...f.querySelectorAll('.station')];i=Math.max(0,Math.min(A.length-1,i));A.forEach((el,k)=>el.hidden=k!==i);
+  f.querySelectorAll('[data-act=pGo]').forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));f.querySelectorAll('[data-act=pStep]').forEach(b=>b.disabled=n(b.dataset.d)<0?i===0:i===A.length-1);$('#dlg').scrollTop=0}
+const pCur=()=>[...document.querySelectorAll('#dlg .station')].findIndex(e=>!e.hidden);
+X.act.pGo=b=>pGoTo(n(b.dataset.i));
+X.act.pStep=b=>pGoTo(pCur()+n(b.dataset.d));
+X.act.pracDraft=()=>{const f=$('#dlg form[data-form="practical"]');f.dataset.draft='1';if(!f.reportValidity()){delete f.dataset.draft;return}f.requestSubmit()};
+function pracCollect(f){const fd2=new FormData(f);const out=[];f.querySelectorAll('.station').forEach((el,i)=>{const items=[];el.querySelectorAll('.it').forEach((it,j)=>{const t=fd2.get(`t${i}_${j}`);if(t!==null)items.push({t,ok:fd2.get(`r${i}_${j}`)||''})});out.push({s:fd2.get('sn'+i),points:n(el.dataset.points),...(el.dataset.img?{img:el.dataset.img}:{}),items,note:String(fd2.get('note'+i)||'').trim()})});return out}
 function pracScore(T){let sc=0,full=0,fail=0,blank=0;T.forEach(s=>{full+=n(s.points);const ok=s.items.filter(i=>i.ok==='1').length;fail+=s.items.filter(i=>i.ok==='0').length;blank+=s.items.filter(i=>!i.ok).length;s.score=s.items.length?Math.round(n(s.points)*ok/s.items.length*10)/10:0;sc+=s.score});return {score:Math.round(sc*10)/10,full,fail,blank}}
 function pracCalc(){const f=$('#dlg form[data-form="practical"]');if(!f)return;const T=pracCollect(f),r=pracScore(T),pass=n((S().practical||DEF_PRACTICAL).passScore);
-  f.querySelectorAll('.station').forEach((el,i)=>{el.querySelector('[data-sc]').textContent=`${fmt(T[i].score)}/${T[i].points} คะแนน`;el.querySelectorAll('.it').forEach((it,j)=>{const x=T[i].items[j];if(x)it.classList.toggle('bad',x.ok==='0')})});
-  $('#pScore').textContent=fmt(r.score);$('#pFull').textContent=r.full;$('#pRes').innerHTML=r.blank?`<span class="hint">ยังไม่ได้ประเมิน ${r.blank} หัวข้อ</span>`:r.score>=pass?tag('ผ่าน (เกณฑ์ '+pass+')','var(--c-vacation)'):tag('ไม่ผ่าน (เกณฑ์ '+pass+')','var(--c-warn)')}
+  f.querySelectorAll('.station').forEach((el,i)=>{el.querySelector('[data-sc]').textContent=`${fmt(T[i].score)}/${T[i].points} คะแนน`;el.querySelectorAll('.it').forEach((it,j)=>{const x=T[i].items[j];if(x)it.classList.toggle('bad',x.ok==='0')});
+    const g=f.querySelector(`[data-act=pGo][data-i="${i}"]`),I=T[i].items;if(g)g.dataset.s=I.every(x=>x.ok)?(I.some(x=>x.ok==='0')?'bad':'ok'):I.some(x=>x.ok)?'part':''});
+  $('#pScore').textContent=fmt(r.score);$('#pFull').textContent=r.full;$('#pRes').innerHTML=r.blank?`<span class="hint">เหลือ ${r.blank} ข้อ</span>`:r.score>=pass?tag('ผ่าน (เกณฑ์ '+pass+')','var(--c-vacation)'):tag('ไม่ผ่าน (เกณฑ์ '+pass+')','var(--c-warn)')}
 document.addEventListener('change',ev=>{if(ev.target.closest('form[data-form="practical"]'))pracCalc()});
-X.act.pAll=()=>{const f=$('#dlg form[data-form="practical"]');f.querySelectorAll('.it').forEach(it=>{const rs=it.querySelectorAll('input[type=radio]');if(rs.length&&![...rs].some(r=>r.checked))rs[0].checked=true});pracCalc()};
+X.act.pAll=()=>{const f=$('#dlg form[data-form="practical"]');f.querySelectorAll('.station:not([hidden]) .it').forEach(it=>{const rs=it.querySelectorAll('input[type=radio]');if(rs.length&&![...rs].some(r=>r.checked))rs[0].checked=true});pracCalc()};
 X.submit.practical=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.practicals.find(x=>x.id===id):null;if(!o.empId)return toast('เลือกพนักงาน');
-  const T=pracCollect(f),r=pracScore(T);if(r.blank)return toast(`ยังไม่ได้ประเมิน ${r.blank} หัวข้อ`);
+  const T=pracCollect(f),r=pracScore(T),draft=f.dataset.draft==='1';delete f.dataset.draft;
+  if(draft){const now=new Date().toISOString(),row=Object.assign({},old||{createdAt:now},{id:id||uid(),empId:o.empId,date:o.date,evaluator:o.evaluator,note:o.note,results:JSON.stringify(T),score:r.score,full:r.full,passed:'draft',shared:'',updatedAt:now});
+    if(await commit([{action:'upsert',table:'practicals',row},auditOp(`บันทึกผลภาคปฏิบัติไว้ก่อน ${ename(o.empId)} ${fd(o.date)}`)])){$('#dlg').close();toast('บันทึกไว้แล้ว กลับมาประเมินต่อได้')}return}
+  if(r.blank){pGoTo(T.findIndex(s=>s.items.some(i=>!i.ok)));return toast(`สถานีนี้ยังประเมินไม่ครบ (เหลือทั้งหมด ${r.blank} ข้อ)`)}
   const pass=n((S().practical||DEF_PRACTICAL).passScore),now=new Date().toISOString();
   const row=Object.assign({},old||{createdAt:now},{id:id||uid(),empId:o.empId,date:o.date,evaluator:o.evaluator,note:o.note,results:JSON.stringify(T),score:r.score,full:r.full,passScore:pass,passed:r.score>=pass?'1':'0',failCount:r.fail,
     failed:T.flatMap(s=>s.items.filter(i=>i.ok==='0').map(i=>s.s+': '+i.t)).join(' | '),shared:o.shareNow?'1':'',sharedAt:o.shareNow?(old&&old.sharedAt||now):'',updatedAt:now});
   if(await commit([{action:'upsert',table:'practicals',row},auditOp(`${old?'แก้ไข':'บันทึก'}ผลประเมินภาคปฏิบัติ ${ename(o.empId)} ${fd(o.date)} ${fmt(r.score)}/${r.full} ${row.passed==='1'?'ผ่าน':'ไม่ผ่าน'}`)]))pracView(row.id)};
-function pracView(id){const p=db.practicals.find(x=>x.id===id);if(!p)return;const e=emp(p.empId)||{},T=JSON.parse(p.results||'[]');const failed=T.flatMap((s,i)=>s.items.filter(x=>x.ok==='0').map(x=>`ฐานที่ ${i+1} ${s.s}: ${x.t}`));
+function pracView(id){const p=db.practicals.find(x=>x.id===id);if(!p)return;const e=emp(p.empId)||{},T=JSON.parse(p.results||'[]');const failed=T.flatMap((s,i)=>s.items.filter(x=>x.ok==='0').map(x=>`สถานีที่ ${i+1} ${s.s}: ${x.t}`));
   const d=$('#dlg');d.className='wide';
   d.innerHTML=`<div class="mhead"><h2>รายงานผลประเมินภาคปฏิบัติ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <div class="pg" style="min-height:0"><div class="phead"><div><b>${esc(coFull(empCo(e)))}</b><h2 style="margin:4px 0 0">รายงานผลประเมินภาคปฏิบัติ</h2><div>${esc(e.name||'')}${e.nick?' ('+esc(e.nick)+')':''} · ${esc(e.position||'')} · ${esc(e.branch||'')}</div><div>วันที่ประเมิน ${thLong(p.date)} · ผู้ประเมิน ${esc(p.evaluator||'-')}</div></div>
   <div style="text-align:right"><div class="bigscore">${fmt(n(p.score))}<small style="font-size:18px">/${fmt(n(p.full))}</small></div>${p.passed==='1'?tag('ผ่าน','var(--c-vacation)'):tag('ไม่ผ่าน','var(--c-warn)')}<div style="font-size:12px">เกณฑ์ผ่าน ${esc(p.passScore)} คะแนน</div></div></div>
   ${failed.length?`<div style="border:2px solid #000;background:#FFD6DD;padding:8px 12px;margin-bottom:12px"><b>ทักษะที่ยังไม่ผ่าน (${failed.length} หัวข้อ)</b><ul style="margin:4px 0 0">${failed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p><b>ผ่านทุกหัวข้อ</b></p>'}
-  <table><thead><tr><th style="width:40px">#</th><th>ฐาน / หัวข้อประเมิน</th><th style="width:90px">ผล</th><th style="width:90px">คะแนน</th></tr></thead><tbody>
+  <table><thead><tr><th style="width:40px">#</th><th>สถานี / หัวข้อประเมิน</th><th style="width:90px">ผล</th><th style="width:90px">คะแนน</th></tr></thead><tbody>
   ${T.map((s,i)=>`<tr style="background:#F2F2F2"><td><b>${i+1}</b></td><td><b>${esc(s.s)}</b>${s.note?`<div style="font-size:13px">ข้อสังเกต: ${esc(s.note)}</div>`:''}</td><td></td><td><b>${fmt(n(s.score))}/${s.points}</b></td></tr>${s.items.map(x=>`<tr class="${x.ok==='0'?'fail-row':''}"><td></td><td>${esc(x.t)}</td><td>${x.ok==='1'?'ผ่าน':'<b>ไม่ผ่าน</b>'}</td><td></td></tr>`).join('')}`).join('')}</tbody></table>
   ${p.note?`<p><b>ความเห็นผู้ประเมิน:</b> ${esc(p.note)}</p>`:''}
   <div style="display:flex;justify-content:space-around;margin-top:40px;text-align:center"><div>ลงชื่อ ...................................<br>ผู้ประเมิน</div><div>ลงชื่อ ...................................<br>ผู้รับการประเมิน</div><div>ลงชื่อ ...................................<br>HR / หัวหน้า</div></div></div></div>
@@ -478,7 +501,7 @@ function vCerts(){const C=db.certs.slice().filter(c=>!st.co||c.company===st.co).
   <div class="bar" style="margin:0"><button class="btn primary" data-act="certNew">+ ออกเกียรติบัตร</button></div></div>
   <div class="list">${C.map(itemCert).join('')||'<div class="empty">ยังไม่มีเกียรติบัตร</div>'}</div>`}
 function certForm(e,r){const C=S().cert||DEF_CERT,M=CM();r=r||{};
-  const d=$('#dlg');d.className='';ret=null;const co=r.company||(e?empCo(e):(st.co||cos()[0]?.code));const P=db.practicals.filter(p=>p.empId===(r.empId||(e&&e.id))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const d=$('#dlg');d.className='';ret=null;const co=r.company||(e?empCo(e):(st.co||cos()[0]?.code));const P=db.practicals.filter(p=>p.passed!=='draft'&&p.empId===(r.empId||(e&&e.id))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   d.innerHTML=`<form data-form="cert" ${r.id?`data-id="${r.id}"`:''}><div class="mhead"><h2>${r.id?'แก้ไขเกียรติบัตร '+esc(r.no):'ออกเกียรติบัตร'}</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody"><div class="grid2">
   ${fld('พนักงาน (เว้นว่างถ้าเป็นบุคคลภายนอก)',`<select class="inp" name="empId" data-act="certEmp">${empOpts(r.empId||(e?e.id:''))}</select>`,'full')}
   ${fld('ชื่อที่พิมพ์บนเกียรติบัตร *',`<input class="inp" name="name" required value="${esc(r.name||(e?e.name:''))}" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล">`,'full')}
@@ -552,7 +575,7 @@ function cmSeal(sub,big){return `<svg class="cmseal${big?' big':''}" viewBox="0 
  <path d="M30 100 q4 -30 22 -46 M170 100 q-4 -30 -22 -46" fill="none" stroke="#e9cf7d" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`}
 const cmLogoRow=(cls)=>BRD.wide?`<div class="cmlogo wide ${cls||''}"><img src="${esc(BRD.logo)}" alt=""></div>`:`<div class="cmlogo ${cls||''}"><img src="${esc(BRD.logo)}" alt=""><div><b>${esc(BRD.b1)}</b><span>— ${esc(BRD.b2)} —</span></div></div>`;
 function cmSign(date){const g=cmSigner(),sig=db.logos.sig;return `<div class="cmsg">${sig?`<img src="${esc(sig)}" alt="">`:'<div class="sp"></div>'}<div class="ln"></div><div class="sn">(${esc(g.name)})</div><div>${esc(g.title||'')}</div><div>${esc(BRD.org)}</div>${date?`<div>วันที่ ${thLong(date)}</div>`:''}</div>`}
-function cmPrac(c){const P=db.practicals.filter(p=>p.empId===c.empId).sort((a,b)=>String(a.date).localeCompare(String(b.date)));return P.find(p=>p.id===c.pracId)||P.filter(p=>p.passed==='1').pop()||P.pop()||null}
+function cmPrac(c){const P=db.practicals.filter(p=>p.empId===c.empId&&p.passed!=='draft').sort((a,b)=>String(a.date).localeCompare(String(b.date)));return P.find(p=>p.id===c.pracId)||P.filter(p=>p.passed==='1').pop()||P.pop()||null}
 /* everything printed comes from here: the exam settings, the practical stations and the person's own results */
 function cmData(c){const e=emp(c.empId),p=cmPrac(c),T=p?JSON.parse(p.results||'[]'):[],PS=S().practical||DEF_PRACTICAL;
   const ex=exams().find(x=>x.key==='theory')||DEF_EXAMS[2],th=e?examState(e,'theory'):null,ta=th&&(th.pass||th.best);
