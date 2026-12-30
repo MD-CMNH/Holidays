@@ -912,4 +912,83 @@ X.act.holImg=async b=>{const el=document.querySelector('#dlg .pg.hold');if(!el)r
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('บันทึกรูปแล้ว: '+name)}}
   catch(e){toast('สร้างรูปไม่สำเร็จ: '+e.message)}finally{b.disabled=false;b.textContent=t}};
 css.textContent+=`.htab{width:100%;border-collapse:collapse}.pg .htab th,.pg .htab td{border:0;border-bottom:1px solid #ddd;padding:6px 8px;vertical-align:top}.pg .htab th{color:#0e7490;border-bottom:1px solid #333;font-weight:700}.pg .htab tr.tot td{border-top:2px solid #0e7490;border-bottom:1px solid #0e7490;padding:9px 8px}`;
+
+/* ---------- online leave requests (approval) ---------- */
+TABLES.push('leavereqs');if(!db.leavereqs)db.leavereqs=[];HR_TABLES.push('leavereqs');
+LEAVE.ordain='ลาบวช';LCOLOR.ordain='var(--c-other)';
+const LRT={vacation:'ลาพักร้อน',off:'วันหยุด (OFF)',personal:'ลากิจ',sick:'ลาป่วย',maternity:'ลาคลอด',ordain:'ลาบวช'};
+const LRS={pending:['รออนุมัติ','var(--c-personal)'],approved:['อนุมัติแล้ว','var(--c-vacation)'],rejected:['ไม่อนุมัติ','var(--c-sick)'],cancelled:['พนักงานยกเลิก','var(--c-unpaid)']};
+function lrC(){const c=db.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:3,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?3:n(c.sickCert),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
+const lrReqs=()=>db.leavereqs||[];
+const lrPend=()=>lrReqs().filter(r=>r.status==='pending'&&(!emp(r.empId)||inCo(emp(r.empId)))).length;
+const lrOver=(a1,a2,b1,b2)=>!(String(a2||a1)<String(b1)||String(a1)>String(b2||b1));
+function lrOthers(r){const e=emp(r.empId),br=(e&&e.branch)||r.branch||'',out=[];
+  db.leaves.forEach(l=>{const x=emp(l.empId);if(l.empId!==r.empId&&!l.reqId&&x&&(x.branch||'')===br&&lrOver(l.start,l.end,r.start,r.end))out.push(`${x.nick||x.name} (${LEAVE[l.type]||l.type} ${fd(l.start)})`)});
+  lrReqs().forEach(q=>{const x=emp(q.empId);if(q.id!==r.id&&q.empId!==r.empId&&(q.status==='approved'||q.status==='pending')&&x&&(x.branch||'')===br&&lrOver(q.start,q.end,r.start,r.end))out.push(`${x.nick||x.name} (${LRT[q.type]||q.type} ${fd(q.start)}${q.status==='pending'?' · รออนุมัติ':''})`)});
+  return out}
+function lrQuotaTxt(r){const e=emp(r.empId);if(!e||r.type==='off')return '';const yy=st.year;st.year=+String(r.start).slice(0,4);const s=summary(e);st.year=yy;
+  const q=r.type==='vacation'?s.vacEnt:r.type==='ordain'?lrC().ordain.days:db.settings.quota[r.type];const used=s[r.type]||0;if(q===undefined)return '';
+  const after=used+(r.status==='approved'?0:n(r.days));return `ใช้${LEAVE[r.type]}ปี ${be(+String(r.start).slice(0,4))} แล้ว ${fmt(used)} วัน · ถ้าอนุมัติรวม ${fmt(after)}/${q} วัน${after>q?' <b class="over">เกินสิทธิ์</b>':''}`}
+function lrWarn(r){const c=lrC(),w=[];
+  if(r.type==='sick'&&n(r.days)>=c.sickCert&&!r.fileUrl)w.push(`ลาป่วย ${fmt(n(r.days))} วัน ยังไม่ได้แนบใบรับรองแพทย์`);
+  if(r.type==='maternity'&&!r.fileUrl)w.push('ยังไม่ได้แนบใบรับรองแพทย์ / ใบนัด');
+  const cap=c.capBranch[r.branch||'']!==undefined?n(c.capBranch[r.branch||'']):c.cap,o=lrOthers(r);
+  if(c.capTypes.includes(r.type)&&cap>0&&o.length>=cap)w.push(`มีคนในสาขาหยุดช่วงเดียวกัน ${o.length} คน (โควตา ${cap})`);return w}
+const _tabsHtml=tabsHtml,_gT=TGROUPS.find(g=>g[0]==='g_time'),_gL=_gT&&_gT[1],_gS=TSHORT.g_time;
+tabsHtml=function(){const i=TABS.findIndex(t=>t[0]==='leavereqs'),p=lrPend(),nb=p?`<em class="nb" aria-label="คำขอรออนุมัติ ${p}">${p}</em>`:'';if(i>=0)TABS[i][1]='คำขอลา'+(p?` (${p})`:'');
+  if(_gT)_gT[1]=_gL+nb;TSHORT.g_time=_gS+nb;return _tabsHtml()};
+{const st2=document.createElement('style');st2.textContent='nav.tabs .nb{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#DC2626;color:#fff;font-size:11px;font-style:normal;font-weight:700;text-align:center;vertical-align:middle}@media screen and (max-width:760px){nav.tabs .tg button{position:relative}nav.tabs .nb{position:absolute;top:2px;right:calc(50% - 22px);margin:0}}';document.head.appendChild(st2)}
+TABS.splice(TABS.findIndex(t=>t[0]==='clock'),0,['leavereqs','คำขอลา']);
+X.views.leavereqs=function(){const f=st.lrF||'pending',br=st.lrB||'',own=isOwner(),c=lrC();
+  let L=lrReqs().filter(r=>{const e=emp(r.empId);return (!e||inCo(e))&&(!br||(e?e.branch:r.branch)===br)&&(f==='all'?String(r.start).slice(0,4)===String(st.year)||r.status==='pending':r.status==='pending')});
+  L.sort((a,b)=>f==='pending'?String(a.start).localeCompare(String(b.start)):String(b.createdAt).localeCompare(String(a.createdAt)));
+  return `<h2>คำขอลา / จองวันหยุด</h2><p class="sub">พนักงานยื่นจากแอปพนักงาน · อนุมัติแล้วระบบบันทึกเป็นการลาและหักสิทธิ์ให้อัตโนมัติ (วันหยุด OFF ไม่หักสิทธิ์ลา)</p>
+  <div class="bar"><div class="seg"><button type="button" data-act="lrF" data-k="pending" aria-pressed="${f==='pending'}">รออนุมัติ (${lrPend()})</button><button type="button" data-act="lrF" data-k="all" aria-pressed="${f==='all'}">ทั้งหมดปี ${be(st.year)}</button></div>
+  <select class="inp" data-act="lrB" aria-label="สาขา" style="max-width:220px">${branchOpts(br)}</select></div>
+  <div class="list">${L.map(r=>{const e=emp(r.empId),S2=LRS[r.status]||[r.status,'var(--c-unpaid)'],o=lrOthers(r),w=r.status==='pending'?lrWarn(r):[],qt=lrQuotaTxt(r);
+    return item(LCOLOR[r.type]||'var(--c-other)',`<div class="t">${esc(e?ename(r.empId):'(ไม่พบพนักงาน)')} <span class="tag" style="--tc:${S2[1]}">${S2[0]}</span></div>
+    <div class="d"><span class="tag" style="--tc:${LCOLOR[r.type]||'var(--c-other)'}">${LRT[r.type]||esc(r.type)}</span><b>${fd(r.start)}${r.end&&r.end!==r.start?' – '+fd(r.end):''}</b> · ${fmt(n(r.days))} วัน${r.half?' ('+(r.half==='am'?'ครึ่งเช้า':'ครึ่งบ่าย')+')':''} · ${esc((e&&e.branch)||r.branch||'')}</div>
+    <div class="d">${r.reason?'เหตุผล: '+esc(r.reason)+' · ':''}ยื่นเมื่อ ${fd(r.createdAt)}${r.lead!==undefined&&r.lead!==''?(n(r.lead)<0?` (ยื่นย้อนหลัง ${-n(r.lead)} วัน)`:` (ล่วงหน้า ${n(r.lead)} วัน)`):''}</div>
+    ${qt?`<div class="d">${qt}</div>`:''}
+    <div class="d">${o.length?'หยุดช่วงเดียวกันในสาขา: '+o.map(esc).join(', '):'ช่วงนี้ยังไม่มีคนอื่นในสาขาหยุด'}</div>
+    ${w.map(x=>`<div class="d"><b class="over">⚠ ${esc(x)}</b></div>`).join('')}
+    ${r.decidedAt?`<div class="d">${S2[0]}โดย ${esc(r.decidedBy||'-')} ${fd(r.decidedAt)}${r.decisionNote?' · '+esc(r.decisionNote):''}</div>`:''}`,
+    fileLink(r.fileUrl,'ไฟล์แนบ')+(r.status==='pending'?`<button type="button" class="btn small primary" data-act="lrOk" data-id="${esc(r.id)}">อนุมัติ</button><button type="button" class="btn small" data-act="lrNo" data-id="${esc(r.id)}">ไม่อนุมัติ</button>`:''))}).join('')||`<div class="empty">${f==='pending'?'ไม่มีคำขอรออนุมัติ':'ยังไม่มีคำขอ'}</div>`}</div>
+  ${own?`<details class="panel" style="margin-top:18px"><summary><b>ตั้งค่าการขอลา</b> <span class="sub">โควตาต่อสาขา · การยื่นล่วงหน้า · ลาบวช</span></summary>
+  <form data-form="lrset" class="grid" style="margin-top:12px">
+    ${fld('หยุดพร้อมกันได้ต่อสาขาต่อวัน (คน, 0 = ไม่จำกัด)',`<input class="inp" type="number" min="0" name="cap" value="${c.cap}">`)}
+    ${fld('ลาป่วยกี่วันขึ้นไปต้องมีใบรับรองแพทย์',`<input class="inp" type="number" min="1" name="sickCert" value="${c.sickCert}">`)}
+    ${fld('โควตาแยกสาขา (บรรทัดละ สาขา=จำนวนคน)',`<textarea class="inp" name="capBranch" rows="3" placeholder="สาขาหางดง=2">${esc(Object.entries(c.capBranch).map(([k,v])=>k+'='+v).join('\n'))}</textarea>`,'full')}
+    ${['vacation','off','personal','maternity','ordain'].map(k=>fld(`${LRT[k]} ต้องยื่นล่วงหน้า (วัน)`,`<input class="inp" type="number" min="0" name="adv_${k}" value="${n(c.advance[k])}">`)).join('')}
+    ${fld('ประเภทที่นับโควตาสาขา',`<div>${['vacation','off','personal','ordain','sick','maternity'].map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" name="ct_${k}" ${c.capTypes.includes(k)?'checked':''}> ${LRT[k]}</label>`).join('')}</div>`,'full')}
+    ${fld('ลาบวชได้ (วัน)',`<input class="inp" type="number" min="0" name="ordDays" value="${c.ordain.days}">`)}
+    ${fld('ลาบวช ต้องทำงานครบ (ปี)',`<input class="inp" type="number" min="0" step="0.5" name="ordYears" value="${c.ordain.minYears}">`)}
+    ${fld('ลาบวช ค่าจ้าง',`<select class="inp" name="ordPaid"><option value="1">ได้รับค่าจ้าง</option><option value="0" ${c.ordain.paid?'':'selected'}>ไม่ได้รับค่าจ้าง</option></select>`)}
+    ${fld('ลาบวช ใช้สิทธิ์ได้',`<select class="inp" name="ordOnce"><option value="1">ครั้งเดียวตลอดการทำงาน</option><option value="0" ${c.ordain.once?'':'selected'}>ไม่จำกัดครั้ง</option></select>`)}
+    <div class="full"><button class="btn primary">บันทึกการตั้งค่า</button></div></form></details>`:''}`};
+X.act.lrF=b=>{st.lrF=b.dataset.k;render()};
+X.change.lrB=t=>{st.lrB=t.value;render()};
+function lrDlg(r,ok){const d=$('#dlg');d.className='';
+  d.innerHTML=`<form data-form="lrdecide" data-id="${esc(r.id)}"><div class="mhead"><h2>${ok?'อนุมัติ':'ไม่อนุมัติ'}คำขอ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
+  <input type="hidden" name="ok" value="${ok?1:0}"><p><b>${esc(ename(r.empId))}</b><br>${LRT[r.type]||esc(r.type)} ${fd(r.start)}${r.end&&r.end!==r.start?' – '+fd(r.end):''}</p>
+  ${ok&&r.type!=='off'?fld('จำนวนวันที่นับเป็นวันลา',`<input class="inp" type="number" step="0.5" min="0.5" name="days" value="${esc(r.days)}"><span class="hint">แก้ได้ถ้ามีวันหยุดประจำสัปดาห์หรือวันหยุดประเพณีคั่น</span>`):''}
+  ${ok&&r.type!=='off'?`<div class="hint">${lrQuotaTxt(r)}</div>`:''}
+  ${fld(ok?'หมายเหตุถึงพนักงาน (ไม่บังคับ)':'เหตุผลที่ไม่อนุมัติ *',`<input class="inp" name="note" ${ok?'':'required'} placeholder="${ok?'':'เช่น ช่วงนี้สาขามีคนหยุดครบแล้ว'}">`)}
+  </div><div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">${ok?'ยืนยันอนุมัติ':'ยืนยันไม่อนุมัติ'}</button></div></form>`;if(!d.open)d.showModal()}
+X.act.lrOk=b=>{const r=lrReqs().find(x=>x.id===b.dataset.id);if(r)lrDlg(r,true)};
+X.act.lrNo=b=>{const r=lrReqs().find(x=>x.id===b.dataset.id);if(r)lrDlg(r,false)};
+X.submit.lrdecide=async f=>{const o=readForm(f),r=lrReqs().find(x=>x.id===f.dataset.id);if(!r)return;if(r.status!=='pending'){$('#dlg').close();return toast('คำขอนี้ถูกพิจารณาหรือยกเลิกไปแล้ว')}
+  const ok=o.ok==='1',now=new Date().toISOString(),by=conn.user||'HR',ops=[];
+  const req=Object.assign({},r,{status:ok?'approved':'rejected',decidedAt:now,decidedBy:by,decisionNote:o.note||'',updatedAt:now});
+  if(ok){if(r.type!=='off'){const days=o.days?String(n(o.days)):r.days;req.days=days;
+      const lv={id:uid(),empId:r.empId,type:r.type,start:r.start,end:r.end||r.start,half:r.half||'',days,reason:r.reason||'',fileUrl:r.fileUrl||'',approver:by,note:'จากคำขอออนไลน์'+(o.note?' · '+o.note:''),reqId:r.id,createdAt:now,updatedAt:now};
+      req.leaveId=lv.id;ops.push({action:'upsert',table:'leaves',row:lv})}}
+  ops.unshift({action:'upsert',table:'leavereqs',row:req});
+  ops.push(auditOp(`${ok?'อนุมัติ':'ไม่อนุมัติ'}คำขอ${LRT[r.type]||r.type} ${ename(r.empId)} ${fd(r.start).replace(/<[^>]*>/g,'')}${ok?'':' เหตุผล: '+(o.note||'')}`));
+  $('#dlg').close();if(await commit(ops))toast(ok?'อนุมัติแล้ว':'บันทึกไม่อนุมัติแล้ว')};
+X.submit.lrset=async f=>{const o=readForm(f),fd2=new FormData(f);const capBranch={};String(o.capBranch||'').split('\n').forEach(l=>{const p=l.split('=');if(p.length===2&&p[0].trim())capBranch[p[0].trim()]=n(p[1])});
+  const advance={};['vacation','off','personal','maternity','ordain'].forEach(k=>advance[k]=n(o['adv_'+k]));
+  const capTypes=['vacation','off','personal','ordain','sick','maternity'].filter(k=>fd2.get('ct_'+k));
+  await saveSettings(s=>{s.leaveReq={cap:n(o.cap),capBranch,advance,capTypes,sickCert:n(o.sickCert)||3,ordain:{days:n(o.ordDays),minYears:n(o.ordYears),paid:o.ordPaid==='1',once:o.ordOnce==='1'}}},'บันทึกการตั้งค่าการขอลา')};
+X.labels.leavereq=r=>`คำขอ${LRT[r.type]||r.type} ${ename(r.empId)} ${fd(r.start)}`;
 })();

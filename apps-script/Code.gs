@@ -19,7 +19,7 @@
  */
 
 const TABLES = ['employees', 'leaves', 'sales', 'swaps', 'warnings', 'docs', 'health', 'evals', 'trainings', 'attendance', 'audit', 'settings',
-  'absences', 'incidents', 'acks', 'applicants', 'questions', 'attempts', 'practicals', 'certs'];
+  'absences', 'incidents', 'acks', 'applicants', 'questions', 'attempts', 'practicals', 'certs', 'leavereqs'];
 
 function doGet(e) {
   return respond(function () {
@@ -281,6 +281,8 @@ function staff(body) {
       practicals: read('practicals').filter(function (r) { return r.empId === me.id && r.shared === '1'; }),
       certs: read('certs').filter(function (r) { return r.empId === me.id; }),
       etype: me.etype || 'staff', startDate: me.startDate || '',
+      reqs: read('leavereqs').filter(function (r) { return r.empId === me.id && String(r.end || r.start) >= (Number(year) - 1) + '-12-01'; }),
+      busy: branchBusy(read, emps, me, ''),
       holidays: (function () {
         const s = settingsMain(read), co = me.company || ((s.companies || [])[0] || {}).code || '', y = Number(year);
         return (s.holidays || []).filter(function (h) { const hy = Number(String(h.date).slice(0, 4)); return h.co === co && (hy === y || hy === y + 1); })
@@ -324,7 +326,69 @@ function staff(body) {
     bulk([{ action: 'upsert', table: 'swaps', row: row }, audit('เพิ่ม: แลกเวร ' + who + ' (' + row.aShift + ' ' + row.aDate + ') ⇄ ' + (o.nick || o.name) + ' (' + row.bShift + ' ' + row.bDate + ')')]);
     return { ok: true };
   }
+  if (body.action === 'staffLeaveReq') return leaveRequest(body, me, emps, read, base, audit, who, clean, day);
+  if (body.action === 'staffLeaveCancel') {
+    const r = read('leavereqs').filter(function (x) { return x.id === String(body.id) && x.empId === me.id; })[0];
+    if (!r) throw new Error('ไม่พบคำขอ');
+    if (r.status !== 'pending') throw new Error('คำขอนี้ HR พิจารณาแล้ว ยกเลิกเองไม่ได้ ติดต่อ HR');
+    bulk([{ action: 'upsert', table: 'leavereqs', row: Object.assign({}, r, { status: 'cancelled', updatedAt: nowIso }) }, audit('ยกเลิกคำขอ' + (LEAVE_T[r.type] || r.type) + ' ' + r.start)]);
+    return { ok: true };
+  }
   throw new Error('ไม่รู้จักคำสั่ง ' + body.action);
+}
+
+/* ---------- online leave requests ---------- */
+const LEAVE_T = { vacation: 'ลาพักร้อน', off: 'วันหยุด (OFF)', personal: 'ลากิจ', sick: 'ลาป่วย', maternity: 'ลาคลอด', ordain: 'ลาบวช' };
+const LR_DEF = { cap: 1, capBranch: {}, advance: { vacation: 7, off: 7, personal: 3, maternity: 30, ordain: 30 }, capTypes: ['vacation', 'off', 'personal', 'ordain'], sickCert: 3, ordain: { days: 15, paid: true, minYears: 1, once: true } };
+function lrCfg(s) { const c = s.leaveReq || {}; return { cap: c.cap === undefined ? LR_DEF.cap : Number(c.cap), capBranch: c.capBranch || {}, advance: Object.assign({}, LR_DEF.advance, c.advance || {}), capTypes: c.capTypes || LR_DEF.capTypes, sickCert: c.sickCert === undefined ? LR_DEF.sickCert : Number(c.sickCert), ordain: Object.assign({}, LR_DEF.ordain, c.ordain || {}) }; }
+function lrDays(a, b) { const out = [], d = new Date(a + 'T00:00:00Z'), e = new Date((b || a) + 'T00:00:00Z'); while (d <= e && out.length < 400) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); } return out; }
+/* how many people of the branch are off on each day (counts only, no names) */
+function branchBusy(read, emps, me, skipId) {
+  const br = me.branch || '', ids = {};
+  emps.forEach(function (e) { if ((e.branch || '') === br && e.status !== 'resigned' && e.id !== me.id) ids[e.id] = 1; });
+  const from = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd'), cnt = {};
+  const add = function (empId, a, b) { if (!ids[empId]) return; lrDays(a, b).forEach(function (d) { if (d >= from) cnt[d] = (cnt[d] || 0) + 1; }); };
+  read('leavereqs').forEach(function (r) { if (r.id !== skipId && (r.status === 'pending' || r.status === 'approved')) add(r.empId, String(r.start), String(r.end || r.start)); });
+  read('leaves').forEach(function (l) { if (!l.reqId) add(l.empId, String(l.start).slice(0, 10), String(l.end || l.start).slice(0, 10)); });
+  return cnt;
+}
+function leaveRequest(body, me, emps, read, base, audit, who, clean, day) {
+  const type = String(body.type || '');
+  if (!LEAVE_T[type]) throw new Error('ประเภทการลาไม่ถูกต้อง');
+  const s = settingsMain(read), c = lrCfg(s), tz = 'Asia/Bangkok', today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const start = day(body.start), end = day(body.end || body.start);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || end < start) throw new Error('วันที่ไม่ถูกต้อง');
+  const half = body.half === 'am' || body.half === 'pm' ? body.half : '';
+  if (half && end !== start) throw new Error('ลาครึ่งวันเลือกได้วันเดียว');
+  const dates = lrDays(start, end);
+  if (dates.length > 150) throw new Error('ช่วงวันยาวเกินไป');
+  const days = half ? 0.5 : dates.length;
+  const lead = Math.round((new Date(start + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 864e5);
+  if (type !== 'sick' && lead < 0) throw new Error('ยื่นย้อนหลังได้เฉพาะลาป่วย ประเภทอื่นติดต่อ HR');
+  const adv = Number(c.advance[type] || 0);
+  if (type !== 'sick' && lead < adv) throw new Error(LEAVE_T[type] + 'ต้องยื่นล่วงหน้าอย่างน้อย ' + adv + ' วัน หากจำเป็นเร่งด่วนติดต่อ HR');
+  const mine = read('leavereqs').filter(function (r) { return r.empId === me.id && (r.status === 'pending' || r.status === 'approved'); });
+  if (mine.some(function (r) { return !(String(r.end || r.start) < start || String(r.start) > end); })) throw new Error('มีคำขอในช่วงวันนี้อยู่แล้ว');
+  if (type === 'ordain') {
+    const yrs = me.startDate ? (new Date(today) - new Date(String(me.startDate).slice(0, 10))) / (365.25 * 864e5) : 0;
+    if (yrs < Number(c.ordain.minYears || 0)) throw new Error('ลาบวชได้เมื่อทำงานครบ ' + c.ordain.minYears + ' ปี');
+    if (c.ordain.once && (mine.some(function (r) { return r.type === 'ordain'; }) || read('leaves').some(function (l) { return l.empId === me.id && l.type === 'ordain'; }))) throw new Error('ใช้สิทธิ์ลาบวชไปแล้ว');
+    if (days > Number(c.ordain.days || 0)) throw new Error('ลาบวชได้ไม่เกิน ' + c.ordain.days + ' วัน');
+  }
+  if (c.capTypes.indexOf(type) >= 0) {
+    const cap = c.capBranch[me.branch || ''] !== undefined ? Number(c.capBranch[me.branch || '']) : c.cap;
+    if (cap > 0) {
+      const busy = branchBusy(read, emps, me, '');
+      const full = dates.filter(function (d) { return (busy[d] || 0) >= cap; });
+      if (full.length) throw new Error('วันที่ ' + full.slice(0, 3).map(function (d) { return Number(d.slice(8)) + '/' + Number(d.slice(5, 7)) + '/' + (Number(d.slice(0, 4)) + 543); }).join(', ') + ' สาขามีคนหยุดครบ ' + cap + ' คนแล้ว เลือกวันอื่น');
+    }
+  }
+  let fileUrl = '';
+  if (body.file && body.file.data) fileUrl = upload({ mime: body.file.mime, data: body.file.data, name: 'คำขอลา ' + (me.nick || me.name) + ' ' + start + (body.file.ext || '') }).url;
+  const row = Object.assign({}, base, { empId: me.id, branch: me.branch || '', type: type, start: start, end: end, half: half, days: String(days), reason: clean(body.reason), fileUrl: fileUrl, status: 'pending', lead: String(lead) });
+  delete row.src;
+  bulk([{ action: 'upsert', table: 'leavereqs', row: row }, audit('ยื่นคำขอ' + LEAVE_T[type] + ' ' + start + (end !== start ? ' – ' + end : '') + ' (' + days + ' วัน)')]);
+  return { ok: true, row: row };
 }
 
 function checkPin(emp, pin) {

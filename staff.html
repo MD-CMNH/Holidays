@@ -80,6 +80,14 @@ label.f .inp{font-weight:400;font-size:16px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .homebtn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;min-height:32px;padding:2px 10px;margin-right:6px;vertical-align:middle}
+.lcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.lcal>b{font-size:12px;color:var(--muted,#64748B);font-weight:600}
+.lc{position:relative;min-height:44px;border:1px solid var(--line,#E2E8F0);border-radius:10px;background:var(--surface,#fff);font:inherit;font-size:15px;color:inherit;padding:2px;cursor:pointer}
+.lc i{display:block;font-style:normal;font-size:10px;line-height:1;color:var(--muted,#64748B)}.lc em{position:absolute;right:3px;top:2px;font-style:normal;font-size:10px;font-weight:700}
+.lc.some{background:#FEF3C7}.lc.full{background:#FEE2E2;color:#991B1B}.lc.sel{outline:3px solid var(--brand,#0F766E);outline-offset:-2px;font-weight:700}.lc.past{opacity:.35;cursor:default}
+.ltypes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ltypes label{display:block}.ltypes input{position:absolute;opacity:0}.ltypes span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line,#E2E8F0);border-radius:10px;font-size:14px;text-align:center;padding:4px;cursor:pointer}
+.ltypes input:checked+span{background:var(--brand,#0F766E);color:#fff;border-color:var(--brand,#0F766E);font-weight:600}.ltypes input:focus-visible+span{outline:3px solid var(--ring,#5EEAD4)}
+form[data-form=leavereq]{min-width:0;grid-template-columns:minmax(0,1fr)}form[data-form=leavereq] .two>*,form[data-form=leavereq] .inp{min-width:0}.lcal>*,.ltypes>*{min-width:0}.lc{min-width:0;padding:2px 0}
+#lrHint:empty{display:none}#lrHint div{margin:2px 0}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -95,7 +103,7 @@ const DEF_COMPANIES=[{code:'CMNH',name:'บริษัทซีเอ็มเ�
 const DEF_SHIFTS=['เช้า','บ่าย','ดึก','12 ชม. กลางวัน','12 ชม. กลางคืน'];
 const DEF_EXAMS=[{key:'orient_intern',name:'ปฐมนิเทศ White Note / Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},{key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},{key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
 const ABS={absent:'ขาดงาน',late:'มาสาย',early:'กลับก่อนเวลา'};
-const LEAVE={sick:'ลาป่วย',personal:'ลากิจ',vacation:'ลาพักร้อน',maternity:'ลาคลอด',unpaid:'ลาไม่รับค่าจ้าง',other:'ลาอื่นๆ'};
+const LEAVE={sick:'ลาป่วย',personal:'ลากิจ',vacation:'ลาพักร้อน',maternity:'ลาคลอด',ordain:'ลาบวช',off:'วันหยุด (OFF)',unpaid:'ลาไม่รับค่าจ้าง',other:'ลาอื่นๆ'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
@@ -144,7 +152,7 @@ function render(){
   const C=companies();
   $('#org').textContent=S.co?(C.find(c=>c.code===S.co)||{}).name||S.co:'แอปพนักงาน';
   $('#coSw').innerHTML=S.view==='pick'&&C.length>1?`<div class="seg">${[['','ทั้งหมด']].concat(C.map(c=>[c.code,c.code])).map(([k,l])=>`<button type="button" data-act="co" data-k="${esc(k)}" aria-pressed="${S.co===k}">${esc(l)}</button>`).join('')}</div>`:'';
-  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,results:vResults,holidays:vHolidays}[S.view];
+  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,results:vResults,holidays:vHolidays,leave:vLeave}[S.view];
   $('#view').innerHTML=v?v():'<div class="panel center">กำลังโหลด…</div>';tick();
   const f=$('#view [autofocus]');if(f)f.focus();
 }
@@ -175,6 +183,7 @@ function vMenu(){const e=S.sel,lp=lastPunch();
   <div class="stack">
     <button type="button" class="btn green big" data-act="go" data-v="punch"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ลงเวลาเข้า-ออกงาน</button>
     <button type="button" class="btn blue big" data-act="go" data-v="shift"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>มาแทนเวร / แลกเวร</button>
+    <button type="button" class="btn big" data-act="go" data-v="leave"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>ขอลา / จองวันหยุด${lrPending()?` <span class="tag" style="--tc:var(--orange);margin-left:auto">รออนุมัติ ${lrPending()}</span>`:''}</button>
     <button type="button" class="btn big" data-act="go" data-v="history"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ประวัติของฉัน</button>
     <button type="button" class="btn big" data-act="go" data-v="exams"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>แบบทดสอบ</button>
     <button type="button" class="btn big" data-act="go" data-v="results"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>ผลประเมิน / เกียรติบัตร</button>
@@ -252,6 +261,54 @@ function vHolidays(){const e=S.sel,H=((S.mine||{}).holidays||[]).slice().sort((a
   return `${head(e)}<h2 style="margin-bottom:4px">วันหยุดประจำปี</h2><p class="sub" style="margin-bottom:12px">ตามประกาศบริษัท${nxt?` · วันหยุดถัดไป <b>${esc(nxt.name)}</b> ${fmt(nxt.date).dm}`:''}</p>
   ${yrs.map(y=>{const L=H.filter(h=>h.date.slice(0,4)===y);return `<h3 class="sec-t" style="margin-top:8px">ปี ${+y+543} · ${L.length} วัน</h3><div class="list" style="margin-bottom:16px">${L.map(h=>{const f=fmt(h.date),past=h.date<td;return `<div class="row"${past?' style="opacity:.5"':''}><span>${esc(h.name)}<small>${f.wd}ที่ ${f.dm}</small></span>${h===nxt?'<span class="tag" style="--tc:var(--green)">ถัดไป</span>':''}</div>`}).join('')}</div>`}).join('')}
   <p class="sub">ถ้าวันหยุดตรงกับวันหยุดประจำสัปดาห์ของคุณ ได้หยุดชดเชยวันทำงานถัดไป สอบถามรายละเอียดที่ฝ่ายบุคคล</p>`}
+/* ---------- online leave requests ---------- */
+const LR_TYPES=['vacation','off','personal','sick','maternity','ordain'];
+const LR_ST={pending:['รออนุมัติ','var(--orange)'],approved:['อนุมัติแล้ว','var(--green)'],rejected:['ไม่อนุมัติ','var(--red)'],cancelled:['ยกเลิกแล้ว','#CBD5E1']};
+function lrCfg(){const c=S.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:3,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?3:n(c.sickCert),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
+const lrPending=()=>((S.mine&&S.mine.reqs)||[]).filter(r=>r.status==='pending').length;
+function lrCap(){const c=lrCfg(),b=(S.sel&&S.sel.branch)||'';return c.capBranch[b]!==undefined?n(c.capBranch[b]):c.cap}
+function lrDays(a,b){const o=[];if(!a)return o;const d=new Date(a+'T00:00:00'),e=new Date((b&&b>=a?b:a)+'T00:00:00');while(d<=e&&o.length<160){o.push(iso(d));d.setDate(d.getDate()+1)}return o}
+function lrQuota(type){const V=(S.mine&&S.mine.vacation)||{},q=S.settings.quota||{},c=lrCfg();
+  return {vacation:V.vacEnt,sick:V.sick,personal:V.personal,maternity:q.maternity===undefined?120:q.maternity,ordain:c.ordain.days}[type]}
+function lrUsed(type){const y=String((S.lr&&S.lr.start)||today()).slice(0,4);let u=0;
+  ((S.mine&&S.mine.leaves)||[]).forEach(l=>{if(l.type===type&&String(l.start).slice(0,4)===y)u+=n(l.days)});
+  ((S.mine&&S.mine.reqs)||[]).forEach(r=>{if(r.type===type&&r.status==='pending'&&String(r.start).slice(0,4)===y)u+=n(r.days)});return u}
+function lrCal(){const busy=(S.mine&&S.mine.busy)||{},cap=lrCap(),f=S.lr||{},sel=new Set(lrDays(f.start,f.end));
+  const d0=new Date();d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const cells=[];
+  for(let i=0;i<63;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=iso(d),past=k<today(),c=busy[k]||0,full=cap>0&&c>=cap;
+    cells.push(`<button type="button" class="lc${past?' past':''}${full?' full':c?' some':''}${sel.has(k)?' sel':''}" data-act="lrDay" data-k="${k}" ${past?'disabled':''} aria-label="${fd(k)} หยุดแล้ว ${c} คน">${d.getDate()===1||i===0?`<i>${d.toLocaleDateString('th-TH',{month:'short'})}</i>`:''}${d.getDate()}${c?`<em>${c}</em>`:''}</button>`)}
+  return `<div class="lcal">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<b>${x}</b>`).join('')}${cells.join('')}</div>
+  <p class="sub" style="margin:6px 0 0;font-size:13px">ตัวเลขบนวัน = จำนวนคนในสาขาที่หยุดแล้ว${cap>0?` · สาขาของคุณหยุดพร้อมกันได้ ${cap} คน/วัน (สีแดง = เต็ม)`:''} · แตะวันเพื่อเลือก</p>`}
+function lrHint(){const f=S.lr||{},c=lrCfg(),t=f.type,out=[];if(!t)return '';
+  const D=lrDays(f.start,f.end),days=f.half?0.5:D.length,q=lrQuota(t),used=lrUsed(t);
+  if(D.length)out.push(`รวม <b>${days}</b> วัน`);
+  if(q!==undefined&&t!=='off')out.push(`ใช้${LEAVE[t]}ปี ${+String(f.start||today()).slice(0,4)+543} แล้ว ${used} วัน (รวมที่รออนุมัติ) จากสิทธิ์ ${q} วัน${used+days>q?' · <b style="color:var(--red)">เกินสิทธิ์ ส่วนที่เกินอาจไม่ได้รับค่าจ้าง</b>':` · เหลือ ${Math.max(q-used-days,0)} วันหลังรายการนี้`}`);
+  if(t!=='sick'&&c.advance[t])out.push(`ต้องยื่นล่วงหน้าอย่างน้อย ${c.advance[t]} วัน`);
+  if(t==='sick')out.push(`ยื่นย้อนหลังได้ · ลาตั้งแต่ ${c.sickCert} วันขึ้นไปควรแนบใบรับรองแพทย์`);
+  if(t==='maternity')out.push('แนบใบรับรองแพทย์หรือใบนัดคลอด');
+  if(t==='ordain')out.push(`ลาบวชได้ไม่เกิน ${c.ordain.days} วัน${c.ordain.paid?' ได้รับค่าจ้าง':' ไม่ได้รับค่าจ้าง'}${c.ordain.once?' ใช้สิทธิ์ได้ 1 ครั้ง':''} · ต้องทำงานครบ ${c.ordain.minYears} ปี`);
+  const busy=(S.mine&&S.mine.busy)||{},cap=lrCap();
+  if(cap>0&&c.capTypes.includes(t)){const full=D.filter(d=>(busy[d]||0)>=cap);if(full.length)out.push(`<b style="color:var(--red)">วันที่ ${full.slice(0,3).map(fd).join(', ')} สาขามีคนหยุดเต็มแล้ว</b>`)}
+  return out.map(x=>`<div>• ${x}</div>`).join('')}
+function vLeave(){const e=S.sel,f=S.lr||(S.lr={type:'vacation',start:'',end:'',half:''}),R=((S.mine&&S.mine.reqs)||[]).slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  const tab=S.lrTab||'new';
+  return `${head(e)}<div class="seg" style="margin-bottom:14px"><button type="button" data-act="lrTab" data-k="new" aria-pressed="${tab==='new'}">ยื่นคำขอ</button><button type="button" data-act="lrTab" data-k="mine" aria-pressed="${tab==='mine'}">คำขอของฉัน${lrPending()?` (${lrPending()})`:''}</button></div>
+  ${tab==='new'?`<form class="panel stack" data-form="leavereq"><h2>ขอลา / จองวันหยุด</h2>
+    <div class="ltypes">${LR_TYPES.map(k=>`<label><input type="radio" name="type" value="${k}" ${f.type===k?'checked':''} data-lr="type"><span>${LEAVE[k]}</span></label>`).join('')}</div>
+    ${lrCal()}
+    <div class="two"><label class="f">ตั้งแต่วันที่ *<input class="inp" type="date" name="start" value="${esc(f.start)}" required data-lr="start"></label><label class="f">ถึงวันที่<input class="inp" type="date" name="end" value="${esc(f.end||f.start)}" data-lr="end"></label></div>
+    <label class="f">เต็มวัน / ครึ่งวัน<select class="inp" name="half" data-lr="half"><option value="">เต็มวัน</option><option value="am" ${f.half==='am'?'selected':''}>ครึ่งวันเช้า</option><option value="pm" ${f.half==='pm'?'selected':''}>ครึ่งวันบ่าย</option></select></label>
+    <label class="f">เหตุผล${f.type==='off'?'':' *'}<input class="inp" name="reason" value="${esc(f.reason||'')}" ${f.type==='off'?'':'required'} data-lr="reason" placeholder="${f.type==='sick'?'เช่น มีไข้ ไปโรงพยาบาล':'เช่น ธุระที่ต่างจังหวัด'}"></label>
+    <label class="f">แนบไฟล์ (รูปหรือ PDF ไม่บังคับ)<input class="inp" type="file" name="file" accept="image/*,application/pdf" data-lr="file"><span class="sub" style="font-size:13px">${f.fileName?'เลือกแล้ว: '+esc(f.fileName):'เช่น ใบรับรองแพทย์ ใบนัด หนังสือนิมนต์'}</span></label>
+    <div class="note" id="lrHint">${lrHint()}</div>
+    <button class="btn primary big" ${S.busy?'disabled':''}>ส่งคำขอให้ HR อนุมัติ</button></form>`
+  :`<div class="list">${R.map(r=>{const s=LR_ST[r.status]||[r.status,'#CBD5E1'];return `<div class="row" style="align-items:flex-start"><span><span class="tag" style="--tc:${s[1]}">${s[0]}</span><b>${LEAVE[r.type]||esc(r.type)}</b> ${n(r.days)} วัน${r.half?' ('+(r.half==='am'?'เช้า':'บ่าย')+')':''}<small>${fd(r.start)}${r.end&&r.end!==r.start?' – '+fd(r.end):''}${r.reason?' · '+esc(r.reason):''}</small>${r.decisionNote?`<small>HR: ${esc(r.decisionNote)}</small>`:''}</span>${r.status==='pending'?`<button type="button" class="btn small" data-act="lrCancel" data-id="${esc(r.id)}">ยกเลิก</button>`:''}</div>`}).join('')||'<div class="empty">ยังไม่มีคำขอ</div>'}</div>
+  <p class="sub center" style="margin-top:14px">ยกเลิกเองได้ระหว่างรออนุมัติ ถ้าอนุมัติแล้วต้องการเปลี่ยน ติดต่อ HR</p>`}`}
+function lrFile(file){return new Promise((res,rej)=>{if(!file||!file.size)return res(null);
+  const rd=new FileReader();rd.onerror=()=>rej(new Error('อ่านไฟล์ไม่ได้'));
+  if(file.type==='application/pdf'){if(file.size>8e6)return rej(new Error('ไฟล์ PDF ใหญ่เกิน 8 MB'));rd.onload=()=>res({mime:'application/pdf',ext:'.pdf',data:String(rd.result).split(',')[1]});return rd.readAsDataURL(file)}
+  if(!/^image\//.test(file.type))return rej(new Error('รับเฉพาะรูปภาพหรือ PDF'));
+  rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({mime:'image/jpeg',ext:'.jpg',data:c.toDataURL('image/jpeg',.82).split(',')[1]})};im.onerror=()=>rej(new Error('เปิดรูปไม่ได้'));im.src=rd.result};rd.readAsDataURL(file)})}
 function vResults(){const e=S.sel,m=S.mine||{},P=(m.practicals||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),C=m.certs||[],A=(m.attempts||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const exName=k=>(exams().find(x=>x.key===k)||{}).name||k;
   return `${head(e)}<h2 style="margin-bottom:10px">ผลสอบของฉัน</h2>
@@ -303,6 +360,11 @@ document.addEventListener('click',async ev=>{
       S.busy=false;done(j.passed?'สอบผ่าน 🎉':'ยังไม่ผ่าน',`ได้ ${j.score}/${j.total} คะแนน (${j.pct}%) · เกณฑ์ผ่าน ${j.passPct}%${j.passed?'':'<br>ทบทวนแล้วสอบซ่อมได้ที่เมนูแบบทดสอบ'}`);clearTimeout(S.doneT);S.doneBack='exams';render()}
     catch(e){toast('ส่งไม่สำเร็จ: '+e.message);S.busy=false;render()}}
   else if(a==='stab'){S.shiftTab=b.dataset.k;render()}
+  else if(a==='lrTab'){S.lrTab=b.dataset.k;render()}
+  else if(a==='lrDay'){const f=S.lr,k=b.dataset.k;if(!f.start||f.end!==f.start||k<f.start){f.start=k;f.end=k}else f.end=k;f.half=f.end!==f.start?'':f.half;render()}
+  else if(a==='lrCancel'){if(!confirm('ยกเลิกคำขอนี้?'))return;S.busy=true;render();
+    try{await api({action:'staffLeaveCancel',empId:S.sel.id,pin:S.pin,id:b.dataset.id});S.mine=await api({action:'staffMe',empId:S.sel.id,pin:S.pin});toast('ยกเลิกคำขอแล้ว')}
+    catch(e){toast(e.message)}finally{S.busy=false;render()}}
   else if(a==='forget'){if(confirm('ลืมรหัสแอปพนักงานในเครื่องนี้?')){S.skey='';ls.set('staff_skey','');S.meId='';ls.set('staff_me','');S.gate='';home()}}
   else if(a==='punch'){
     const kind=b.dataset.k,lp=lastPunch();
@@ -315,10 +377,13 @@ document.addEventListener('click',async ev=>{
   }
 });
 document.addEventListener('change',ev=>{const t=ev.target;poke();
+  if(t.dataset.lr&&S.lr){const k=t.dataset.lr;if(k==='file'){S.lrFileObj=t.files&&t.files[0]||null;S.lr.fileName=S.lrFileObj?S.lrFileObj.name:'';render();return}
+    S.lr[k]=t.value;if(k==='start'&&(!S.lr.end||S.lr.end<t.value))S.lr.end=t.value;if(k!=='reason')render();return}
   if(t.dataset.q!==undefined&&S.exam){S.exam.answers[+t.dataset.q]=+t.value;const c=$('#qDone');if(c)c.textContent=S.exam.answers.filter(a=>a!==undefined).length;return}
   if(t.dataset.act==='remember'){S.meId=t.checked?S.sel.id:'';ls.set('staff_me',S.meId);toast(t.checked?'จำชื่อไว้แล้ว ครั้งหน้ากด "ฉันคือ…" ได้เลย':'ไม่จำชื่อแล้ว')}
 });
 document.addEventListener('input',ev=>{const t=ev.target;poke();
+  if(t.dataset.lr==='reason'&&S.lr){S.lr.reason=t.value;return}
   if(t.dataset.act==='q'){S.q=t.value;const p=t.selectionStart;render();const x=$('[data-act="q"]');if(x){x.focus();x.setSelectionRange(p,p)}}
 });
 document.addEventListener('keydown',ev=>{if(S.view!=='pin')return;poke();
@@ -326,6 +391,13 @@ document.addEventListener('keydown',ev=>{if(S.view!=='pin')return;poke();
 document.addEventListener('submit',async ev=>{ev.preventDefault();poke();const f=ev.target,o={};new FormData(f).forEach((v,k)=>o[k]=String(v).trim());
   if(f.dataset.form==='gate'){S.skey=o.skey;ls.set('staff_skey',S.skey);S.gate='';$('#view').innerHTML='<div class="panel center">กำลังตรวจสอบ…</div>';return load()}
   if(f.dataset.form==='exam')return;
+  if(f.dataset.form==='leavereq'){const L=S.lr;if(!L.start)return toast('เลือกวันที่');S.busy=true;render();
+    try{const file=await lrFile(S.lrFileObj);
+      await api({action:'staffLeaveReq',empId:S.sel.id,pin:S.pin,type:L.type,start:L.start,end:L.end||L.start,half:L.half,reason:L.reason||'',file});
+      const d=L.half?0.5:lrDays(L.start,L.end).length,sum=`${LEAVE[L.type]} ${fd(L.start)}${L.end&&L.end!==L.start?' – '+fd(L.end):''} · ${d} วัน`;
+      try{S.mine=await api({action:'staffMe',empId:S.sel.id,pin:S.pin})}catch(e){}
+      S.lr=null;S.lrFileObj=null;S.lrTab='mine';S.busy=false;done('ส่งคำขอแล้ว',sum+'<br>รอ HR อนุมัติ ดูสถานะได้ที่ "คำขอของฉัน"');clearTimeout(S.doneT);S.doneBack='leave';render()}
+    catch(e){toast('ส่งไม่สำเร็จ: '+e.message);S.busy=false;render()}return}
   if(!o.otherId)return toast('เลือกเพื่อนร่วมงาน');
   S.busy=true;render();
   try{
