@@ -379,7 +379,7 @@ async function load(){
     try{
       const r=await fetch(conn.apiUrl+(conn.apiUrl.includes('?')?'&':'?')+'key='+encodeURIComponent(conn.apiKey));
       const j=await r.json();if(!j.ok)throw new Error(j.error||'ไม่ทราบสาเหตุ');
-      conn.role=j.role==='admin'?'admin':'owner';document.body.classList.toggle('role-admin',conn.role==='admin');
+      window.SRV_VER=Number(j.ver)||0;conn.role=j.role==='admin'?'admin':'owner';document.body.classList.toggle('role-admin',conn.role==='admin');
       TABLES.forEach(t=>db[t]=j.data[t]||[]);
       const s=(j.data.settings||[]).find(x=>x.id==='main');
       db.settings=mergeSettings(s&&s.json?JSON.parse(s.json):null);

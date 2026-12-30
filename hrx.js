@@ -331,7 +331,7 @@ function vBank(){
   return `<div class="bar"><div class="seg">${Ex.map(x=>`<button type="button" data-act="bank" data-k="${x.key}" aria-pressed="${x.key===k}">${esc(x.name)}</button>`).join('')}</div></div>
   <div class="panel"><h2>${esc(ex.name)}</h2><p class="sub">ใช้ ${esc(ex.count)} ข้อต่อการสอบ ผ่านเมื่อได้ ${esc(ex.passPct)}% · ในคลัง ชุด A ${cnt('A')} ข้อ · ชุด B ${cnt('B')} ข้อ (ข้อที่ไม่ระบุชุดใช้ทั้งสองชุด) · ระบบสุ่มลำดับข้อและลำดับตัวเลือกทุกครั้ง ครั้งแรกใช้ชุด A ครั้งต่อไปสลับเป็นชุด B · ตรวจคะแนนที่เซิร์ฟเวอร์ ผู้สอบไม่เห็นเฉลย</p>
   ${(cnt('A')<ex.count||cnt('B')<ex.count)?`<p class="hint" style="color:var(--ink)">⚠️ ข้อสอบในชุดยังไม่ครบ ${esc(ex.count)} ข้อ ระบบจะใช้เท่าที่มี</p>`:''}
-  <div class="bar" style="margin:0"><button class="btn primary" data-act="qNew" data-k="${k}">+ เพิ่มข้อสอบ</button><button class="btn" data-act="qImport" data-k="${k}">วางข้อสอบจาก Excel</button><button class="btn" data-act="qCsv" data-k="${k}">ส่งออก CSV</button>${!Q.length?`<button class="btn" data-act="qSample" data-k="${k}">ใส่ข้อสอบตัวอย่าง</button>`:''}</div></div>
+  <div class="bar" style="margin:0"><button class="btn primary" data-act="xFile">นำเข้าไฟล์ข้อสอบ</button><button class="btn" data-act="qNew" data-k="${k}">+ เพิ่มข้อสอบ</button><button class="btn" data-act="qImport" data-k="${k}">วางข้อสอบจาก Excel</button><button class="btn" data-act="qCsv" data-k="${k}">ส่งออก CSV</button>${!Q.length?`<button class="btn" data-act="qSample" data-k="${k}">ใส่ข้อสอบตัวอย่าง</button>`:''}</div></div>
   <div class="list">${Q.map((q,i)=>`<div class="qrow"><div style="display:flex;justify-content:space-between;gap:10px"><div><b>${i+1}.</b> ${tag('ชุด '+(q.set||'A+B'),q.set==='B'?'var(--c-sale)':'var(--c-swap)')}${q.active==='0'?tag('ปิดใช้','var(--c-unpaid)'):''}${q.year?tag('ปี '+esc(q.year),'var(--c-other)'):''} ${esc(q.text)}</div><button class="btn small" data-act="qEdit" data-id="${q.id}">แก้ไข</button></div>
   <ol type="1" style="margin:4px 0 0 18px;padding:0;font-size:14px">${['c1','c2','c3','c4','c5'].filter(c=>q[c]!==undefined&&String(q[c])!=='').map((c,j)=>`<li style="${n(q.ans)===j+1?'font-weight:700;color:var(--ink)':'color:var(--muted)'}">${esc(q[c])}${n(q.ans)===j+1?' ✓':''}</li>`).join('')}</ol></div>`).join('')||'<div class="empty">ยังไม่มีข้อสอบในคลังนี้</div>'}</div>`;
 }
@@ -352,6 +352,32 @@ X.submit.question=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.questi
   if(!o['c'+o.ans])return toast('คำตอบที่ถูกต้องเป็นตัวเลือกที่มีข้อความ');
   const row=Object.assign({},old||{createdAt:new Date().toISOString()},o,{id:id||uid(),updatedAt:new Date().toISOString()});$('#dlg').close();
   if(await commit([{action:'upsert',table:'questions',row},auditOp((old?'แก้ไข':'เพิ่ม')+`ข้อสอบ ${exOf(o.bank)?.name}: ${o.text.slice(0,40)}`)]))toast('บันทึกข้อสอบแล้ว')};
+/* one file with question banks and the practical stations; questions already in the bank are matched by their text and updated in place */
+let xF=null;const xNorm=t=>String(t||'').replace(/\s+/g,'');
+X.act.xFile=()=>{if(!isOwner())return toast('ต้องใช้รหัสเจ้าของระบบ');const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.hidden=true;i.id='xFileIn';const o=$('#xFileIn');if(o)o.remove();document.body.appendChild(i);i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;
+  try{xOpen(xPlan(JSON.parse(await f.text())))}catch(e){toast('อ่านไฟล์ไม่ได้: '+(e instanceof SyntaxError?'ไม่ใช่ไฟล์ข้อสอบ':e.message))}};i.click()};
+function xPlan(j){if(!j||j.type!=='cmnh-exam')throw new Error('ไม่ใช่ไฟล์ข้อสอบ');const now=new Date().toISOString(),out={banks:[],stations:null};
+  Object.entries(j.banks||{}).forEach(([k,L])=>{const ex=exOf(k);if(!ex)throw new Error('ไม่พบชุดสอบ '+k);let add=0,upd=0,same=0;const ops=[];
+    L.forEach((q,i)=>{const c=q.c.map(String),a=n(q.a);if(!q.t||c.length<2||c.length>5||!(a>=1&&a<=c.length))throw new Error(`ข้อ ${i+1} ไม่ครบ`);
+      const v={text:q.t,ans:String(a)};[1,2,3,4,5].forEach(x=>v['c'+x]=c[x-1]||'');
+      const M=db.questions.filter(o=>o.bank===k&&xNorm(o.text)===xNorm(q.t));
+      if(!M.length){add++;ops.push({action:'upsert',table:'questions',row:Object.assign({id:uid()+i,bank:k,set:'',active:'1',createdAt:now},v)});return}
+      let ch=false;M.forEach(o=>{if(Object.keys(v).some(x=>String(o[x]??'')!==v[x])){ch=true;ops.push({action:'upsert',table:'questions',row:Object.assign({},o,v,{updatedAt:now})})}});ch?upd++:same++});
+    const T=new Set(L.map(q=>xNorm(q.t)));out.banks.push({k,name:ex.name,total:L.length,add,upd,same,ops,other:db.questions.filter(o=>o.bank===k&&o.active!=='0'&&!T.has(xNorm(o.text))).length})});
+  if(j.practical){const s=parsePrac(pracText(j.practical));if(!s.length)throw new Error('ไม่พบสถานีภาคปฏิบัติ');out.stations=s}
+  if(!out.banks.length&&!out.stations)throw new Error('ไฟล์ว่าง');return out}
+function xOpen(P){xF=P;const d=$('#dlg'),safe=(window.SRV_VER||0)>=31,th=exOf('theory'),B=P.banks.find(x=>x.k==='theory'),pre=B&&th?(th.after||[]).map(exOf).filter(Boolean):[],empty=pre.filter(x=>!db.questions.some(q=>q.bank===x.key&&q.active!=='0'));d.className='';
+  const ck=(nm,on,dis,t,s)=>`<label class="panel" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" name="${nm}" value="1" ${on?'checked':''} ${dis?'disabled':''} style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>${t}</b><br><span class="hint">${s}</span></span></label>`;
+  d.innerHTML=`<form data-form="xfile"><div class="mhead"><h2>นำเข้าไฟล์ข้อสอบ</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
+  ${P.banks.map((b,i)=>ck('b'+i,1,0,`${esc(b.name)} ${b.total} ข้อ`,`เพิ่มใหม่ ${b.add} · แก้ของเดิม ${b.upd} · เหมือนเดิม ${b.same}${b.other?`<br>ในคลังมีข้ออื่นอีก ${b.other} ข้อที่ไม่อยู่ในไฟล์นี้ ระบบจะเก็บไว้`:''}`)).join('')}
+  ${P.stations?ck('prac',safe,!safe,`ภาคปฏิบัติ ${P.stations.length} สถานี ${P.stations.reduce((a,s)=>a+s.items.length,0)} ข้อ`,safe?'แทนแบบประเมินภาคปฏิบัติที่ใช้อยู่ ผลที่ประเมินไปแล้วไม่เปลี่ยน':'ยังนำเข้าไม่ได้ ต้องอัปเดต Apps Script เป็นตัวล่าสุดก่อน เพื่อไม่ให้แนวคำตอบหลุดไปแอปพนักงาน'):''}
+  ${pre.length?ck('open',0,0,'ให้สอบภาคทฤษฎีได้เลย',`ไม่ต้องสอบผ่าน ${pre.map(x=>esc(x.name)).join(' / ')} ก่อน${empty.length?`<br>ตอนนี้คลัง ${empty.map(x=>esc(x.name)).join(' / ')} ยังว่าง ถ้าไม่ติ๊ก พนักงานกลุ่มนั้นจะยังสอบภาคทฤษฎีไม่ได้`:''}`):''}</div>
+  <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">นำเข้า</button></div></form>`;if(!d.open)d.showModal()}
+X.submit.xfile=async f=>{const o=readForm(f),P=xF;if(!P)return;let ops=[];const log=[];P.banks.forEach((b,i)=>{if(o['b'+i]){ops=ops.concat(b.ops);log.push(`${b.name} เพิ่ม ${b.add} แก้ ${b.upd}`)}});
+  if((o.prac&&P.stations)||o.open){const s=clone(db.settings);if(o.prac&&P.stations){s.practical={passScore:n((s.practical||DEF_PRACTICAL).passScore)||80,stations:P.stations};log.push(`ภาคปฏิบัติ ${P.stations.length} สถานี`)}
+    if(o.open){s.exams=clone(exams());s.exams.find(x=>x.key==='theory').after=[];log.push('เปิดสอบภาคทฤษฎีได้เลย')}ops.push({action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}})}
+  if(!log.length)return toast('เลือกอย่างน้อย 1 รายการ');if(!ops.length){$('#dlg').close();return toast('ข้อสอบในคลังตรงกับไฟล์อยู่แล้ว')}
+  $('#dlg').close();if(await commit(ops.concat(auditOp('นำเข้าไฟล์ข้อสอบ: '+log.join(' · '))))){xF=null;st.bank=P.banks[0]?P.banks[0].k:st.bank;render();toast('นำเข้าแล้ว: '+log.join(' · '))}};
 X.act.qImport=b=>{const d=$('#dlg');d.className='wide';
   d.innerHTML=`<form data-form="qimport"><div class="mhead"><h2>วางข้อสอบจาก Excel / Google Sheets</h2><button type="button" class="btn small" data-act="closeAll">ปิด</button></div><div class="mbody">
   <input type="hidden" name="bank" value="${esc(b.dataset.k)}"><p class="sub">คัดลอกจากตารางที่มีคอลัมน์เรียงตามนี้ แล้ววางในช่องด้านล่าง (แถวละ 1 ข้อ)<br><b>ชุด (A/B) | คำถาม | ตัวเลือก 1 | ตัวเลือก 2 | ตัวเลือก 3 | ตัวเลือก 4 | คำตอบที่ถูก (1-4 หรือ ก-ง)</b></p>

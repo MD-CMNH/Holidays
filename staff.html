@@ -99,6 +99,32 @@ form[data-form=leavereq]{min-width:0;grid-template-columns:minmax(0,1fr)}form[da
 .lhalf{display:grid;grid-template-columns:repeat(3,1fr)}.lmore summary{cursor:pointer;color:var(--brand,#0F766E);font-size:14px;font-weight:600;padding:6px 0}
 .lfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lfile .btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.lfile .fname{font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.lfile label:focus-within{outline:3px solid var(--ring,#5EEAD4);outline-offset:2px}
+/* exams */
+.exhero{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 30%}
+.panel.excard{padding:0;overflow:hidden;margin:0}.excard .bd{padding:14px 16px 16px;display:grid;gap:10px}
+.exchips{display:flex;flex-wrap:wrap;gap:6px}.exchips span{font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--sunk,#F1F5F9)}
+.btn.main{width:100%;min-height:54px;font-size:18px;font-weight:600;border-radius:14px}
+.extop{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 10px}
+.extop .r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exbar{height:8px;border-radius:99px;background:var(--line,#E2E8F0);overflow:hidden;margin-top:10px}.exbar i{display:block;height:100%;background:var(--brand,#0F766E);border-radius:99px;transition:width .25s}
+.exq{padding:18px 16px;margin-bottom:92px}.exq .no{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--brand,#0F766E);font-weight:700}
+.exq h2{font-family:inherit;font-size:19px;line-height:1.55;font-weight:600;margin-bottom:14px;overflow-wrap:anywhere}
+.exq.q{border:1px solid var(--border)}
+.exq label.op{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;margin-top:10px;border:1.5px solid var(--border);border-radius:14px;font-size:16.5px;line-height:1.45;cursor:pointer;position:relative}
+.exq label.op input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.exq label.op i{flex:none;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;background:var(--sunk,#F1F5F9);color:var(--ink)}
+.exq label.op:has(input:checked){border-color:var(--brand,#0F766E);box-shadow:0 0 0 1px var(--brand,#0F766E)}
+.exq label.op:has(input:checked) i{background:var(--brand,#0F766E);color:var(--brand-ink,#fff)}
+.exq label.op:has(input:focus-visible){outline:3px solid var(--ring,#5EEAD4);outline-offset:2px}
+.exflag[aria-pressed=true]{background:#FDE68A;color:#78350F;border-color:#F59E0B}
+.exnav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-top:1px solid var(--border);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.exnav>div{max-width:592px;margin:0 auto;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.exnav .btn{min-height:52px;border-radius:14px;font-size:16.5px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.exgrid button{position:relative;min-height:46px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.exgrid button.a{background:var(--brand,#0F766E);border-color:var(--brand,#0F766E);color:var(--brand-ink,#fff)}
+.exgrid button.f::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#F59E0B;border:2px solid var(--surface)}
+.exring{--p:0;width:168px;height:168px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--surface) 80%,transparent 81%),conic-gradient(var(--c) calc(var(--p)*1%),var(--line,#E2E8F0) 0)}
+.exring b{font-family:Mitr,sans-serif;font-size:40px;line-height:1.1;display:block}.exring small{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -164,7 +190,7 @@ function render(){
   const BR=brTabs(),cur=BR.find(x=>x.k===S.co);if(S.co&&!cur)S.co='';
   $('#org').textContent=cur?cur.co.code+' · '+cur.b:'แอปพนักงาน';$('#org').title=cur?cur.co.name:'';
   $('#coSw').innerHTML=S.view==='pick'&&BR.length>1?`<div class="seg brseg" role="group" aria-label="เลือกสาขา" style="--n:${BR.length+1}">${[{k:'',l:'ทั้งหมด'}].concat(BR).map(x=>`<button type="button" data-act="co" data-k="${esc(x.k)}" aria-pressed="${S.co===x.k}">${esc(x.l)}</button>`).join('')}</div>`:'';
-  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,results:vResults,holidays:vHolidays,leave:vLeave}[S.view];
+  const v={gate:vGate,pick:vPick,pin:vPin,menu:vMenu,punch:vPunch,shift:vShift,history:vHistory,done:vDone,rules:vRules,exams:vExams,exam:vExam,examIntro:vExamIntro,examMap:vExamMap,examDone:vExamDone,results:vResults,holidays:vHolidays,leave:vLeave}[S.view];
   $('#view').innerHTML=v?v():'<div class="panel center">กำลังโหลด…</div>';tick();
   const f=$('#view [autofocus]');if(f)f.focus();
 }
@@ -257,19 +283,45 @@ function vRules(){const e=S.sel,r=rules()||{sections:[]},must=needAck();
   ${(r.sections||[]).map((s,i)=>`<h3>${i+1}. ${esc(s.title)}</h3>${lines2html(s.body)}`).join('')}</div>
   ${must?`<label class="panel" style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="ackChk" style="width:22px;height:22px"> ฉันได้อ่านและเข้าใจกฎระเบียบทั้งหมดแล้ว</label><button type="button" class="btn primary big" data-act="ack" ${S.busy?'disabled':''}>รับทราบ</button>`
   :`<p class="sub center">รับทราบแล้วเมื่อ ${(()=>{const a=(S.mine.acks||[]).find(a=>String(a.version)===String(r.version));return a?new Date(a.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'-'})()}</p>`}`}
+const exImg=k=>({theory:1,orient_staff:5,orient_intern:6}[k]||8);
+const exHero=k=>`<img class="exhero" src="forms/stations/${exImg(k)}.webp" alt="" onerror="this.remove()">`;
+/* answers are kept on this device so that a closed app or a dropped call does not lose them; the server accepts them for 6 hours */
+const exKey=()=>'staff_exam_'+(S.sel&&S.sel.id);
+function exSaved(k){try{const d=JSON.parse(ls.get(exKey())||'null');if(!d)return null;if(Date.now()-d.at>5.8*3600e3||passed(d.exam)){ls.set(exKey(),'');return null}return !k||d.exam===k?d:null}catch(e){return null}}
+function exSave(){if(S.exam)ls.set(exKey(),JSON.stringify(S.exam))}
+const exDone=()=>S.exam.questions.filter((q,i)=>S.exam.answers[i]!=null).length;
 function vExams(){const e=S.sel,t=(S.mine&&S.mine.etype)||'staff',A=S.mine.attempts||[];const E=exams().filter(x=>(x.audience||[]).includes(t));
-  const ready=x=>(x.after||[]).filter(k=>{const o=exams().find(y=>y.key===k);return o&&(o.audience||[]).includes(t)}).every(passed);
+  const wait=x=>(x.after||[]).map(k=>exams().find(y=>y.key===k)).filter(o=>o&&(o.audience||[]).includes(t)&&!passed(o.key));
   return `${head(e)}<h2 style="margin-bottom:10px">แบบทดสอบ</h2>
-  <div class="stack">${E.map(x=>{const mine=A.filter(a=>a.exam===x.key),ok=passed(x.key),best=mine.reduce((m,a)=>Math.max(m,n(a.pct)),0),rd=ready(x);
-    return `<div class="panel" style="margin:0"><h3>${esc(x.name)}</h3><p class="sub">${esc(x.count)} ข้อ · ต้องได้ ${esc(x.passPct)}% ขึ้นไป${x.key==='theory'&&t==='staff'?' · สอบในเดือนที่ 3 ของการทำงาน':''}${x.key==='theory'&&t==='intern'?' · ไม่บังคับ สอบถ้าต้องการเกียรติบัตร':''}</p>
-    <p style="margin:6px 0">${ok?'<span class="tag" style="--tc:var(--green)">ผ่านแล้ว</span>':mine.length?`<span class="tag" style="--tc:var(--red)">ยังไม่ผ่าน</span> สอบ ${mine.length} ครั้ง · สูงสุด ${best}%`:'<span class="tag" style="--tc:var(--grey)">ยังไม่สอบ</span>'}</p>
-    ${ok?'':rd?`<button type="button" class="btn primary big" data-act="examStart" data-k="${esc(x.key)}" ${S.busy?'disabled':''}>${mine.length?'สอบซ่อม':'เริ่มทำแบบทดสอบ'}</button>`:'<p class="sub">ต้องสอบผ่านแบบทดสอบปฐมนิเทศก่อน</p>'}</div>`}).join('')||'<div class="panel center">ยังไม่มีแบบทดสอบสำหรับคุณ</div>'}</div>
-  <p class="sub center" style="margin-top:14px">ข้อสอบสุ่มลำดับข้อและตัวเลือกทุกครั้ง สอบซ่อมได้ถ้ายังไม่ผ่าน</p>`}
-function vExam(){const X=S.exam,done=X.answers.filter(a=>a!==undefined).length;
-  return `<div class="sticky"><div class="topbar" style="margin:0"><button type="button" class="btn small" data-act="examQuit">‹ ออก</button><b><span id="qDone">${done}</span>/${X.questions.length} ข้อ</b></div></div>
-  <div class="panel" style="padding:12px 16px"><h2 style="font-size:19px">${esc(X.name)}</h2><p class="sub">ชุด ${esc(X.set)} · ต้องได้ ${esc(X.passPct)}% · ตอบให้ครบทุกข้อแล้วกดส่ง</p></div>
-  <form data-form="exam" class="list" style="margin-bottom:16px">${X.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.t)}</b>${q.c.map((c,j)=>`<label><input type="radio" name="q${i}" value="${j}" data-q="${i}" ${X.answers[i]===j?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div>`).join('')}</form>
-  <button type="button" class="btn primary big" data-act="examSend" ${S.busy?'disabled':''}>ส่งคำตอบ</button>`}
+  <div class="stack">${E.map(x=>{const mine=A.filter(a=>a.exam===x.key),ok=passed(x.key),best=mine.reduce((m,a)=>Math.max(m,n(a.pct)),0),w=wait(x),sv=!ok&&exSaved(x.key);
+    return `<div class="panel excard">${exHero(x.key)}<div class="bd"><h3>${esc(x.name)}</h3>
+    <div class="exchips"><span>${esc(x.count)} ข้อ</span><span>ผ่านที่ ${esc(x.passPct)}%</span>${x.key==='theory'&&t==='staff'?'<span>สอบในเดือนที่ 3</span>':''}${x.key==='theory'&&t==='intern'?'<span>ไม่บังคับ สอบถ้าต้องการเกียรติบัตร</span>':''}</div>
+    <div>${ok?`<span class="tag" style="--tc:var(--green)">ผ่านแล้ว</span> ได้ ${best}%`:mine.length?`<span class="tag" style="--tc:var(--red)">ยังไม่ผ่าน</span> สอบ ${mine.length} ครั้ง · สูงสุด ${best}%`:'<span class="tag" style="--tc:var(--grey)">ยังไม่สอบ</span>'}</div>
+    ${ok?'':sv?`<button type="button" class="btn primary main" data-act="examResume">ทำต่อ · ตอบแล้ว ${sv.answers.filter(a=>a!=null).length}/${sv.questions.length} ข้อ</button>`:w.length?`<div class="note">ต้องสอบผ่าน "${esc(w[0].name)}" ก่อน</div>`:`<button type="button" class="btn primary main" data-act="examIntro" data-k="${esc(x.key)}">${mine.length?'สอบซ่อม':'เริ่มทำแบบทดสอบ'}</button>`}</div></div>`}).join('')||'<div class="panel center">ยังไม่มีแบบทดสอบสำหรับคุณ</div>'}</div>`}
+function vExamIntro(){const x=exams().find(y=>y.key===S.exIntro);if(!x)return vExams();
+  return `<div class="topbar"><button type="button" class="btn small" data-act="go" data-v="exams">‹ กลับ</button></div>
+  <div class="panel excard">${exHero(x.key)}<div class="bd"><h2>${esc(x.name)}</h2>
+  <div class="tiles" style="grid-template-columns:1fr 1fr"><div><b>${esc(x.count)}</b><span>ข้อ</span></div><div><b>${esc(x.passPct)}%</b><span>เกณฑ์ผ่าน</span></div></div>
+  <div class="rules"><ul><li>ทำทีละข้อ ย้อนกลับไปแก้ได้จนกว่าจะกดส่ง</li><li>ข้อที่ไม่แน่ใจ กด "ทำเครื่องหมาย" ไว้กลับมาดู</li><li>คำตอบบันทึกในเครื่องนี้อัตโนมัติ ออกแล้วกลับมาทำต่อได้ภายใน 5 ชั่วโมง</li><li>ถ้ายังไม่ผ่าน สอบซ่อมได้</li></ul></div>
+  <button type="button" class="btn primary main" data-act="examStart" data-k="${esc(x.key)}" ${S.busy?'disabled':''}>${S.busy?'กำลังเตรียมข้อสอบ…':'เริ่มสอบ'}</button></div></div>`}
+function vExam(){const X=S.exam,i=X.cur||0,q=X.questions[i],N=X.questions.length,fl=(X.flag||[]).includes(i),last=i===N-1;
+  return `<div class="extop"><div class="r"><button type="button" class="btn small" data-act="examQuit">‹ ออก</button><b>ตอบแล้ว <span id="qDone">${exDone()}</span>/${N}</b><button type="button" class="btn small" data-act="examMap">ดูทุกข้อ</button></div>
+  <div class="exbar" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${exDone()}"><i id="qBar" style="width:${exDone()/N*100}%"></i></div></div>
+  <form data-form="exam" class="panel exq q"><div class="no"><span>ข้อ ${i+1} จาก ${N}</span><button type="button" class="btn small exflag" data-act="examFlag" aria-pressed="${fl}">${fl?'ทำเครื่องหมายแล้ว':'ทำเครื่องหมาย'}</button></div>
+  <h2 id="qT" tabindex="-1" style="outline:none">${esc(q.t)}</h2><div role="radiogroup" aria-labelledby="qT">${q.c.map((c,j)=>`<label class="op"><input type="radio" name="q${i}" value="${j}" data-q="${i}" ${X.answers[i]===j?'checked':''}><i aria-hidden="true">${'กขคงจ'[j]||j+1}</i><span>${esc(c)}</span></label>`).join('')}</div></form>
+  <div class="exnav"><div><button type="button" class="btn" data-act="examGo" data-i="${i-1}" ${i?'':'disabled'}>‹ ก่อนหน้า</button>${last?'<button type="button" class="btn primary" data-act="examMap">ตรวจก่อนส่ง</button>':`<button type="button" class="btn primary" data-act="examGo" data-i="${i+1}">ข้อถัดไป ›</button>`}</div></div>`}
+function vExamMap(){const X=S.exam,N=X.questions.length,d=exDone(),F=X.flag||[];
+  return `<div class="topbar"><button type="button" class="btn small" data-act="examGo" data-i="${X.cur||0}">‹ กลับไปทำต่อ</button></div>
+  <div class="panel"><h2>${d===N?'ตอบครบแล้ว':`เหลืออีก ${N-d} ข้อ`}</h2><p class="sub">ตอบแล้ว ${d}/${N} ข้อ${F.length?` · ทำเครื่องหมายไว้ ${F.length} ข้อ`:''} · แตะเลขข้อเพื่อกลับไปดู</p>
+  <div class="exbar" style="margin:12px 0 16px"><i style="width:${d/N*100}%"></i></div>
+  <div class="exgrid">${X.questions.map((q,i)=>{const a=X.answers[i]!=null,f=F.includes(i);return `<button type="button" class="${a?'a':''} ${f?'f':''}" data-act="examGo" data-i="${i}" aria-label="ข้อ ${i+1} ${a?'ตอบแล้ว':'ยังไม่ตอบ'}${f?' ทำเครื่องหมายไว้':''}">${i+1}</button>`}).join('')}</div>
+  <p class="sub" style="margin-top:12px">สีเข้ม = ตอบแล้ว · สีขาว = ยังไม่ตอบ · จุดเหลือง = ทำเครื่องหมายไว้</p></div>
+  <button type="button" class="btn primary main" data-act="examSend" ${S.busy?'disabled':''}>${S.busy?'กำลังส่ง…':d===N?'ส่งคำตอบ':'ไปข้อที่ยังไม่ตอบ'}</button>`}
+function vExamDone(){const R=S.exRes,ok=R.passed;
+  return `<div class="panel center stack" style="padding:26px 18px"><h2>${ok?'สอบผ่านแล้ว 🎉':'ยังไม่ผ่านครั้งนี้'}</h2>
+  <div class="exring" style="--p:${n(R.pct)};--c:${ok?'#10B981':'#F59E0B'}"><div><b>${n(R.pct)}%</b><small>${n(R.score)}/${n(R.total)} ข้อ</small></div></div>
+  <p class="sub" style="font-size:16px">${esc(R.name)} · เกณฑ์ผ่าน ${n(R.passPct)}%<br>${ok?'บันทึกผลให้ HR เรียบร้อยแล้ว':'ทบทวนอีกนิด แล้วกลับมาสอบซ่อมได้'}</p>
+  <button type="button" class="btn primary main" data-act="go" data-v="exams">กลับไปหน้าแบบทดสอบ</button><button type="button" class="btn main" data-act="home">เสร็จสิ้น</button></div>`}
 function vHolidays(){const e=S.sel,H=((S.mine||{}).holidays||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const td=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'}),W=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
   const fmt=s=>{const d=new Date(s+'T00:00:00');return {wd:'วัน'+W[d.getDay()],dm:d.toLocaleDateString('th-TH',{day:'numeric',month:'long'}),y:d.getFullYear()+543}};
@@ -346,7 +398,7 @@ function vDone(){return `<div class="panel center stack" style="padding:30px 16p
 /* ---------- actions ---------- */
 function tick(){const c=$('#clk');if(c){const d=new Date();c.textContent=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())}}
 setInterval(tick,1000);
-let idle;function poke(){clearTimeout(idle);if(S.sel&&S.view!=='exam')idle=setTimeout(()=>{if(S.sel&&S.meId!==S.sel.id)home()},90000)}
+let idle;function poke(){clearTimeout(idle);if(S.sel&&S.view!=='exam'&&S.view!=='examMap')idle=setTimeout(()=>{if(S.sel&&S.meId!==S.sel.id)home()},90000)}
 function home(){S.sel=null;S.pin='';S.mine=null;S.q='';S.view=S.skey?'pick':'gate';clearTimeout(S.doneT);render();window.scrollTo(0,0)}
 async function enter(){
   S.busy=true;render();
@@ -369,16 +421,21 @@ document.addEventListener('click',async ev=>{
     try{const j=await api({action:'staffAck',empId:S.sel.id,pin:S.pin,version:String(rules().version)});S.mine.acks=(S.mine.acks||[]).concat({version:String(rules().version),at:j.at});toast('บันทึกการรับทราบแล้ว');S.view='menu'}
     catch(e){toast('บันทึกไม่สำเร็จ: '+e.message)}finally{S.busy=false;render();window.scrollTo(0,0)}}
   else if(a==='examStart'){S.busy=true;render();
-    try{const j=await api({action:'staffExamStart',empId:S.sel.id,pin:S.pin,exam:b.dataset.k});S.exam=Object.assign(j,{answers:[]});S.view='exam'}
+    try{const j=await api({action:'staffExamStart',empId:S.sel.id,pin:S.pin,exam:b.dataset.k});S.exam=Object.assign(j,{answers:[],cur:0,flag:[],exam:b.dataset.k,at:Date.now()});exSave();S.view='exam'}
     catch(e){toast(e.message)}finally{S.busy=false;render();window.scrollTo(0,0)}}
-  else if(a==='examQuit'){if(confirm('ออกจากการสอบ? คำตอบที่ทำไว้จะหายและต้องเริ่มใหม่')){S.exam=null;S.view='exams';render();poke()}}
-  else if(a==='examSend'){const X=S.exam,miss=X.questions.map((q,i)=>X.answers[i]===undefined?i+1:0).filter(Boolean);
-    if(miss.length)return toast(`ยังไม่ได้ตอบข้อ ${miss.slice(0,8).join(', ')}${miss.length>8?' …':''}`);
+  else if(a==='examIntro'){S.exIntro=b.dataset.k;S.view='examIntro';render();window.scrollTo(0,0)}
+  else if(a==='examResume'){const d=exSaved();if(!d){toast('แบบทดสอบชุดเดิมหมดเวลาแล้ว เริ่มใหม่ได้เลย');return render()}S.exam=d;S.view='exam';render();window.scrollTo(0,0)}
+  else if(a==='examGo'){S.exam.cur=Math.max(0,Math.min(S.exam.questions.length-1,+b.dataset.i));exSave();S.view='exam';render();window.scrollTo(0,0);const h=$('#qT');if(h)h.focus({preventScroll:true})}
+  else if(a==='examFlag'){const X=S.exam,i=X.cur||0,F=X.flag=X.flag||[],k=F.indexOf(i);k<0?F.push(i):F.splice(k,1);exSave();b.setAttribute('aria-pressed',k<0);b.textContent=k<0?'ทำเครื่องหมายแล้ว':'ทำเครื่องหมาย'}
+  else if(a==='examMap'){S.view='examMap';render();window.scrollTo(0,0)}
+  else if(a==='examQuit'){exSave();S.exam=null;S.view='exams';render();window.scrollTo(0,0);toast('เก็บคำตอบไว้แล้ว กลับมาทำต่อได้');poke()}
+  else if(a==='examSend'){const X=S.exam,miss=X.questions.findIndex((q,i)=>X.answers[i]==null);
+    if(miss>=0){X.cur=miss;S.view='exam';render();window.scrollTo(0,0);return}
     if(!confirm('ส่งคำตอบ? ส่งแล้วแก้ไขไม่ได้'))return;S.busy=true;render();
-    try{const j=await api({action:'staffExamSubmit',empId:S.sel.id,pin:S.pin,token:X.token,answers:X.answers});S.exam=null;
+    try{const j=await api({action:'staffExamSubmit',empId:S.sel.id,pin:S.pin,token:X.token,answers:X.answers});ls.set(exKey(),'');S.exRes=Object.assign({},j,{name:X.name});S.exam=null;
       try{S.mine=await api({action:'staffMe',empId:S.sel.id,pin:S.pin})}catch(e){}
-      S.busy=false;done(j.passed?'สอบผ่าน 🎉':'ยังไม่ผ่าน',`ได้ ${j.score}/${j.total} คะแนน (${j.pct}%) · เกณฑ์ผ่าน ${j.passPct}%${j.passed?'':'<br>ทบทวนแล้วสอบซ่อมได้ที่เมนูแบบทดสอบ'}`);clearTimeout(S.doneT);S.doneBack='exams';render()}
-    catch(e){toast('ส่งไม่สำเร็จ: '+e.message);S.busy=false;render()}}
+      S.busy=false;S.view='examDone';render();window.scrollTo(0,0);poke()}
+    catch(e){S.busy=false;if(/หมดเวลาทำแบบทดสอบ/.test(e.message)){ls.set(exKey(),'');S.exam=null;S.view='exams'}render();toast('ส่งไม่สำเร็จ: '+e.message)}}
   else if(a==='stab'){S.shiftTab=b.dataset.k;render()}
   else if(a==='lrTab'){S.lrTab=b.dataset.k;render()}
   else if(a==='lrClear'){S.lr.start='';S.lr.end='';S.lr.half='';render()}
@@ -403,7 +460,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',ev=>{const t=ev.target;poke();
   if(t.dataset.lr&&S.lr){const k=t.dataset.lr;if(k==='file'){S.lrFileObj=t.files&&t.files[0]||null;S.lr.fileName=S.lrFileObj?S.lrFileObj.name:'';render();return}
     S.lr[k]=t.value;if(k==='start'&&(!S.lr.end||S.lr.end<t.value))S.lr.end=t.value;if(k!=='reason')render();return}
-  if(t.dataset.q!==undefined&&S.exam){S.exam.answers[+t.dataset.q]=+t.value;const c=$('#qDone');if(c)c.textContent=S.exam.answers.filter(a=>a!==undefined).length;return}
+  if(t.dataset.q!==undefined&&S.exam){S.exam.answers[+t.dataset.q]=+t.value;exSave();const c=$('#qDone'),w=$('#qBar');if(c)c.textContent=exDone();if(w){w.style.width=exDone()/S.exam.questions.length*100+'%';w.parentNode.setAttribute('aria-valuenow',exDone())}return}
   if(t.dataset.act==='remember'){S.meId=t.checked?S.sel.id:'';ls.set('staff_me',S.meId);toast(t.checked?'จำชื่อไว้แล้ว ครั้งหน้ากด "ฉันคือ…" ได้เลย':'ไม่จำชื่อแล้ว')}
 });
 document.addEventListener('input',ev=>{const t=ev.target;poke();

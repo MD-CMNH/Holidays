@@ -35,7 +35,7 @@ function doGet(e) {
     });
     (data.employees || []).forEach(function (r) { if (r.pinHash) r.pinSet = '1'; delete r.pinHash; });
     if (role !== 'owner') data.questions = []; /* admins never receive the question bank or its answers */
-    return { ok: true, data: data, role: role };
+    return { ok: true, data: data, role: role, ver: 31 };
   });
 }
 
