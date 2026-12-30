@@ -378,7 +378,8 @@ function vExConfig(){
   return `<form class="panel" data-form="examcfg"><h2>เกณฑ์การสอบ</h2><p class="sub">ปรับจำนวนข้อและเกณฑ์ผ่านได้ ระบบจะตรวจตามค่านี้ที่เซิร์ฟเวอร์</p>
   ${E.map((x,i)=>`<div class="box" style="margin-bottom:10px"><input type="hidden" name="key${i}" value="${esc(x.key)}"><div class="grid2">
    ${fld('ชื่อแบบทดสอบ',`<input class="inp" name="name${i}" value="${esc(x.name)}">`,'full')}${fld('จำนวนข้อต่อการสอบ',`<input class="inp" type="number" min="1" name="count${i}" value="${esc(x.count)}">`)}${fld('ผ่านเมื่อได้ (%)',`<input class="inp" type="number" min="1" max="100" name="pass${i}" value="${esc(x.passPct)}">`)}
-   <div class="f full">ผู้สอบ<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${Object.entries(ETYPE).map(([k,l])=>`<label><input type="checkbox" name="aud${i}" value="${k}" ${(x.audience||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div></div></div>`).join('')}
+   <div class="f full">ผู้สอบ<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${Object.entries(ETYPE).map(([k,l])=>`<label><input type="checkbox" name="aud${i}" value="${k}" ${(x.audience||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div>
+   <div class="f full">ต้องสอบผ่านก่อนจึงจะสอบชุดนี้ได้<div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:500">${E.filter(y=>y.key!==x.key).map(y=>`<label><input type="checkbox" name="after${i}" value="${esc(y.key)}" ${(x.after||[]).includes(y.key)?'checked':''}> ${esc(y.name)}</label>`).join('')}</div><span class="hint">ไม่ติ๊กเลย = สอบได้ทันที · ถ้าชุดที่ต้องผ่านก่อนยังไม่มีข้อสอบ พนักงานจะสอบชุดนี้ไม่ได้</span></div></div></div>`).join('')}
   <div class="bar" style="margin:10px 0 0"><button class="btn primary">บันทึกเกณฑ์การสอบ</button></div></form>
   <form class="panel" data-form="praccfg"><h2>แบบประเมินภาคปฏิบัติ</h2><p class="sub">ขึ้นฐานด้วย # ชื่อฐาน | คะแนน แล้วตามด้วยหัวข้อประเมิน บรรทัดละข้อ ขึ้นต้นด้วย - · คะแนนฐานคิดตามสัดส่วนข้อที่ผ่าน · ค่าเริ่มต้นเป็นร่าง ปรับตามหลักสูตรจริง</p>
   <div class="grid2">${fld('คะแนนผ่าน (จากคะแนนรวม)',`<input class="inp" type="number" name="passScore" value="${esc(P.passScore)}">`)}<div class="f">คะแนนรวมตอนนี้<b style="font-size:20px">${(P.stations||[]).reduce((a,s)=>a+n(s.points),0)} คะแนน · ${(P.stations||[]).length} ฐาน</b></div>
@@ -394,7 +395,7 @@ function vExConfig(){
   ${fld('ชื่อหลักสูตร (ค่าเริ่มต้น · เว้นว่าง = ใช้ "หัวข้อที่ผ่าน")',`<input class="inp" name="course" value="${esc(CM().course)}">`,'full')}${fld('ชื่อหน่วยงานใต้ลายเซ็น',`<input class="inp" name="org" value="${esc(CM().org)}">`)}</div>
   <div class="bar" style="margin:14px 0 0"><button class="btn primary">บันทึกแบบ CMCC</button></div></form>`;
 }
-X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i)}));
+X.submit.examcfg=async f=>{const fd2=new FormData(f);const E=exams().map((x,i)=>Object.assign({},x,{name:String(fd2.get('name'+i)||x.name).trim(),count:Math.max(1,n(fd2.get('count'+i))||x.count),passPct:Math.min(100,Math.max(1,n(fd2.get('pass'+i))||x.passPct)),audience:fd2.getAll('aud'+i),after:fd2.getAll('after'+i)}));
   await saveSettings(s=>s.exams=E,'บันทึกเกณฑ์การสอบ')};
 X.submit.praccfg=async f=>{const o=readForm(f),stn=parsePrac(o.text);if(!stn.length)return toast('ใส่อย่างน้อย 1 ฐาน');await saveSettings(s=>s.practical={passScore:n(o.passScore)||80,stations:stn},'บันทึกแบบประเมินภาคปฏิบัติ')};
 X.submit.cmcccfg=async f=>{const o=readForm(f);await saveSettings(s=>s.cmcc={course:o.course,org:o.org||'CMCC by CMNH'},'บันทึกแบบ CMCC')};
