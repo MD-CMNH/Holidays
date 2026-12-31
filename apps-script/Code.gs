@@ -450,7 +450,7 @@ function vacInfo(me, s) {
 }
 
 const DEFAULT_EXAMS = [
-  { key: 'orient_intern', name: 'ปฐมนิเทศ White Note / Sign (นักศึกษาฝึกงาน)', audience: ['intern'], count: 5, passPct: 100, after: [] },
+  { key: 'orient_intern', name: 'ปฐมนิเทศ Vital Sign (นักศึกษาฝึกงาน)', audience: ['intern'], count: 5, passPct: 100, after: [] },
   { key: 'orient_staff', name: 'ปฐมนิเทศพนักงานใหม่', audience: ['staff'], count: 20, passPct: 100, after: [] },
   { key: 'theory', name: 'ภาคทฤษฎี', audience: ['staff', 'intern', 'external'], count: 100, passPct: 80, after: ['orient_staff', 'orient_intern'] }
 ];

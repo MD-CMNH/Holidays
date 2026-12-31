@@ -9,7 +9,7 @@ const APPST={new:'ใหม่',review:'กำลังพิจารณา',in
 const APPC={new:'var(--c-swap)',review:'var(--c-personal)',interview:'var(--c-sale)',hired:'var(--c-vacation)',rejected:'var(--c-unpaid)'};
 const FILEK={photo:'รูปถ่าย',idcard:'สำเนาบัตรประชาชน',education:'วุฒิการศึกษา',other:'เอกสารอื่นๆ'};
 const DEF_EXAMS=[
-  {key:'orient_intern',name:'ปฐมนิเทศ White Note / Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},
+  {key:'orient_intern',name:'ปฐมนิเทศ Vital Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},
   {key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},
   {key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
 const ST=(name,items)=>({name,points:10,items});
@@ -42,7 +42,7 @@ NEW.forEach(t=>{TABLES.push(t);if(!db[t])db[t]=[]});
 HR_TABLES.push('absences','incidents','acks','attempts','practicals','certs');
 {const ms=mergeSettings;mergeSettings=function(x){const o=ms(x),P=o.practical;
   if(P&&!P.ver&&Array.isArray(P.stations)&&P.stations.map(t=>t.name).join('|')===OLD_PRAC.join('|'))o.practical=Object.assign(JSON.parse(JSON.stringify(DEF_PRACTICAL)),{passScore:P.passScore||80});
-  const Cc=o.cert;if(Cc&&Array.isArray(Cc.signers)&&Cc.signers.map(g=>(g.name||'')+'/'+(g.title||'')).join('|')==='/ผู้อำนวยการ|/หัวหน้าฝ่ายบุคคล')o.cert=Object.assign({},Cc,{signers:JSON.parse(JSON.stringify(DEF_CERT.signers))});return o}}
+  const Cc=o.cert;if(Cc&&Array.isArray(Cc.signers)&&Cc.signers.map(g=>(g.name||'')+'/'+(g.title||'')).join('|')==='/ผู้อำนวยการ|/หัวหน้าฝ่ายบุคคล')o.cert=Object.assign({},Cc,{signers:JSON.parse(JSON.stringify(DEF_CERT.signers))});(o.exams||[]).forEach(x=>{if(/White Note \/ Sign/.test(x.name))x.name=x.name.replace('White Note / Sign','Vital Sign')});return o}}
 db.settings=mergeSettings(db.settings);db.logos=db.logos||{};
 REC.push(['absence','ขาด / สาย','absences'],['incident','ผิดระเบียบ / อุบัติการณ์','incidents']);
 Object.assign(TBL,{absence:'absences',incident:'incidents',question:'questions',practical:'practicals',cert:'certs',applicant:'applicants',attempt:'attempts'});

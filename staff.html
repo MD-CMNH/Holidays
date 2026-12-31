@@ -149,7 +149,7 @@ form[data-form=leavereq]{min-width:0;grid-template-columns:minmax(0,1fr)}form[da
 const API_URL='https://script.google.com/macros/s/AKfycbwM2_3rVNY2xS0Qdug65XUf6r6rJoorX4bFTpk2jA7rh11WAW4mGJ9fJ3gicUQwczHc/exec';
 const DEF_COMPANIES=[{code:'CMNH',name:'บริษัทซีเอ็มเอ็นเอช 2012 จำกัด',branches:['สาขา 1','สาขา 2','สาขา 3','สาขา 4']},{code:'TQL',name:'บริษัทแทรงควิลา จำกัด',branches:['สาขา 5 แทรงควิลา']}];
 const DEF_SHIFTS=['เช้า','บ่าย','ดึก','12 ชม. กลางวัน','12 ชม. กลางคืน'];
-const DEF_EXAMS=[{key:'orient_intern',name:'ปฐมนิเทศ White Note / Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},{key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},{key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
+const DEF_EXAMS=[{key:'orient_intern',name:'ปฐมนิเทศ Vital Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},{key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},{key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
 const ABS={absent:'ขาดงาน',late:'มาสาย',early:'กลับก่อนเวลา'};
 const LEAVE={sick:'ลาป่วย',personal:'ลากิจ',vacation:'ลาพักร้อน',maternity:'ลาคลอด',ordain:'ลาบวช',off:'วันหยุด (OFF)',unpaid:'ลาไม่รับค่าจ้าง',other:'ลาอื่นๆ'};
 const $=s=>document.querySelector(s);
@@ -165,7 +165,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 
 let S={skey:ls.get('staff_skey'),co:ls.get('staff_br'),meId:ls.get('staff_me'),emps:[],settings:{},view:'load',sel:null,pin:'',mine:null,q:'',sw:null,gate:'',busy:false};
 const companies=()=>(S.settings.companies&&S.settings.companies.length)?S.settings.companies:DEF_COMPANIES;
-const exams=()=>(S.settings.exams&&S.settings.exams.length)?S.settings.exams:DEF_EXAMS;
+const exams=()=>((S.settings.exams&&S.settings.exams.length)?S.settings.exams:DEF_EXAMS).map(x=>/White Note \/ Sign/.test(x.name)?Object.assign({},x,{name:x.name.replace('White Note / Sign','Vital Sign')}):x);
 const rules=()=>S.settings.rules||null;
 const needAck=()=>{const r=rules();return !!(r&&r.version&&S.mine&&!(S.mine.acks||[]).some(a=>String(a.version)===String(r.version)))};
 const passed=k=>(S.mine&&S.mine.attempts||[]).some(a=>a.exam===k&&String(a.passed)==='1');
