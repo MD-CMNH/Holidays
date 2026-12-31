@@ -354,7 +354,7 @@ function vHolidays(){const e=S.sel,H=((S.mine||{}).holidays||[]).slice().sort((a
 /* ---------- online leave requests ---------- */
 const LR_TYPES=['vacation','off','personal','sick','maternity','ordain'];
 const LR_ST={pending:['รออนุมัติ','var(--orange)'],approved:['อนุมัติแล้ว','var(--green)'],rejected:['ไม่อนุมัติ','var(--red)'],cancelled:['ยกเลิกแล้ว','#CBD5E1']};
-function lrCfg(){const c=S.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:3,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?3:n(c.sickCert),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
+function lrCfg(){const c=S.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:7,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?2:n(c.sickCert),vacMax:c.vacMax===undefined?3:n(c.vacMax),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
 const lrPending=()=>((S.mine&&S.mine.reqs)||[]).filter(r=>r.status==='pending').length;
 function lrCap(){const c=lrCfg(),b=(S.sel&&S.sel.branch)||'';return c.capBranch[b]!==undefined?n(c.capBranch[b]):c.cap}
 function lrDays(a,b){const o=[];if(!a)return o;const d=new Date(a+'T00:00:00'),e=new Date((b&&b>=a?b:a)+'T00:00:00');while(d<=e&&o.length<160){o.push(iso(d));d.setDate(d.getDate()+1)}return o}
@@ -370,12 +370,14 @@ function lrCal(){const busy=(S.mine&&S.mine.busy)||{},cap=lrCap(),f=S.lr||{},sel
   return `<div class="lcal">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<b>${x}</b>`).join('')}${cells.join('')}</div>
   <p class="sub" style="margin:6px 0 0">ตัวเลขบนวัน = จำนวนคนในสาขาที่หยุดแล้ว${cap>0?` · สาขาของคุณหยุดพร้อมกันได้ ${cap} คน/วัน (สีแดง = เต็ม)`:''} · แตะวันเพื่อเลือก</p>`}
 function lrRange(f){const o={day:'numeric',month:'short'},a=new Date(f.start+'T00:00:00'),b=new Date((f.end||f.start)+'T00:00:00');return f.end&&f.end!==f.start?a.toLocaleDateString('th-TH',o)+' – '+b.toLocaleDateString('th-TH',o):a.toLocaleDateString('th-TH',Object.assign({weekday:'short'},o))}
+const lrLong=f=>{const m=lrCfg().vacMax;return f.type==='vacation'&&m>0&&lrDays(f.start,f.end).length>m};
 function lrHint(){const f=S.lr||{},c=lrCfg(),t=f.type,out=[];if(!t)return '';
   const D=lrDays(f.start,f.end),days=f.half?0.5:D.length,q=lrQuota(t),used=lrUsed(t);
   if(D.length)out.push(`รวม <b>${days}</b> วัน`);
   if(q!==undefined&&t!=='off')out.push(`ใช้${LEAVE[t]}ปี ${+String(f.start||today()).slice(0,4)+543} แล้ว ${used} วัน (รวมที่รออนุมัติ) จากสิทธิ์ ${q} วัน${used+days>q?' · <b style="color:var(--red)">เกินสิทธิ์ ส่วนที่เกินอาจไม่ได้รับค่าจ้าง</b>':` · เหลือ ${Math.max(q-used-days,0)} วันหลังรายการนี้`}`);
   if(t!=='sick'&&c.advance[t])out.push(`ต้องยื่นล่วงหน้าอย่างน้อย ${c.advance[t]} วัน`);
-  if(t==='sick')out.push(`ยื่นย้อนหลังได้ · ลาตั้งแต่ ${c.sickCert} วันขึ้นไปควรแนบใบรับรองแพทย์`);
+  if(lrLong(f))out.push(`<b style="color:var(--red)">ลาพักร้อนได้ครั้งละไม่เกิน ${c.vacMax} วัน เลือกวันใหม่</b>`);else if(t==='vacation'&&c.vacMax)out.push(`ลาได้ครั้งละไม่เกิน ${c.vacMax} วัน`);
+  if(t==='sick')out.push(`ยื่นย้อนหลังได้ · ลาตั้งแต่ ${c.sickCert} วันขึ้นไปต้องมีใบรับรองแพทย์`);
   if(t==='maternity')out.push('แนบใบรับรองแพทย์หรือใบนัดคลอด');
   if(t==='ordain')out.push(`ลาบวชได้ไม่เกิน ${c.ordain.days} วัน${c.ordain.paid?' ได้รับค่าจ้าง':' ไม่ได้รับค่าจ้าง'}${c.ordain.once?' ใช้สิทธิ์ได้ 1 ครั้ง':''} · ต้องทำงานครบ ${c.ordain.minYears} ปี`);
   const busy=(S.mine&&S.mine.busy)||{},cap=lrCap();
@@ -508,7 +510,7 @@ document.addEventListener('keydown',ev=>{if(S.view!=='pin')return;poke();
 document.addEventListener('submit',async ev=>{ev.preventDefault();poke();const f=ev.target,o={};new FormData(f).forEach((v,k)=>o[k]=String(v).trim());
   if(f.dataset.form==='gate'){S.skey=o.skey;ls.set('staff_skey',S.skey);S.gate='';$('#view').innerHTML='<div class="panel center">กำลังตรวจสอบ…</div>';return load()}
   if(f.dataset.form==='exam')return;
-  if(f.dataset.form==='leavereq'){const L=S.lr;if(!L.start)return toast('เลือกวันที่');S.busy=true;render();
+  if(f.dataset.form==='leavereq'){const L=S.lr;if(!L.start)return toast('เลือกวันที่');if(lrLong(L))return toast(`ลาพักร้อนได้ครั้งละไม่เกิน ${lrCfg().vacMax} วัน`);S.busy=true;render();
     try{const file=await lrFile(S.lrFileObj);
       await api({action:'staffLeaveReq',empId:S.sel.id,pin:S.pin,type:L.type,start:L.start,end:L.end||L.start,half:L.half,reason:L.reason||'',file});
       const d=L.half?0.5:lrDays(L.start,L.end).length,sum=`${LEAVE[L.type]} ${fd(L.start)}${L.end&&L.end!==L.start?' – '+fd(L.end):''} · ${d} วัน`;

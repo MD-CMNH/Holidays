@@ -341,8 +341,8 @@ function staff(body) {
 
 /* ---------- online leave requests ---------- */
 const LEAVE_T = { vacation: 'ลาพักร้อน', off: 'วันหยุด (OFF)', personal: 'ลากิจ', sick: 'ลาป่วย', maternity: 'ลาคลอด', ordain: 'ลาบวช' };
-const LR_DEF = { cap: 1, capBranch: {}, advance: { vacation: 7, off: 7, personal: 3, maternity: 30, ordain: 30 }, capTypes: ['vacation', 'off', 'personal', 'ordain'], sickCert: 3, ordain: { days: 15, paid: true, minYears: 1, once: true } };
-function lrCfg(s) { const c = s.leaveReq || {}; return { cap: c.cap === undefined ? LR_DEF.cap : Number(c.cap), capBranch: c.capBranch || {}, advance: Object.assign({}, LR_DEF.advance, c.advance || {}), capTypes: c.capTypes || LR_DEF.capTypes, sickCert: c.sickCert === undefined ? LR_DEF.sickCert : Number(c.sickCert), ordain: Object.assign({}, LR_DEF.ordain, c.ordain || {}) }; }
+const LR_DEF = { cap: 1, capBranch: {}, advance: { vacation: 7, off: 7, personal: 7, maternity: 30, ordain: 30 }, capTypes: ['vacation', 'off', 'personal', 'ordain'], sickCert: 2, vacMax: 3, ordain: { days: 15, paid: true, minYears: 1, once: true } };
+function lrCfg(s) { const c = s.leaveReq || {}; return { cap: c.cap === undefined ? LR_DEF.cap : Number(c.cap), capBranch: c.capBranch || {}, advance: Object.assign({}, LR_DEF.advance, c.advance || {}), capTypes: c.capTypes || LR_DEF.capTypes, sickCert: c.sickCert === undefined ? LR_DEF.sickCert : Number(c.sickCert), vacMax: c.vacMax === undefined ? LR_DEF.vacMax : Number(c.vacMax), ordain: Object.assign({}, LR_DEF.ordain, c.ordain || {}) }; }
 function lrDays(a, b) { const out = [], d = new Date(a + 'T00:00:00Z'), e = new Date((b || a) + 'T00:00:00Z'); while (d <= e && out.length < 400) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); } return out; }
 /* how many people of the branch are off on each day (counts only, no names) */
 function branchBusy(read, emps, me, skipId) {
@@ -367,6 +367,7 @@ function leaveRequest(body, me, emps, read, base, audit, who, clean, day) {
   const days = half ? 0.5 : dates.length;
   const lead = Math.round((new Date(start + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 864e5);
   if (type !== 'sick' && lead < 0) throw new Error('ยื่นย้อนหลังได้เฉพาะลาป่วย ประเภทอื่นติดต่อ HR');
+  if (type === 'vacation' && c.vacMax > 0 && days > c.vacMax) throw new Error('ลาพักร้อนได้ครั้งละไม่เกิน ' + c.vacMax + ' วัน');
   const adv = Number(c.advance[type] || 0);
   if (type !== 'sick' && lead < adv) throw new Error(LEAVE_T[type] + 'ต้องยื่นล่วงหน้าอย่างน้อย ' + adv + ' วัน หากจำเป็นเร่งด่วนติดต่อ HR');
   const mine = read('leavereqs').filter(function (r) { return r.empId === me.id && (r.status === 'pending' || r.status === 'approved'); });
@@ -442,7 +443,7 @@ function vacInfo(me, s) {
     let y = now.getFullYear() - st.getFullYear();
     const md = (now.getMonth() - st.getMonth()) * 100 + (now.getDate() - st.getDate());
     if (md < 0) y--;
-    const rules = (s.vacationRules || [{ min: 0, days: 0 }, { min: 1, days: 6 }, { min: 3, days: 8 }, { min: 5, days: 10 }]).slice().sort(function (a, b) { return a.min - b.min; });
+    const rules = (s.vacationRules || [{ min: 0, days: 0 }, { min: 1, days: 6 }, { min: 3, days: 7 }, { min: 5, days: 10 }]).slice().sort(function (a, b) { return a.min - b.min; });
     rules.forEach(function (r) { if (y >= Number(r.min)) ent = Number(r.days); });
   }
   const q = s.quota || {};

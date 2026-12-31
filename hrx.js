@@ -1050,7 +1050,7 @@ TABLES.push('leavereqs');if(!db.leavereqs)db.leavereqs=[];HR_TABLES.push('leaver
 LEAVE.ordain='ลาบวช';LCOLOR.ordain='var(--c-other)';
 const LRT={vacation:'ลาพักร้อน',off:'วันหยุด (OFF)',personal:'ลากิจ',sick:'ลาป่วย',maternity:'ลาคลอด',ordain:'ลาบวช'};
 const LRS={pending:['รออนุมัติ','var(--c-personal)'],approved:['อนุมัติแล้ว','var(--c-vacation)'],rejected:['ไม่อนุมัติ','var(--c-sick)'],cancelled:['พนักงานยกเลิก','var(--c-unpaid)']};
-function lrC(){const c=db.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:3,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?3:n(c.sickCert),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
+function lrC(){const c=db.settings.leaveReq||{};return {cap:c.cap===undefined?1:n(c.cap),capBranch:c.capBranch||{},advance:Object.assign({vacation:7,off:7,personal:7,maternity:30,ordain:30},c.advance||{}),capTypes:c.capTypes||['vacation','off','personal','ordain'],sickCert:c.sickCert===undefined?2:n(c.sickCert),vacMax:c.vacMax===undefined?3:n(c.vacMax),ordain:Object.assign({days:15,paid:true,minYears:1,once:true},c.ordain||{})}}
 const lrReqs=()=>db.leavereqs||[];
 const lrPend=()=>lrReqs().filter(r=>r.status==='pending'&&(!emp(r.empId)||inCo(emp(r.empId)))).length;
 const lrOver=(a1,a2,b1,b2)=>!(String(a2||a1)<String(b1)||String(a1)>String(b2||b1));
@@ -1063,6 +1063,7 @@ function lrQuotaTxt(r){const e=emp(r.empId);if(!e||r.type==='off')return '';cons
   const after=used+(r.status==='approved'?0:n(r.days));return `ใช้${LEAVE[r.type]}ปี ${be(+String(r.start).slice(0,4))} แล้ว ${fmt(used)} วัน · ถ้าอนุมัติรวม ${fmt(after)}/${q} วัน${after>q?' <b class="over">เกินสิทธิ์</b>':''}`}
 function lrWarn(r){const c=lrC(),w=[];
   if(r.type==='sick'&&n(r.days)>=c.sickCert&&!r.fileUrl)w.push(`ลาป่วย ${fmt(n(r.days))} วัน ยังไม่ได้แนบใบรับรองแพทย์`);
+  if(r.type==='vacation'&&c.vacMax>0&&n(r.days)>c.vacMax)w.push(`ลาพักร้อน ${fmt(n(r.days))} วัน เกินครั้งละ ${c.vacMax} วัน`);
   if(r.type==='maternity'&&!r.fileUrl)w.push('ยังไม่ได้แนบใบรับรองแพทย์ / ใบนัด');
   const cap=c.capBranch[r.branch||'']!==undefined?n(c.capBranch[r.branch||'']):c.cap,o=lrOthers(r);
   if(c.capTypes.includes(r.type)&&cap>0&&o.length>=cap)w.push(`มีคนในสาขาหยุดช่วงเดียวกัน ${o.length} คน (โควตา ${cap})`);return w}
@@ -1075,6 +1076,7 @@ X.views.leavereqs=function(){const f=st.lrF||'pending',br=st.lrB||'',own=isOwner
   let L=lrReqs().filter(r=>{const e=emp(r.empId);return (!e||inCo(e))&&(!br||(e?e.branch:r.branch)===br)&&(f==='all'?String(r.start).slice(0,4)===String(st.year)||r.status==='pending':r.status==='pending')});
   L.sort((a,b)=>f==='pending'?String(a.start).localeCompare(String(b.start)):String(b.createdAt).localeCompare(String(a.createdAt)));
   return `<h2>คำขอลา / จองวันหยุด</h2><p class="sub">พนักงานยื่นจากแอปพนักงาน · อนุมัติแล้วระบบบันทึกเป็นการลาและหักสิทธิ์ให้อัตโนมัติ (วันหยุด OFF ไม่หักสิทธิ์ลา)</p>
+  ${own&&!db.settings.leavePolicy?`<div class="panel"><h3 style="margin:0 0 6px">กติกาวันลาใหม่ รอใช้งาน</h3><ul style="margin:0 0 12px;padding-left:20px;line-height:1.7"><li>ลากิจ 3 วัน/ปี แจ้งก่อน 7 วัน</li><li>ลาพักร้อน ครบ 1 ปี 6 วัน · ครบ 3 ปี 7 วัน · ครบ 5 ปี 10 วัน ลาได้ครั้งละไม่เกิน 3 วัน</li><li>ลาป่วย 30 วัน/ปี ลาตั้งแต่ 2 วันต้องมีใบรับรองแพทย์</li></ul><button type="button" class="btn primary" data-act="lrPolicy">ใช้กติกานี้</button></div>`:''}
   <div class="bar"><div class="seg"><button type="button" data-act="lrF" data-k="pending" aria-pressed="${f==='pending'}">รออนุมัติ (${lrPend()})</button><button type="button" data-act="lrF" data-k="all" aria-pressed="${f==='all'}">ทั้งหมดปี ${be(st.year)}</button></div>
   <select class="inp" data-act="lrB" aria-label="สาขา" style="max-width:220px">${branchOpts(br)}</select></div>
   <div class="list">${L.map(r=>{const e=emp(r.empId),S2=LRS[r.status]||[r.status,'var(--c-unpaid)'],o=lrOthers(r),w=r.status==='pending'?lrWarn(r):[],qt=lrQuotaTxt(r);
@@ -1090,6 +1092,7 @@ X.views.leavereqs=function(){const f=st.lrF||'pending',br=st.lrB||'',own=isOwner
   <form data-form="lrset" class="grid" style="margin-top:12px">
     ${fld('หยุดพร้อมกันได้ต่อสาขาต่อวัน (คน, 0 = ไม่จำกัด)',`<input class="inp" type="number" min="0" name="cap" value="${c.cap}">`)}
     ${fld('ลาป่วยกี่วันขึ้นไปต้องมีใบรับรองแพทย์',`<input class="inp" type="number" min="1" name="sickCert" value="${c.sickCert}">`)}
+    ${fld('ลาพักร้อนได้ครั้งละไม่เกิน (วัน, 0 = ไม่จำกัด)',`<input class="inp" type="number" min="0" name="vacMax" value="${c.vacMax}">`)}
     ${fld('โควตาแยกสาขา (บรรทัดละ สาขา=จำนวนคน)',`<textarea class="inp" name="capBranch" rows="3" placeholder="สาขาหางดง=2">${esc(Object.entries(c.capBranch).map(([k,v])=>k+'='+v).join('\n'))}</textarea>`,'full')}
     ${['vacation','off','personal','maternity','ordain'].map(k=>fld(`${LRT[k]} ต้องยื่นล่วงหน้า (วัน)`,`<input class="inp" type="number" min="0" name="adv_${k}" value="${n(c.advance[k])}">`)).join('')}
     ${fld('ประเภทที่นับโควตาสาขา',`<div>${['vacation','off','personal','ordain','sick','maternity'].map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" name="ct_${k}" ${c.capTypes.includes(k)?'checked':''}> ${LRT[k]}</label>`).join('')}</div>`,'full')}
@@ -1121,6 +1124,7 @@ X.submit.lrdecide=async f=>{const o=readForm(f),r=lrReqs().find(x=>x.id===f.data
 X.submit.lrset=async f=>{const o=readForm(f),fd2=new FormData(f);const capBranch={};String(o.capBranch||'').split('\n').forEach(l=>{const p=l.split('=');if(p.length===2&&p[0].trim())capBranch[p[0].trim()]=n(p[1])});
   const advance={};['vacation','off','personal','maternity','ordain'].forEach(k=>advance[k]=n(o['adv_'+k]));
   const capTypes=['vacation','off','personal','ordain','sick','maternity'].filter(k=>fd2.get('ct_'+k));
-  await saveSettings(s=>{s.leaveReq={cap:n(o.cap),capBranch,advance,capTypes,sickCert:n(o.sickCert)||3,ordain:{days:n(o.ordDays),minYears:n(o.ordYears),paid:o.ordPaid==='1',once:o.ordOnce==='1'}}},'บันทึกการตั้งค่าการขอลา')};
+  await saveSettings(s=>{s.leaveReq={cap:n(o.cap),capBranch,advance,capTypes,sickCert:n(o.sickCert)||2,vacMax:n(o.vacMax),ordain:{days:n(o.ordDays),minYears:n(o.ordYears),paid:o.ordPaid==='1',once:o.ordOnce==='1'}}},'บันทึกการตั้งค่าการขอลา')};
+X.act.lrPolicy=()=>saveSettings(s=>{const c=lrC();s.quota=Object.assign({},s.quota,{sick:30,personal:3});s.vacationRules=[{min:0,days:0},{min:1,days:6},{min:3,days:7},{min:5,days:10}];s.leaveReq=Object.assign({},c,{advance:Object.assign({},c.advance,{personal:7}),sickCert:2,vacMax:3});s.leavePolicy='2569-12'},'ตั้งกติกาวันลา');
 X.labels.leavereq=r=>`คำขอ${LRT[r.type]||r.type} ${ename(r.empId)} ${fd(r.start)}`;
 })();
