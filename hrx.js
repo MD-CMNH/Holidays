@@ -8,10 +8,12 @@ const ACOLOR={absent:'var(--c-warn)',late:'var(--c-personal)',early:'var(--c-oth
 const APPST={new:'ใหม่',review:'กำลังพิจารณา',interview:'นัดสัมภาษณ์',hired:'รับเข้าทำงานแล้ว',rejected:'ไม่ผ่าน'};
 const APPC={new:'var(--c-swap)',review:'var(--c-personal)',interview:'var(--c-sale)',hired:'var(--c-vacation)',rejected:'var(--c-unpaid)'};
 const FILEK={photo:'รูปถ่าย',idcard:'สำเนาบัตรประชาชน',education:'วุฒิการศึกษา',other:'เอกสารอื่นๆ'};
+/* interns once had their own 5-question set; they now take orient_staff like everyone else */
+const hasIntern=L=>(L||[]).some(x=>x.key==='orient_intern');
+const exNorm=L=>!hasIntern(L)?L:L.filter(x=>x.key!=='orient_intern').map(x=>Object.assign({},x,{after:(x.after||[]).filter(k=>k!=='orient_intern')},x.key==='orient_staff'?{audience:[...new Set((x.audience||[]).concat('intern'))]}:{}));
 const DEF_EXAMS=[
-  {key:'orient_intern',name:'ปฐมนิเทศ Vital Sign (นักศึกษาฝึกงาน)',audience:['intern'],count:5,passPct:100,after:[]},
-  {key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff'],count:20,passPct:100,after:[]},
-  {key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff','orient_intern']}];
+  {key:'orient_staff',name:'ปฐมนิเทศพนักงานใหม่',audience:['staff','intern'],count:20,passPct:100,after:[]},
+  {key:'theory',name:'ภาคทฤษฎี',audience:['staff','intern','external'],count:100,passPct:80,after:['orient_staff']}];
 const ST=(name,items)=>({name,points:10,items});
 /* ภาคปฏิบัติ 10 ฐาน ตามที่ประชุม (กระดาน): อุปกรณ์, V/S+GCS, O2, Suction+Feed, เคลื่อนย้าย/จัดท่า, ห้ามเลือด, อาบน้ำ, บริการ, สื่อสาร, ป้องกันการติดเชื้อ */
 const DEF_PRACTICAL={ver:2,passScore:80,stations:[
@@ -42,7 +44,7 @@ NEW.forEach(t=>{TABLES.push(t);if(!db[t])db[t]=[]});
 HR_TABLES.push('absences','incidents','acks','attempts','practicals','certs');
 {const ms=mergeSettings;mergeSettings=function(x){const o=ms(x),P=o.practical;
   if(P&&!P.ver&&Array.isArray(P.stations)&&P.stations.map(t=>t.name).join('|')===OLD_PRAC.join('|'))o.practical=Object.assign(JSON.parse(JSON.stringify(DEF_PRACTICAL)),{passScore:P.passScore||80});
-  const Cc=o.cert;if(Cc&&Array.isArray(Cc.signers)&&Cc.signers.map(g=>(g.name||'')+'/'+(g.title||'')).join('|')==='/ผู้อำนวยการ|/หัวหน้าฝ่ายบุคคล')o.cert=Object.assign({},Cc,{signers:JSON.parse(JSON.stringify(DEF_CERT.signers))});(o.exams||[]).forEach(x=>{if(/White Note \/ Sign/.test(x.name))x.name=x.name.replace('White Note / Sign','Vital Sign')});return o}}
+  const Cc=o.cert;if(Cc&&Array.isArray(Cc.signers)&&Cc.signers.map(g=>(g.name||'')+'/'+(g.title||'')).join('|')==='/ผู้อำนวยการ|/หัวหน้าฝ่ายบุคคล')o.cert=Object.assign({},Cc,{signers:JSON.parse(JSON.stringify(DEF_CERT.signers))});X.exOld=!(x&&x.exams&&x.exams.length)||hasIntern(x.exams);o.exams=exNorm(o.exams);return o}}
 db.settings=mergeSettings(db.settings);db.logos=db.logos||{};
 REC.push(['absence','ขาด / สาย','absences'],['incident','ผิดระเบียบ / อุบัติการณ์','incidents']);
 Object.assign(TBL,{absence:'absences',incident:'incidents',question:'questions',practical:'practicals',cert:'certs',applicant:'applicants',attempt:'attempts'});
@@ -333,7 +335,7 @@ X.views.exams=function(){
 X.act.exTab=b=>{st.exTab=b.dataset.k;render()};
 function vExStatus(){
   const E=filteredEmps().filter(e=>e.status!=='resigned');
-  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% → เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 ฐาน (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ปฐมนิเทศ White Note / Sign ${esc(exOf('orient_intern')?.count||5)} ข้อ ต้องผ่าน ถ้าต้องการเกียรติบัตรจึงสอบทฤษฎีและปฏิบัติต่อ · ภาคปฏิบัติสอบซ้ำปีละ 1 ครั้ง (ระบบขึ้นป้าย "ครบกำหนดสอบประจำปี" เมื่อผ่านครั้งล่าสุดเกิน 1 ปี) · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
+  return `<h2>ผลการสอบและการประเมิน</h2><p class="sub">พนักงานและนักศึกษาฝึกงาน: ปฐมนิเทศ ${esc(exOf('orient_staff')?.count||20)} ข้อ ต้องผ่าน ${esc(exOf('orient_staff')?.passPct||100)}% · พนักงาน: เดือนที่ 3 สอบทฤษฎี ${esc(exOf('theory')?.count||100)} ข้อ → ภาคปฏิบัติ 10 ฐาน (ผ่าน ${esc(S().practical?.passScore||80)} คะแนน) ต้องผ่านทั้งสองส่วน · นักศึกษาฝึกงาน: ถ้าต้องการเกียรติบัตรจึงสอบทฤษฎีและปฏิบัติต่อ · ภาคปฏิบัติสอบซ้ำปีละ 1 ครั้ง (ระบบขึ้นป้าย "ครบกำหนดสอบประจำปี" เมื่อผ่านครั้งล่าสุดเกิน 1 ปี) · สอบซ่อมได้ไม่จำกัด ระบบบันทึกเดือนที่สอบผ่านไว้ใช้ประกอบการปรับเงินเดือน</p>
   <div class="bar">${searchBar()}</div>
   <div class="panel scroll" style="padding:0"><table class="mini" style="border:0"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th>เริ่มงาน</th><th>ปฐมนิเทศ</th><th>ทฤษฎี</th><th>ปฏิบัติ</th><th>ผลรวม</th><th></th></tr></thead><tbody>
   ${E.map(e=>{const s=evalState(e),m3=e.startDate?addMonths(e.startDate,2):'';return `<tr><td><button type="button" class="btn small" data-act="detail" data-id="${e.id}" style="box-shadow:none">${esc(e.nick||e.name)}</button><div class="emeta">${esc(e.branch||'')}</div></td><td>${esc(ETYPE[etype(e)])}</td><td>${fd(e.startDate)}${etype(e)==='staff'&&m3&&!s.th.pass?`<div class="hint">เดือนที่ 3 เริ่ม ${fd(m3)}</div>`:''}</td>
@@ -390,7 +392,7 @@ function xOpen(P){xF=P;const d=$('#dlg'),safe=(window.SRV_VER||0)>=31,th=exOf('t
   ${pre.length?ck('open',0,0,'ให้สอบภาคทฤษฎีได้เลย',`ไม่ต้องสอบผ่าน ${pre.map(x=>esc(x.name)).join(' / ')} ก่อน${empty.length?`<br>ตอนนี้คลัง ${empty.map(x=>esc(x.name)).join(' / ')} ยังว่าง ถ้าไม่ติ๊ก พนักงานกลุ่มนั้นจะยังสอบภาคทฤษฎีไม่ได้`:''}`):''}</div>
   <div class="mfoot"><button type="button" class="btn" data-act="closeAll">ยกเลิก</button><button class="btn primary">นำเข้า</button></div></form>`;if(!d.open)d.showModal()}
 X.submit.xfile=async f=>{const o=readForm(f),P=xF;if(!P)return;let ops=[];const log=[];P.banks.forEach((b,i)=>{if(o['b'+i]){ops=ops.concat(b.ops);log.push(`${b.name} เพิ่ม ${b.add} แก้ ${b.upd}`)}});
-  if((o.prac&&P.stations)||o.open){const s=clone(db.settings);if(o.prac&&P.stations){s.practical={passScore:n((s.practical||DEF_PRACTICAL).passScore)||80,review:P.review||{},stations:P.stations};log.push(`ภาคปฏิบัติ ${P.stations.length} สถานี`)}
+  if((o.prac&&P.stations)||o.open||(log.length&&X.exOld)){if(X.exOld)log.push('บันทึกเกณฑ์การสอบ');const s=clone(db.settings);if(o.prac&&P.stations){s.practical={passScore:n((s.practical||DEF_PRACTICAL).passScore)||80,review:P.review||{},stations:P.stations};log.push(`ภาคปฏิบัติ ${P.stations.length} สถานี`)}
     if(o.open){s.exams=clone(exams());s.exams.find(x=>x.key==='theory').after=[];log.push('เปิดสอบภาคทฤษฎีได้เลย')}ops.push({action:'upsert',table:'settings',row:{id:'main',json:JSON.stringify(s)}})}
   if(!log.length)return toast('เลือกอย่างน้อย 1 รายการ');if(!ops.length){$('#dlg').close();return toast('ข้อสอบในคลังตรงกับไฟล์อยู่แล้ว')}
   $('#dlg').close();if(await commit(ops.concat(auditOp('นำเข้าไฟล์ข้อสอบ: '+log.join(' · '))))){xF=null;st.bank=P.banks[0]?P.banks[0].k:st.bank;render();toast('นำเข้าแล้ว: '+log.join(' · '))}};
