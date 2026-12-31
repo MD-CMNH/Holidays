@@ -372,14 +372,14 @@ X.submit.question=async f=>{const o=readForm(f),id=f.dataset.id,old=id?db.questi
 let xF=null;const xNorm=t=>String(t||'').replace(/\s+/g,'');
 X.act.xFile=()=>{if(!isOwner())return toast('ต้องใช้รหัสเจ้าของระบบ');const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.hidden=true;i.id='xFileIn';const o=$('#xFileIn');if(o)o.remove();document.body.appendChild(i);i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;
   try{xOpen(xPlan(JSON.parse(await f.text())))}catch(e){toast('อ่านไฟล์ไม่ได้: '+(e instanceof SyntaxError?'ไม่ใช่ไฟล์ข้อสอบ':e.message))}};i.click()};
-function xPlan(j){if(!j||j.type!=='cmnh-exam')throw new Error('ไม่ใช่ไฟล์ข้อสอบ');const now=new Date().toISOString(),out={banks:[],stations:null};
+function xPlan(j){if(!j||!/^cmnh-exam2?$/.test(j.type))throw new Error('ไม่ใช่ไฟล์ข้อสอบ');const now=new Date().toISOString(),out={banks:[],stations:null};
   Object.entries(j.banks||{}).forEach(([k,L])=>{const ex=exOf(k);if(!ex)throw new Error('ไม่พบชุดสอบ '+k);let add=0,upd=0,same=0;const ops=[];
     L.forEach((q,i)=>{const c=q.c.map(String),a=n(q.a);if(!q.t||c.length<2||c.length>5||!(a>=1&&a<=c.length))throw new Error(`ข้อ ${i+1} ไม่ครบ`);
       const v={text:q.t,ans:String(a)};[1,2,3,4,5].forEach(x=>v['c'+x]=c[x-1]||'');
-      const M=db.questions.filter(o=>o.bank===k&&xNorm(o.text)===xNorm(q.t));
+      const M=db.questions.filter(o=>o.bank===k&&(xNorm(o.text)===xNorm(q.t)||q.was&&xNorm(o.text)===xNorm(q.was)));
       if(!M.length){add++;ops.push({action:'upsert',table:'questions',row:Object.assign({id:uid()+i,bank:k,set:'',active:'1',createdAt:now},v)});return}
       let ch=false;M.forEach(o=>{if(Object.keys(v).some(x=>String(o[x]??'')!==v[x])){ch=true;ops.push({action:'upsert',table:'questions',row:Object.assign({},o,v,{updatedAt:now})})}});ch?upd++:same++});
-    const T=new Set(L.map(q=>xNorm(q.t)));out.banks.push({k,name:ex.name,total:L.length,add,upd,same,ops,other:db.questions.filter(o=>o.bank===k&&o.active!=='0'&&!T.has(xNorm(o.text))).length})});
+    const T=new Set(L.flatMap(q=>[q.t,q.was].filter(Boolean).map(xNorm)));out.banks.push({k,name:ex.name,total:L.length,add,upd,same,ops,other:db.questions.filter(o=>o.bank===k&&o.active!=='0'&&!T.has(xNorm(o.text))).length})});
   if(j.practical){const s=parsePrac(pracText(j.practical));if(!s.length)throw new Error('ไม่พบสถานีภาคปฏิบัติ');out.stations=s;out.review=rvKeep({stations:s,review:j.practical.review||{}},s)}
   if(!out.banks.length&&!out.stations)throw new Error('ไฟล์ว่าง');return out}
 function xOpen(P){xF=P;const d=$('#dlg'),safe=(window.SRV_VER||0)>=31,th=exOf('theory'),B=P.banks.find(x=>x.k==='theory'),pre=B&&th?(th.after||[]).map(exOf).filter(Boolean):[],empty=pre.filter(x=>!db.questions.some(q=>q.bank===x.key&&q.active!=='0'));d.className='';

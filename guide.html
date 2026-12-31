@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<title>วิธีใช้แอปพนักงาน</title>
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F1F5F9;color:#0F172A;font:17px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif}
+.page{max-width:980px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.bar a,.bar button{font:inherit;font-weight:600;border:1px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:12px;padding:10px 16px;text-decoration:none;cursor:pointer;min-height:46px}.bar .p{background:#0F766E;border-color:#0F766E;color:#fff}
+h1,h2{font-family:Mitr,sans-serif;font-weight:600;margin:0;line-height:1.25}
+.top{display:flex;align-items:center;gap:18px;background:#0F766E;color:#fff;border-radius:20px;padding:18px 20px}
+.top>div:first-child{flex:1}.top h1{font-size:30px}.top p{margin:6px 0 0;font-size:18px}
+.qr{background:#fff;color:#0F172A;border-radius:14px;padding:8px;text-align:center;font-size:14px;font-weight:600;flex:none}.qr svg{display:block;width:120px;height:120px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.c{background:#fff;border:1px solid #CBD5E1;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.c .im{height:230px;background:#CCFBF1;padding:12px 12px 0;display:flex;justify-content:center;overflow:hidden}.c img{width:auto;height:290px;border-radius:12px 12px 0 0;box-shadow:0 2px 10px rgba(15,23,42,.22);object-fit:cover;object-position:top}
+.c .t{padding:12px 14px 14px}.c h2{font-size:20px;display:flex;gap:9px;align-items:center;margin-bottom:6px}.c h2 i{flex:none;width:32px;height:32px;border-radius:50%;background:#0F766E;color:#fff;font-style:normal;display:grid;place-items:center;font-size:18px}
+ol{margin:0;padding-left:22px}li{margin:2px 0}
+.help{background:#FEF3C7;border:1px solid #F59E0B;border-radius:18px;padding:12px 18px}.help h2{font-size:20px;margin-bottom:4px}.help ul{margin:0;padding-left:20px;columns:2;column-gap:30px}.help li{break-inside:avoid}
+@media screen and (max-width:760px){.g{grid-template-columns:1fr}.help ul{columns:1}.top{flex-wrap:wrap}.qr{display:none}.c .im{height:300px}.c img{height:370px}}
+@page{size:A4;margin:8mm}
+@media print{body{background:#fff;font-size:14px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.page{padding:1px;max-width:none}.top{padding:12px 16px}.top h1{font-size:25px}.top p{font-size:14px}.qr svg{width:92px;height:92px}.qr{font-size:11px}.g{gap:9px;margin:9px 0}.c{break-inside:avoid}.c .im{height:222px;padding-top:9px}.c img{height:275px}.c .t{padding:8px 10px 9px}.c h2{font-size:17px;margin-bottom:3px}.c h2 i{width:25px;height:25px;font-size:14px}.help{padding:8px 14px}.help h2{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar"><a href="staff.html">‹ กลับไปที่แอป</a><button type="button" class="p" onclick="print()">พิมพ์ / บันทึก PDF</button></div>
+  <div class="top"><div><h1>วิธีใช้แอปพนักงาน</h1><p>ลงเวลา ขอลา แลกเวร และทำข้อสอบ ได้ในมือถือเครื่องเดียว</p></div><div class="qr"><div id="qr"></div>สแกนเปิดแอป</div></div>
+  <div class="g">
+    <section class="c"><div class="im"><img src="forms/guide/pick.webp" alt="หน้าเลือกชื่อ"></div><div class="t"><h2><i>1</i>เข้าแอป</h2><ol><li>สแกน QR ด้านบน</li><li>ใส่ <b>รหัสแอป</b> จาก HR (ใส่ครั้งแรกครั้งเดียว)</li><li>แตะ <b>ชื่อตัวเอง</b> แล้วใส่ <b>PIN ของตัวเอง</b></li></ol></div></section>
+    <section class="c"><div class="im"><img src="forms/guide/punch.webp" alt="หน้าลงเวลา"></div><div class="t"><h2><i>2</i>ลงเวลา</h2><ol><li>กดปุ่มเขียว <b>ลงเวลาเข้า-ออกงาน</b></li><li>มาถึง กด <b>เข้างาน</b></li><li>เลิกงาน กด <b>ออกงาน</b></li></ol></div></section>
+    <section class="c"><div class="im"><img src="forms/guide/leave.webp" alt="หน้าขอลา"></div><div class="t"><h2><i>3</i>ขอลา / จองวันหยุด</h2><ol><li>เลือกว่าลาแบบไหน</li><li>แตะ <b>วันแรก</b> แล้วแตะ <b>วันสุดท้าย</b></li><li>กดส่งคำขอ แล้วรอ HR อนุมัติ</li></ol></div></section>
+    <section class="c"><div class="im"><img src="forms/guide/swap.webp" alt="หน้าแลกเวร"></div><div class="t"><h2><i>4</i>แลกเวร / แทนเวร</h2><ol><li>เลือกเพื่อน</li><li>ตอบทีละข้อ ว่าวันไหน เวรไหน</li><li>อ่านสรุปให้ตรง แล้วกด <b>ถูกต้อง บันทึก</b></li></ol></div></section>
+    <section class="c"><div class="im"><img src="forms/guide/exam.webp" alt="หน้าทำข้อสอบ"></div><div class="t"><h2><i>5</i>ทำข้อสอบ</h2><ol><li>กด <b>แบบทดสอบ</b> แล้วกดเริ่ม</li><li>แตะคำตอบ แล้วกด <b>ข้อถัดไป</b></li><li>ครบแล้วกด <b>ส่งคำตอบ</b> (ก่อนส่งย้อนไปแก้ได้)</li></ol></div></section>
+    <section class="c"><div class="im"><img src="forms/guide/menu.webp" alt="หน้าเมนู"></div><div class="t"><h2><i>6</i>ดูข้อมูลของตัวเอง</h2><ol><li><b>ประวัติของฉัน</b> ดูเวลาและวันลา</li><li><b>วันหยุดประจำปี</b> ดูวันหยุดบริษัท</li><li><b>ผลประเมิน / เกียรติบัตร</b> ดูผลสอบ</li></ol></div></section>
+  </div>
+  <div class="help"><h2>ติดตรงไหน ดูตรงนี้</h2><ul><li><b>ตัวหนังสือเล็ก</b> กดปุ่ม "ก+ ตัวใหญ่" มุมบนขวา</li><li><b>ลืม PIN</b> แจ้ง HR ให้ตั้งใหม่</li><li><b>รหัสแอปกับ PIN คนละตัวกัน</b> รหัสแอปใช้เหมือนกันทุกคน PIN เป็นของตัวเอง ห้ามบอกใคร</li><li><b>กดแล้วไม่ไป</b> เช็กอินเทอร์เน็ต แล้วปิดเปิดแอปใหม่</li><li><b>ข้อมูลไม่ตรง</b> แจ้ง HR</li><li><b>ใช้เครื่องร่วมกัน</b> เสร็จแล้วกด "เปลี่ยนคน" ทุกครั้ง</li></ul></div>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script>try{const q=qrcode(0,'M');q.addData('https://md-cmnh.github.io/Holidays/staff.html');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){document.querySelector('.qr').remove()}</script>
+</body>
+</html>
